@@ -1,9 +1,9 @@
 # SITE CONFIGURATION
 baseurl: ''  #leave this alone
-url: "https://yoursite.netlify.app"   #change this to yours
-repository: yourusername/yourrepository
+url: "https://vascofire.netlify.app"   #change this to yours
+repository: vascofire/vascofiresite
 # twitter_username: pageboy  #change to your own twitter account
-lang: en_gb
+lang: pt_pt
 timezone: UTC
 
 rss: false  # Make sure you created a feed.xml with feed.xml layout
