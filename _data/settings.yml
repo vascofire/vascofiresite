@@ -1,13 +1,13 @@
-title: Your name or name of site
+title: vascofire.eu.org
 description: A website with a blog
+footer_text: Copyright 2026 Vascofire
+header_feature_image: ../uploads/pages.jpg
 header_text: My Dream Blog
 header_text_color: "#ffffff"
-footer_text: Copyright 2021 Your name
-header_feature_image: ../uploads/pages.jpg
-bannerheight: "20vmax"
-navbarheight: "55px"
-gridlayout: false
+bannerheight: 20vmax
+navbarheight: 55px
 logo: /uploads/logo.jpg
 favicon: /uploads/favicon.ico
-upzoom: true
+gridlayout: false
 fixednavbar: false
+upzoom: true
