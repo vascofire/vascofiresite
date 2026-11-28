@@ -13,7 +13,8 @@ jobs:
 
       - uses: ruby/setup-ruby@v1
         with:
-          ruby-version: "3.3.4"
+          # "3.3" (não 3.3.4): as imagens ubuntu-26.04 só trazem o último patch da série
+          ruby-version: "3.3"
           bundler-cache: true
 
       - name: Construir o site
