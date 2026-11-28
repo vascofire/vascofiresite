@@ -1,0 +1,27 @@
+{%- assign t = site.data.theme -%}
+{%- assign ui = site.data.ui -%}
+{%- assign post = include.post -%}
+{%- assign variant = include.variant | default: "default" -%}
+
+<article class="card card--{{ variant }} card-style-{{ t.card_style | default: 'soft' }}">
+  {%- if post.image and post.image != "" -%}
+  <a class="card__media" href="{{ post.url | relative_url }}" tabindex="-1" aria-hidden="true">
+    <img src="{{ post.image | relative_url }}" alt="{{ post.caption | default: post.title | escape }}" loading="lazy" width="800" height="500">
+  </a>
+  {%- endif -%}
+  <div class="card__body">
+    {%- if t.show_tags and post.tags.size > 0 -%}
+    <p class="eyebrow">{{ post.tags | first }}</p>
+    {%- endif -%}
+    <h3 class="card__title">
+      <a href="{{ post.url | relative_url }}">{{ post.title }}</a>
+    </h3>
+    {%- if variant != "compact" -%}
+    <p class="card__excerpt">{{ post.excerpt | strip_html | normalize_whitespace | truncatewords: 26 }}</p>
+    {%- endif -%}
+    <p class="meta">
+      <time datetime="{{ post.date | date_to_xmlschema }}">{% include date.html date=post.date %}</time>
+      {%- if t.show_reading_time %} · {% include reading-time.html content=post.content %} {{ ui.read_time }}{% endif -%}
+    </p>
+  </div>
+</article>

@@ -1,31 +1,78 @@
 ---
 layout: default
 ---
-<article id="page-content" {%- if page.image > "" -%}class="feature-image"{% endif %}>
-  <header id="main"><span id="user"></span>
-      <h1 style="color: {{ page.title_color }};" id="{{ page.title | escape | url_encode }}" class="title">{{ page.title }}</h1>
+{%- assign t = site.data.theme -%}
+{%- assign s = site.data.settings -%}
+{%- assign ui = site.data.ui -%}
 
-        {%- include post_info.html post=page -%}
+<article class="post">
+  <header class="post__head wrap">
+    {%- if t.show_tags and page.tags.size > 0 -%}
+    <p class="eyebrow">
+      <a href="{{ '/tags/' | relative_url }}#{{ page.tags | first | slugify }}">{{ page.tags | first }}</a>
+    </p>
+    {%- endif -%}
+    <h1 class="post__title">{{ page.title }}</h1>
+    {%- if page.subtitle and page.subtitle != "" -%}
+    <p class="post__sub">{{ page.subtitle }}</p>
+    {%- endif -%}
+    {%- include post_info.html post=page -%}
   </header>
-  <section class="post-content">
+
+  {%- if page.image and page.image != "" -%}
+  <figure class="post__hero wrap">
+    <img src="{{ page.image | relative_url }}" alt="{{ page.caption | default: page.title | escape }}" width="1400" height="900" fetchpriority="high">
+    {%- if page.caption and page.caption != "" -%}
+    <figcaption>{{ page.caption }}</figcaption>
+    {%- endif -%}
+  </figure>
+  {%- endif -%}
+
+  <div class="wrap post__layout">
+    <div class="prose" data-prose>
       {{ content | replace: "../uploads", "/uploads" }}
-  </section>
-  <!-- Social media shares -->
-  {% include share_buttons.html %}
-   <!-- Tag list -->
-  {% capture tag_list %}{{ page.tags | join: "|"}}{% endcapture %}
-  {% include tags_list.html tags=tag_list %}
+    </div>
 
+    {%- if t.show_share -%}
+      {%- include share_buttons.html -%}
+    {%- endif -%}
+
+    {%- if t.show_tags -%}
+      {%- capture tag_list -%}{{ page.tags | join: "|" }}{%- endcapture -%}
+      {%- include tags_list.html tags=tag_list -%}
+    {%- endif -%}
+
+    {%- if s.author and s.author != "" -%}
+    <aside class="author">
+      {%- if s.author_image and s.author_image != "" -%}
+      <img class="author__img" src="{{ s.author_image | relative_url }}" alt="" width="72" height="72" loading="lazy">
+      {%- endif -%}
+      <div>
+        <p class="author__label">{{ ui.by }} {{ s.author }}</p>
+        <p class="author__bio">{{ s.author_bio }}</p>
+      </div>
+    </aside>
+    {%- endif -%}
+
+    {%- if t.show_related and page.tags.size > 0 -%}
+      {%- assign rel_tag = page.tags | first -%}
+      {%- assign related = site.posts | where_exp: "p", "p.tags contains rel_tag" | where_exp: "p", "p.url != page.url" -%}
+      {%- if related.size > 0 -%}
+      <section class="related">
+        <div class="section-head"><h2>{{ ui.related }}</h2></div>
+        <div class="grid grid--3">
+          {%- for post in related limit: 3 -%}
+            {%- include card.html post=post variant="compact" -%}
+          {%- endfor -%}
+        </div>
+      </section>
+      {%- endif -%}
+    {%- endif -%}
+
+    {%- if site.post_navigation -%}
+      {%- include post_nav.html -%}
+    {%- endif -%}
+
+    {%- include comments.html -%}
+  </div>
 </article>
-
-<!-- Disqus -->
-{% if site.data.social.disqus_shortname %}
-<div class="comments">
-  {% include disqus.html %}
-</div>
-{% endif %}
-
-<!-- Post navigation -->
-{% if site.post_navigation %}
-  {% include post_nav.html %}
-{% endif %}

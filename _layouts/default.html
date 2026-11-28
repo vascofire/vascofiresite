@@ -1,15 +1,18 @@
 <!DOCTYPE html>
-<html lang="en">
-  {% include head.html %}
-  <body>
-    {% include navbar.html %}
-    <div class="content">
-      {{ content }}
-    </div>
-    {% include footer.html %}
+<html lang="{{ site.lang | default: 'pt-PT' }}" data-mode="{{ site.data.theme.mode | default: 'auto' }}">
+  {%- include head.html -%}
+  <body class="tpl-{{ site.data.theme.template | default: 'aurora' }} layout-{{ page.layout | default: 'page' }}" data-zoom="{{ site.data.theme.image_zoom | default: true }}">
+    <a class="skip-link" href="#main">Saltar para o conteúdo</a>
 
-    {% include javascriptcode.html %}
+    {%- if site.data.theme.show_progress and page.layout == "post" -%}
+      <div class="progress" aria-hidden="true"><span data-progress></span></div>
+    {%- endif -%}
 
+    {%- include navbar.html -%}
 
+    {{ content }}
+
+    {%- include footer.html -%}
+    {%- include scripts.html -%}
   </body>
 </html>

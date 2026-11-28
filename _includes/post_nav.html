@@ -1,19 +1,18 @@
-<div id="post-nav">
-    {% if page.next.url %}
-    <div id="previous-post">
-        <p>{{ site.str_next_post }}</p>
-        <a href="{{ page.next.url | relative_url }}">
-            {{ page.next.title }}
-        </a>
-    </div>
-    {% endif %}
-    {% if page.previous.url %}
+{%- assign ui = site.data.ui -%}
 
-    <div id="next-post">
-        <p>{{ site.str_previous_post }}</p>
-        <a href="{{ page.previous.url | relative_url }}">
-            {{ page.previous.title }}
-        </a>
-    </div>
-    {% endif %}
-</div>
+{%- if page.previous or page.next -%}
+<nav class="post-nav" aria-label="Navegação entre artigos">
+  {%- if page.previous.url -%}
+  <a class="post-nav__item post-nav__item--prev" href="{{ page.previous.url | relative_url }}">
+    <span class="post-nav__label">← {{ ui.previous_post }}</span>
+    <span class="post-nav__title">{{ page.previous.title }}</span>
+  </a>
+  {%- endif -%}
+  {%- if page.next.url -%}
+  <a class="post-nav__item post-nav__item--next" href="{{ page.next.url | relative_url }}">
+    <span class="post-nav__label">{{ ui.next_post }} →</span>
+    <span class="post-nav__title">{{ page.next.title }}</span>
+  </a>
+  {%- endif -%}
+</nav>
+{%- endif -%}

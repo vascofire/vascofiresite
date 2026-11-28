@@ -1,0 +1,59 @@
+{%- assign t = site.data.theme -%}
+{%- assign pal = t.palette | default: "oceano" -%}
+
+{%- case pal -%}
+  {%- when "floresta" -%}
+    {%- assign accent = "#15803d" -%}
+    {%- assign accent_strong = "#166534" -%}
+  {%- when "ambar" -%}
+    {%- assign accent = "#d97706" -%}
+    {%- assign accent_strong = "#b45309" -%}
+  {%- when "violeta" -%}
+    {%- assign accent = "#7c3aed" -%}
+    {%- assign accent_strong = "#6d28d9" -%}
+  {%- when "grafite" -%}
+    {%- assign accent = "#334155" -%}
+    {%- assign accent_strong = "#1e293b" -%}
+  {%- when "rosa" -%}
+    {%- assign accent = "#db2777" -%}
+    {%- assign accent_strong = "#be185d" -%}
+  {%- else -%}
+    {%- assign accent = "#2563eb" -%}
+    {%- assign accent_strong = "#1d4ed8" -%}
+{%- endcase -%}
+
+{%- if t.accent and t.accent != "" -%}
+  {%- assign accent = t.accent -%}
+  {%- assign accent_strong = t.accent -%}
+{%- endif -%}
+
+{%- case t.radius -%}
+  {%- when "sharp" -%}{%- assign radius = "2px" -%}{%- assign radius_lg = "4px" -%}
+  {%- when "round" -%}{%- assign radius = "18px" -%}{%- assign radius_lg = "28px" -%}
+  {%- else -%}{%- assign radius = "12px" -%}{%- assign radius_lg = "20px" -%}
+{%- endcase -%}
+
+{%- case t.width -%}
+  {%- when "narrow" -%}{%- assign wrap = "760px" -%}
+  {%- when "wide" -%}{%- assign wrap = "1280px" -%}
+  {%- else -%}{%- assign wrap = "1080px" -%}
+{%- endcase -%}
+
+{%- assign bf = site.data.fonts.fonts[t.font_body] | default: site.data.fonts.fonts.inter -%}
+{%- assign hf = site.data.fonts.fonts[t.font_headings] | default: bf -%}
+{%- assign hero_h = site.data.settings.bannerheight | default: "52vh" -%}
+{%- assign nav_h = site.data.settings.navbarheight | default: "64px" -%}
+
+<style>
+  :root {
+    --accent: {{ accent }};
+    --accent-strong: {{ accent_strong }};
+    --font-body: {{ bf.stack }};
+    --font-head: {{ hf.stack }};
+    --radius: {{ radius }};
+    --radius-lg: {{ radius_lg }};
+    --wrap: {{ wrap }};
+    --hero-h: {{ hero_h }};
+    --nav-h: {{ nav_h }};
+  }
+</style>

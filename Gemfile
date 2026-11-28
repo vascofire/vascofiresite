@@ -8,3 +8,7 @@ group :jekyll_plugins do
   gem 'jekyll-seo-tag'
   gem 'jekyll-sitemap'
 end
+
+# No Windows, o Jekyll precisa do tzinfo para resolver o fuso horário (timezone no _config.yml).
+# No Netlify/Linux as zonas horárias do sistema são usadas, por isso fica limitado a Windows.
+gem 'tzinfo-data', platforms: %i[mingw mswin x64_mingw jruby]

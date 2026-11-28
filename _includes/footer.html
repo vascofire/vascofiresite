@@ -1,11 +1,32 @@
-{%- if site.data.settings.footer_text -%}
-<footer class="site-footer">
-    <p class="text">{{ site.data.settings.footer_text }}</p>
-            <div class="footer-icons">
-                <ul>
-                <!-- Social icons from Font Awesome, if enabled -->
-                {%- include icons.html -%}
-                </ul>
-            </div>
+{%- assign s = site.data.settings -%}
+{%- assign ui = site.data.ui -%}
+
+<footer class="footer">
+  <div class="wrap footer__inner">
+    <div class="footer__brand">
+      <p class="footer__title">{{ s.title }}</p>
+      {%- if s.tagline and s.tagline != "" -%}
+      <p class="footer__tagline">{{ s.tagline }}</p>
+      {%- endif -%}
+      <p class="footer__text">{{ s.footer_text }}</p>
+    </div>
+
+    <nav class="footer__nav" aria-label="{{ ui.menu | default: 'Menu' }}">
+      <a href="{{ '/' | relative_url }}">{{ ui.home }}</a>
+      <a href="{{ '/tags/' | relative_url }}">{{ ui.tags }}</a>
+      <a href="{{ '/search/' | relative_url }}">{{ ui.search }}</a>
+      <a href="{{ '/feed.xml' | relative_url }}">RSS</a>
+      <a href="{{ '/admin/' | relative_url }}" target="_blank" rel="noopener">{{ ui.edit }}</a>
+    </nav>
+
+    <div class="footer__social">
+      <ul>
+        {%- include icons.html -%}
+      </ul>
+    </div>
+  </div>
+  <div class="wrap footer__base">
+    <p>{{ s.footer_text }}</p>
+    <p>Feito com Jekyll · CMS no navegador · <a href="{{ '/admin/' | relative_url }}">Entrar</a></p>
+  </div>
 </footer>
-{%- endif -%}

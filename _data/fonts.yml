@@ -1,0 +1,43 @@
+# Tipografias disponíveis (Google Fonts).
+# A chave é o valor usado em _data/theme.yml (font_body / font_headings).
+fonts:
+  inter:
+    label: Inter
+    family: "Inter:wght@400;500;600;700"
+    stack: "\"Inter\", system-ui, -apple-system, \"Segoe UI\", sans-serif"
+  dm-sans:
+    label: DM Sans
+    family: "DM+Sans:wght@400;500;700"
+    stack: "\"DM Sans\", system-ui, -apple-system, \"Segoe UI\", sans-serif"
+  work-sans:
+    label: Work Sans
+    family: "Work+Sans:wght@400;500;600;700"
+    stack: "\"Work Sans\", system-ui, -apple-system, \"Segoe UI\", sans-serif"
+  space-grotesk:
+    label: Space Grotesk
+    family: "Space+Grotesk:wght@500;600;700"
+    stack: "\"Space Grotesk\", \"Trebuchet MS\", sans-serif"
+  fraunces:
+    label: Fraunces
+    family: "Fraunces:opsz,wght@9..144,400;9..144,600;9..144,700"
+    stack: "\"Fraunces\", Georgia, serif"
+  newsreader:
+    label: Newsreader
+    family: "Newsreader:ital,wght@0,400;0,600;1,400"
+    stack: "\"Newsreader\", Georgia, serif"
+  lora:
+    label: Lora
+    family: "Lora:ital,wght@0,400;0,600;1,400"
+    stack: "\"Lora\", Georgia, serif"
+  playfair:
+    label: Playfair Display
+    family: "Playfair+Display:wght@500;600;700"
+    stack: "\"Playfair Display\", Georgia, serif"
+  ibm-plex:
+    label: IBM Plex Sans
+    family: "IBM+Plex+Sans:wght@400;500;600"
+    stack: "\"IBM Plex Sans\", \"Segoe UI\", sans-serif"
+  system:
+    label: Fonte do sistema
+    family: ""
+    stack: "system-ui, -apple-system, \"Segoe UI\", Roboto, sans-serif"

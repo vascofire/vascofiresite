@@ -1,0 +1,28 @@
+{%- assign c = site.data.comments -%}
+{%- assign t = site.data.theme -%}
+{%- assign ui = site.data.ui -%}
+{%- assign allow = t.comments_default -%}
+{%- if page.comments == false -%}{%- assign allow = false -%}{%- endif -%}
+{%- if page.comments == true -%}{%- assign allow = true -%}{%- endif -%}
+
+{%- if c.enabled and c.host and c.host != "" and c.app_id and c.app_id != "" and allow -%}
+{%- assign widget_theme = "auto" -%}
+{%- if t.mode == "light" -%}{%- assign widget_theme = "light" -%}{%- endif -%}
+{%- if t.mode == "dark" -%}{%- assign widget_theme = "dark" -%}{%- endif -%}
+<section class="comments" id="comentarios">
+  <h2 class="comments__title">{{ ui.comments }}</h2>
+  <div id="cusdis_thread"
+    data-host="{{ c.host }}"
+    data-app-id="{{ c.app_id }}"
+    data-page-id="{{ page.url | absolute_url }}"
+    data-page-url="{{ page.url | absolute_url }}"
+    data-page-title="{{ page.title | escape }}"
+    data-theme="{{ widget_theme }}"
+  ></div>
+  <script src="{{ c.host }}/js/widget/lang/{{ c.lang | default: 'pt-br' }}.js"></script>
+  <script async defer src="{{ c.host }}/js/cusdis.es.js"></script>
+  <noscript><p>Ative o JavaScript para ver os comentários.</p></noscript>
+</section>
+{%- elsif allow == false -%}
+<p class="comments-off">{{ ui.comments_off }}</p>
+{%- endif -%}

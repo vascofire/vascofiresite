@@ -1,0 +1,43 @@
+{%- assign t = site.data.theme -%}
+{%- assign s = site.data.settings -%}
+{%- assign ui = site.data.ui -%}
+{%- assign posts = paginator.posts | default: site.posts -%}
+{%- assign is_first_page = true -%}
+{%- if paginator.page and paginator.page > 1 -%}{%- assign is_first_page = false -%}{%- endif -%}
+
+{%- if posts.size == 0 -%}
+  <p class="empty">{{ ui.empty }}</p>
+{%- else -%}
+
+  {%- if is_first_page -%}
+    {%- assign featured = posts | first -%}
+    <section class="feature">
+      <a class="feature__media" href="{{ featured.url | relative_url }}" tabindex="-1" aria-hidden="true">
+        {%- if featured.image and featured.image != "" -%}
+        <img src="{{ featured.image | relative_url }}" alt="{{ featured.title | escape }}" loading="eager" width="1000" height="700">
+        {%- endif -%}
+      </a>
+      <div class="feature__body">
+        <p class="eyebrow">{{ ui.featured }}</p>
+        <h2 class="feature__title"><a href="{{ featured.url | relative_url }}">{{ featured.title }}</a></h2>
+        <p class="lede">{{ featured.excerpt | strip_html | normalize_whitespace | truncatewords: 40 }}</p>
+        <p class="meta">
+          <time datetime="{{ featured.date | date_to_xmlschema }}">{% include date.html date=featured.date %}</time>
+          {%- if t.show_reading_time %} · {% include reading-time.html content=featured.content %} {{ ui.read_time }}{% endif -%}
+        </p>
+        <a class="btn" href="{{ featured.url | relative_url }}">{{ ui.read_more }} <span aria-hidden="true">→</span></a>
+      </div>
+    </section>
+  {%- endif -%}
+
+  <div class="section-head" id="artigos">
+    <h2>{{ ui.latest }}</h2>
+    <a class="section-head__link" href="{{ '/tags/' | relative_url }}">{{ ui.all_posts }}</a>
+  </div>
+
+  <div class="grid grid--2">
+    {%- for post in posts offset: 1 -%}
+      {%- include card.html post=post -%}
+    {%- endfor -%}
+  </div>
+{%- endif -%}

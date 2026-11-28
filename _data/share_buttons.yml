@@ -1,5 +1,8 @@
-twitter: false
-instagram: false
-facebook: false
-tumblr: false
+facebook: true
+twitter: true
+linkedin: true
+whatsapp: true
+telegram: false
 pinterest: false
+tumblr: false
+email: true

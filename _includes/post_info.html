@@ -1,6 +1,10 @@
-{%- assign date = include.post.date -%}
-<div class="post-info">
-    <p class="meta">
-      {{ date | date: "%B %-d, %Y" }}
-    </p>
+{%- assign t = site.data.theme -%}
+{%- assign s = site.data.settings -%}
+{%- assign ui = site.data.ui -%}
+{%- assign post = include.post -%}
+
+<div class="post-info meta">
+  <time datetime="{{ post.date | date_to_xmlschema }}">{% include date.html date=post.date %}</time>
+  {%- if t.show_author and s.author and s.author != "" %} · <span class="post-info__author">{{ ui.by }} {{ s.author }}</span>{% endif -%}
+  {%- if t.show_reading_time %} · <span>{% include reading-time.html content=post.content %} {{ ui.read_time }}</span>{% endif -%}
 </div>

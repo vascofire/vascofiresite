@@ -1,41 +1,54 @@
-<div class="share-buttons">
-    <ul class="share-buttons">
-        <!-- <div class="meta">Share</div> -->
-        {% if site.data.share_buttons.facebook %}
-        <li>
-            <a href="https://www.facebook.com/sharer/sharer.php?u={{ page.url | absolute_url }}" target="_blank" title="{{ site.str_share_on }} Facebook">
-			<i class="fa fa-facebook-square fa-2x" aria-hidden="true"></i>
-			<span class="sr-only">{{ site.str_share_on }} Facebook</span>
-		</a>
-        </li>
-        {% endif %} {% if site.data.share_buttons.twitter %}
-        <li>
-            <a href="https://twitter.com/intent/tweet?source={{ page.url | absolute_url }}&text={{ page.title | url_encode }}%20%7C%20{{ site.title | url_encode }}:%20{{ page.url | absolute_url }}" target="_blank" title="{{ site.str_tweet }}">
-			<i class="fa fa-twitter-square fa-2x" aria-hidden="true"></i>
-			<span class="sr-only">{{ site.str_tweet }}</span>
-		</a>
-        </li>
-        {% endif %} {% if site.data.share_buttons.tumblr %}
-        <li>
-            <a href="http://www.tumblr.com/share?v=3&u={{ page.url | absolute_url }}&quote={{ page.title | url_encode }}%20%7C%20{{ site.title | url_encode }}&s=" target="_blank" title="{{ site.str_share_on }} Tumblr">
-			<i class="fa fa-tumblr-square fa-2x" aria-hidden="true"></i>
-			<span class="sr-only">{{ site.str_share_on }} Tumblr</span>
-		</a>
-        </li>
-        {% endif %} {% if site.data.share_buttons.pinterest %}
-        <li>
-            <a href="http://pinterest.com/pin/create/button/?url={{ page.url | absolute_url }}&description=" target="_blank" title="{{ site.str_pin_it }}">
-			<i class="fa fa-pinterest-square fa-2x" aria-hidden="true"></i>
-			<span class="sr-only">{{ site.str_pin_it }}</span>
-		</a>
-        </li>
-        {% endif %} {% if site.data.share_buttons.linkedin %}
-        <li>
-            <a href="http://www.linkedin.com/shareArticle?mini=true&url={{ page.url | absolute_url }}&title={{ page.title | url_encode }}%20%7C%20{{ site.title | url_encode }}&summary=&source={{ page.url | absolute_url }}" target="_blank" title="{{ site.str_share_on }} LinkedIn">
-			<i class="fa fa-linkedin fa-2x" aria-hidden="true"></i>
-			<span class="sr-only">{{ site.str_share_on }} LinkedIn</span>
-		</a>
-        </li>
-        {% endif %}
-    </ul>
+{%- assign share = site.data.share_buttons -%}
+{%- assign ui = site.data.ui -%}
+{%- assign u = page.url | absolute_url -%}
+{%- assign ue = u | url_encode -%}
+{%- assign te = page.title | url_encode -%}
+
+<div class="share">
+  <span class="share__label">{{ ui.share }}</span>
+  <div class="share__list">
+    {%- if share.twitter -%}
+    <a class="share__btn" href="https://twitter.com/intent/tweet?url={{ ue }}&amp;text={{ te }}" target="_blank" rel="noopener" aria-label="Partilhar no X">
+      <i class="fa fa-twitter" aria-hidden="true"></i>
+    </a>
+    {%- endif -%}
+    {%- if share.facebook -%}
+    <a class="share__btn" href="https://www.facebook.com/sharer/sharer.php?u={{ ue }}" target="_blank" rel="noopener" aria-label="Partilhar no Facebook">
+      <i class="fa fa-facebook" aria-hidden="true"></i>
+    </a>
+    {%- endif -%}
+    {%- if share.linkedin -%}
+    <a class="share__btn" href="https://www.linkedin.com/sharing/share-offsite/?url={{ ue }}" target="_blank" rel="noopener" aria-label="Partilhar no LinkedIn">
+      <i class="fa fa-linkedin" aria-hidden="true"></i>
+    </a>
+    {%- endif -%}
+    {%- if share.whatsapp -%}
+    <a class="share__btn" href="https://wa.me/?text={{ te }}%20{{ ue }}" target="_blank" rel="noopener" aria-label="Partilhar no WhatsApp">
+      <i class="fa fa-whatsapp" aria-hidden="true"></i>
+    </a>
+    {%- endif -%}
+    {%- if share.telegram -%}
+    <a class="share__btn" href="https://t.me/share/url?url={{ ue }}&amp;text={{ te }}" target="_blank" rel="noopener" aria-label="Partilhar no Telegram">
+      <i class="fa fa-telegram" aria-hidden="true"></i>
+    </a>
+    {%- endif -%}
+    {%- if share.pinterest -%}
+    <a class="share__btn" href="https://pinterest.com/pin/create/button/?url={{ ue }}&amp;description={{ te }}" target="_blank" rel="noopener" aria-label="Partilhar no Pinterest">
+      <i class="fa fa-pinterest" aria-hidden="true"></i>
+    </a>
+    {%- endif -%}
+    {%- if share.tumblr -%}
+    <a class="share__btn" href="https://www.tumblr.com/share/link?url={{ ue }}&amp;name={{ te }}" target="_blank" rel="noopener" aria-label="Partilhar no Tumblr">
+      <i class="fa fa-tumblr" aria-hidden="true"></i>
+    </a>
+    {%- endif -%}
+    {%- if share.email -%}
+    <a class="share__btn" href="mailto:?subject={{ te }}&amp;body={{ ue }}" aria-label="Partilhar por email">
+      <i class="fa fa-envelope" aria-hidden="true"></i>
+    </a>
+    {%- endif -%}
+    <button class="share__btn share__btn--copy" type="button" data-copy-link="{{ u }}" aria-label="Copiar ligação">
+      <i class="fa fa-link" aria-hidden="true"></i>
+    </button>
+  </div>
 </div>

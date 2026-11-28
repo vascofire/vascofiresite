@@ -1,0 +1,40 @@
+{%- assign t = site.data.theme -%}
+{%- assign s = site.data.settings -%}
+{%- assign ui = site.data.ui -%}
+{%- assign posts = paginator.posts | default: site.posts -%}
+
+{%- assign show_hero = false -%}
+{%- if t.hero_style != "none" -%}
+  {%- if s.header_text and s.header_text != "" -%}{%- assign show_hero = true -%}{%- endif -%}
+  {%- if t.hero_style == "image" -%}{%- assign show_hero = true -%}{%- endif -%}
+  {%- if t.hero_style == "auto" and s.header_feature_image and s.header_feature_image != "" -%}{%- assign show_hero = true -%}{%- endif -%}
+{%- endif -%}
+
+{%- assign hero_image = false -%}
+{%- if s.header_feature_image and s.header_feature_image != "" and t.hero_style != "plain" -%}
+  {%- assign hero_image = true -%}
+{%- endif -%}
+
+{%- if show_hero -%}
+<section class="hero {% if hero_image %}hero--image{% else %}hero--plain{% endif %}">
+  {%- if hero_image -%}
+  <img class="hero__img" src="{{ s.header_feature_image | relative_url }}" alt="" fetchpriority="high">
+  <span class="hero__scrim" aria-hidden="true"></span>
+  {%- endif -%}
+  <div class="wrap hero__inner"{% if hero_image %} style="color: {{ s.header_text_color | default: '#ffffff' }};"{% endif %}>
+    {%- if s.tagline and s.tagline != "" -%}
+    <p class="hero__eyebrow">{{ s.tagline }}</p>
+    {%- endif -%}
+    <h1 class="hero__title">{{ s.header_text | default: s.title }}</h1>
+    {%- if s.header_sub and s.header_sub != "" -%}
+    <p class="hero__sub">{{ s.header_sub }}</p>
+    {%- endif -%}
+    {%- if s.cta_label and s.cta_url -%}
+    <p class="hero__actions">
+      <a class="btn btn--solid" href="{{ s.cta_url }}">{{ s.cta_label }}</a>
+      <a class="btn btn--ghost" href="{{ '/feed.xml' | relative_url }}">RSS</a>
+    </p>
+    {%- endif -%}
+  </div>
+</section>
+{%- endif -%}

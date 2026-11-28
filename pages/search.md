@@ -1,9 +1,7 @@
 ---
 layout: search
-title: Search
+title: Pesquisar
 permalink: /search/
-subtitle: "What are you looking for?"
-feature-img: "assets/img/pexels/search-map.jpeg"
-icon: "fa-search"
-show: true
+subtitle: Encontre um artigo pelo título, tema ou conteúdo.
+show: false
 ---

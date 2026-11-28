@@ -1,7 +1,7 @@
 ---
 layout: tags
-title: Tags
+title: Temas
 permalink: /tags/
-icon: "fa-tags"
-show: false
+subtitle: Todos os artigos organizados por tema.
+show: true
 ---

@@ -1,112 +1,231 @@
-# Template for a web site and blog using Jekyll and NetlifyCMS
+# Site e blog com 5 templates, CMS no navegador e comentários próprios
 
-## Watch the YouTube playlist
+Um projeto completo para publicar um site pessoal ou blog sem base de dados,
+sem servidor de aplicação e sem mensalidades obrigatórias:
 
-You may find it easier to watch the videos that I have made available on YouTube:
+- **Jekyll** gera o site estático a partir de Markdown.
+- **Decap CMS** (sucessor do Netlify CMS) permite escrever e configurar tudo
+  pelo navegador.
+- **Netlify** constrói e publica o site a cada `git push`.
+- **5 templates modernos** e temas de cor escolhidos no CMS.
+- **Comentários próprios** (Cusdis auto-hospedado): os dados ficam consigo.
+- **Configuração guiada** com um único comando.
 
-[Go to YouTube](https://www.youtube.com/playlist?list=PL45AD0XX_t1JSPP-PjTZJ9f9Q2Cb87i5C)
+---
 
-## Usage
+## Índice
 
-This is a template set up for anyone to begin their own web site. The template is created by Chris Jennings and is based on various Jekyll themes.
+1. [Começar em três passos](#começar-em-três-passos)
+2. [Os cinco templates](#os-cinco-templates)
+3. [Personalização](#personalização)
+4. [Comentários](#comentários)
+5. [Gestor de conteúdos](#gestor-de-conteúdos)
+6. [Estrutura do projeto](#estrutura-do-projeto)
+7. [Comandos](#comandos)
+8. [Publicar e atualizar](#publicar-e-atualizar)
 
-`Jekyll` is a system for building and editing static web sites; meaning that it does not need a database for the content. Content can be added with a simple text language called `Markdown`. You can explore and learn **Markdown** here:
+---
 
-https://commonmark.org/help/tutorial/
+## Começar em três passos
 
-Although the main content is built with markdown and converted to HTML automatically, you won't need to actually write in markdown, unless you want to. The site is set up to use a content management system (CMS) so that posting new content and setting up the site can be done through a web interface.
+### 1. Preparar o projeto
 
-## Steps to get working with this template
+Precisa de **Ruby 3.3+**, **Bundler** e **Node 18+**.
 
-### In Github
+```bash
+git clone <este-repositório> o-meu-site
+cd o-meu-site
 
-- Create an account on [GitHub][6a43c620]
-- After creating an account on GitHub, you first need to create new repository by cloning this template: https://github.com/publisha/blogbldr
-- You will now have a name for the repository and your GitHub username.
-- Keep the GitHub window open in your browser (because we will need to come back to this in a short while)
-
-  [6a43c620]: https://github.com "Go to the Github web site"
-
-### Netlify is where we build your site
-
-- In another browser tab, go to [netlify.com](https://www.netlify.com)
-- **Login** with your GitHub credentials
-- create a `New Site with Git`
-- put in the name of the GitHub repository that you created above.
-- Your GitHub repository will be built as a web site with a randomly chosen URL. Something like `wiggly_eel_9875.netlify.app`.
-- Now change the first part of this URL to something that you want. In other words, the wiggly_eel_9875 part can change to something that has not been taken (eg: *mylifeintext.netlify.app*)
-- Keep the Netlify window open and do not sign out
-
-### GitHub is where the files are located and updated.
-
-Netlify needs to have permission to take your files from GitHub and build the site every time you make changes. Netlify needs 2  codes - an **ID** and a **secret**.
-
-Now in Github, go to your GitHub account and on the left side at the bottom find Developer settings and then see `OAuth Apps`. In here you need to add a new app and after putting in the details (enter the complete URL of your site) you should be provided with a **Client ID** and a **Client Secret**. We need these 2 items in Netlify. Now go back to the Netlify window.
-
-You will also need to enter the `callback` term in the last box. This should be exactly like this:
-
-`https://api.netlify.com/auth/done`
-
-![Here is what that page will look like after you enter the details.](uploads/oauth.png)
-
-### In Netlify
-
-I hope you can see why I suggested keeping the 2 browser windows / tabs open now.
-- Go to Site Settings > Access control > Scroll to the bottom and select OAuth > GitHub.
-- Paste in here the 2 codes from GitHub, **Client ID** and **Client Secret**. Once you have entered these codes we need to go back to GitHub to make some essential settings so that the system knows about your chosen URL / web site name. 
-  
-So back to the GitHub window then.
-
-### Back in Github you can now make some basic edits
-
-You can edit a few settings directly in GitHub so we can begin using the CMS for the other settings. The minimum settings that need changing are in 2 files:
-
-#### In the Admin folder
-
-In the _admin_ folder find `config.yml` You need to edit some lines in this file.
-
-```YAML
-backend:
-  name: github
-  repo: githubusername/yourrepositoryname # Path to your GitHub repository
-  branch: master # Branch to update (master by default)
-  site_domain: yoursite.netlify.app #Your site on netlify
-  use_graphql: true
-
-publish_mode: editorial_workflow
-show_preview_links: true
-display_url: https://yoursite.netlify.app
-logo_url: https://yoursite.netlify.app/uploads/logo.jpg
+bundle install          # instala o Jekyll e os plugins
+npm run setup           # pergunta nome, autor, domínio, template, comentários…
+npm run dev             # http://127.0.0.1:4000
 ```
 
-Wherever you see `yoursite` change to the name of your site created on Netlify.
+O `npm run setup` escreve `_config.yml`, `_data/settings.yml`,
+`_data/theme.yml`, `_data/comments.yml` e `admin/config.yml` — sem mexer no
+resto. Também aceita tudo por argumentos, para automação:
 
-Also on **line 3** change the repo path. This will be the GitHub username followed by your repository name.
-
-#### In the root of the code list
-
-Next look for the file called `_config.yml`. In this file you need to edit The URL by changing `yoursite` again, and the repository username and repository name.
-
-
-```YAML
-url: "https://yoursite.netlify.app"
-repository: yourusername/yourrepository
+```bash
+node tools/setup.mjs --yes \
+  --title "O meu blog" --author "Ana Silva" \
+  --repo ana/meu-blog --url https://meu-blog.netlify.app \
+  --template magazine --palette floresta
 ```
 
-### Using the CMS to add more Settings
+### 2. Publicar no GitHub
 
-Once these changes have been made in Github, you can now go to your new site and begin to add some further details through the CMS. You may need to wait for 5 minutes.
+```bash
+git add -A
+git commit -m "Configuração inicial"
+git remote add origin https://github.com/<utilizador>/<repositorio>.git
+git push -u origin main
+```
 
-At the top right in the navigation bar of your site you should see a pencil icon. Click this and after authenticating (just for one time) you should then see the editor user interface. You need to select the item labelled _Settings_ under the **Collections** heading on the left. The important settings are found under the _General Critical Settings for your web site_ heading. Go ahead and dig into here, because this is where you name your site and put in the banner image and logo. You will come back this, but right now you need to understand how the changes are saves and published.
+### 3. Ligar ao Netlify
 
-## Saving and Publishing
+1. Em [netlify.com](https://www.netlify.com), **Add new site → Import an
+   existing project → GitHub** e escolha o repositório.
+2. O Netlify lê o `netlify.toml`; confirme:
+   - **Build command**: `bundle exec jekyll build`
+   - **Publish directory**: `_site`
+3. **Site configuration → Identity → Enable Identity**.
+4. **Identity → Services → Enable Git Gateway**.
+5. **Identity → Invite users** e convide o seu email.
+6. Abra `/admin/`, aceite o convite e comece a escrever.
 
-When adding or editing any content through the CMS you will see the `Save` button in the control bar at the top of the editor page. This will save the new entry or setting but it will not be published to the web site yet. To confirm the change, you need to `Set Status` to `Ready` and then use the `Publish` button. For the Settings, this isn't very useful, but when you are posting a new article to your blog, you can save and then come back later to finish the article before finalising. You will notice a `View Preview` link; this gives you the ability to see the post before it goes live to your site.
+Não é preciso criar aplicações OAuth no GitHub. (Se preferir autenticação
+direta com GitHub, o fim de `admin/config.yml` explica a alternativa.)
 
-### Workflow
+---
 
-When changes have been made you will see a `Workflow` item in the top bar. From here you can see items that are _Draft_, _In Review_ or _Ready_. The interface allows for you to **drag** the items across to make those changes.
+## Os cinco templates
 
-## The Settings
+Escolha-se em **CMS → Definições → Tema e aspeto → Template**, ou em
+`_data/theme.yml` (`template: …`). A estrutura muda; o conteúdo é o mesmo.
 
-The settings available are self explanatory, so it would be wise to try these things and see what changes are made. Be aware that it does take up to 10 minutes for changes to work their way through to the live site.
+| Template | Carácter | Ideal para |
+| --- | --- | --- |
+| `aurora` | Editorial minimal: hero amplo, artigo em destaque e grelha de dois | Blogs pessoais, ensaios |
+| `magazine` | Revista: manchete em overlay, grelha de três colunas, regras fortes | Publicações com muitos artigos |
+| `portfolio` | Mosaico de imagens com legendas em hover, navegação discreta | Fotografia, design, portfólio |
+| `studio` | Tipografia enorme, índice numerado, rodapé invertido | Estúdios, agências, projetos |
+| `journal` | Coluna estreita, datas à margem, ritmo de leitura calmo | Diários, newsletters |
+
+Cada template tem o seu CSS em `styles/templates/` e partilha os mesmos
+componentes (`styles/theme.css`), pelo que melhorias num sítio aplicam-se a
+todos.
+
+## Personalização
+
+Tudo o que se segue está em `_data/theme.yml` e é editável no CMS.
+
+| Opção | Valores | Efeito |
+| --- | --- | --- |
+| `template` | `aurora`, `magazine`, `portfolio`, `studio`, `journal` | Estrutura das páginas |
+| `palette` | `oceano`, `floresta`, `ambar`, `violeta`, `grafite`, `rosa` | Cor de destaque |
+| `accent` | qualquer hex, ex. `#ff5c35` | Substitui a cor da paleta |
+| `mode` | `auto`, `light`, `dark` | Modo de cor inicial (o visitante pode alternar) |
+| `radius` | `sharp`, `soft`, `round` | Cantos dos cartões e imagens |
+| `width` | `narrow`, `normal`, `wide` | Largura máxima do conteúdo |
+| `font_body` / `font_headings` | ver `_data/fonts.yml` | Tipografia (Google Fonts) |
+| `hero_style` | `auto`, `image`, `plain`, `none` | Cabeçalho da página inicial |
+| `card_style` | `soft`, `flat`, `bordered` | Aspeto dos cartões |
+| `show_reading_time` | `true` / `false` | Tempo estimado de leitura |
+| `show_author` | `true` / `false` | Autor nos artigos |
+| `show_tags` | `true` / `false` | Temas e etiquetas |
+| `show_share` | `true` / `false` | Botões de partilha |
+| `show_related` | `true` / `false` | Artigos relacionados |
+| `show_progress` | `true` / `false` | Barra de progresso de leitura |
+| `image_zoom` | `true` / `false` | Ampliar imagens ao clicar |
+| `comments_default` | `true` / `false` | Comentários ligados por omissão |
+
+Outros ficheiros de configuração:
+
+- `_data/settings.yml` — nome, descrição, autor, logótipo, favicon, imagem do
+  cabeçalho, altura da barra, menu.
+- `_data/fonts.yml` — catálogo de tipografias (acrescente as que quiser).
+- `_data/ui.yml` — todos os textos da interface.
+- `_data/social.yml` e `_data/share_buttons.yml` — ícones e partilha.
+- `styles/theme.css` — tokens e componentes; `styles/templates/*.css` — cada
+  template.
+
+Quer um sexto template? Copie `styles/templates/journal.css`, acrescente uma
+opção no CMS (`admin/config.yml`), um `{%- when "o-seu-nome" -%}` em
+`_layouts/blog.html`, um `_includes/home/o-seu-nome.html` e um `when` em
+`_includes/head.html`.
+
+## Comentários
+
+Os comentários são servidos por uma instância **Cusdis sua**, incluída em
+`../cusdis-1.3.0` e pronta a correr com Docker em `../comments-server`.
+
+1. Siga `../comments-server/README.md` para arrancar o servidor num VPS (ou
+   Railway/Render/Fly.io).
+2. No painel do servidor (`https://comentarios.o-seu-dominio.pt`) crie um site
+   e copie o **App ID**.
+3. Preencha `_data/comments.yml`:
+
+```yaml
+enabled: true
+host: "https://comentarios.o-seu-dominio.pt"
+app_id: "xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx"
+lang: pt-br
+```
+
+Enquanto `host` ou `app_id` estiverem vazios, a secção de comentários não é
+renderizada — o site funciona normalmente.
+
+Também é possível desligar os comentários num artigo específico (campo
+**Comentários** no editor) ou globalmente (`comments_default: false`).
+
+## Gestor de conteúdos
+
+- Endereço: `/admin/`.
+- **Artigos** — título, subtítulo, imagem, legenda, temas, comentários e corpo.
+- **Páginas** — Sobre, Contactos, etc.; o campo *Mostrar no menu* coloca-as na
+  navegação.
+- **Blocos da página inicial** — cartões da página `/inicio/`.
+- **Definições** — Geral, Tema e aspeto, Comentários, Redes sociais, Partilha.
+
+O fluxo editorial está ativo: *Save* → *Set status: Ready* → *Publish*. Cada
+publicação faz commit no GitHub e o Netlify reconstrói o site.
+
+Para editar localmente sem publicar:
+
+```bash
+npx decap-server     # terminal 1
+npm run dev          # terminal 2 → http://127.0.0.1:4000/admin/
+```
+
+## Estrutura do projeto
+
+```
+admin/                 CMS (Decap) — config.yml e index.html
+_data/                 configuração editável (settings, theme, comments, fonts, ui…)
+_includes/             componentes (head, nav, hero, cartões, comentários, home/*)
+_layouts/              default, blog, post, page, home, tags, search, feed
+_posts/                artigos em Markdown
+pages/                 páginas fixas
+styles/
+  theme.css            tokens e componentes comuns
+  templates/*.css      um ficheiro por template
+assets/js/site.js      menu, modo claro/escuro, progresso, lightbox
+assets/js/search.js    pesquisa no navegador (índice em /search.json)
+tools/setup.mjs        configuração guiada
+search.json            índice de pesquisa gerado no build
+netlify.toml           build e cabeçalhos do Netlify
+```
+
+## Comandos
+
+| Comando | O que faz |
+| --- | --- |
+| `npm run setup` | Configuração guiada (site, CMS, tema, comentários) |
+| `npm run dev` | Servidor local com recarregamento em `127.0.0.1:4000` |
+| `npm run build` | Gera o site em `_site/` |
+| `npm run cms` | Servidor local do CMS (usar com `npm run dev`) |
+| `npm run clean` | Limpa `_site/` e caches |
+
+## Publicar e atualizar
+
+- **Conteúdo**: escreva no CMS; o Netlify publica em poucos minutos.
+- **Código**: `git push` para o ramo configurado.
+- **Tema**: mude no CMS e publique uma alteração qualquer (ou faça commit de
+  `_data/theme.yml`).
+- **Domínio próprio**: Netlify → Domain management → Add a domain; atualize
+  depois `url` em `_config.yml` (e `site_url` em `admin/config.yml`).
+
+---
+
+## Créditos
+
+- Estrutura original do projeto por Chris Jennings
+  ([publisha/blogbldr](https://github.com/publisha/blogbldr)), reorganizada e
+  atualizada nesta versão.
+- [Jekyll](https://jekyllrb.com), [Decap CMS](https://decapcms.org),
+  [Netlify](https://www.netlify.com).
+- [Cusdis](https://github.com/djyde/cusdis), de Randy Lu (GPLv3), base do
+  servidor de comentários incluído.
+
+Conteúdo, imagens e logótipos de exemplo em `uploads/` servem apenas de
+demonstração.

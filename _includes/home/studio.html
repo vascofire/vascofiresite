@@ -1,0 +1,27 @@
+{%- assign ui = site.data.ui -%}
+{%- assign posts = paginator.posts | default: site.posts -%}
+
+{%- if posts.size == 0 -%}
+  <p class="empty">{{ ui.empty }}</p>
+{%- else -%}
+
+  <div class="studio-intro">
+    <p class="eyebrow">{{ ui.latest }}</p>
+    <h2 class="studio-intro__title">Um arquivo vivo de<br>ideias e projetos.</h2>
+    <p class="studio-intro__count">{{ site.posts.size }} artigos publicados</p>
+  </div>
+
+  <ol class="index-list" id="artigos">
+    {%- for post in posts -%}
+    <li class="index-row">
+      <span class="index-row__num">{{ forloop.index | prepend: "0" | slice: -2, 2 }}</span>
+      <a class="index-row__title" href="{{ post.url | relative_url }}">{{ post.title }}</a>
+      <span class="index-row__tags">{{ post.tags | join: " / " }}</span>
+      <span class="index-row__date">{% include date.html date=post.date %}</span>
+      {%- if post.image and post.image != "" -%}
+      <span class="index-row__thumb" aria-hidden="true"><img src="{{ post.image | relative_url }}" alt="" loading="lazy" width="240" height="160"></span>
+      {%- endif -%}
+    </li>
+    {%- endfor -%}
+  </ol>
+{%- endif -%}

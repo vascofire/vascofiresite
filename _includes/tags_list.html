@@ -1,23 +1,10 @@
-{%- assign tags = include.tags | split:'|' | sort | uniq -%}
+{%- assign tags = include.tags | split: "|" | sort | uniq -%}
 
-{%- if tags.size > 0 -%}
-<footer>
-  <div class="tag-list">
-    {%- if tags.size == 1 -%}
-      <div class="meta">Tag</div>
-    {%- else -%}
-      <div class="meta">Tags</div>
-    {%- endif -%}
-
-    {%- for tag in tags -%}
-    <a class="button" href="{{ "/tags" | relative_url }}#{{ tag | cgi_escape }}">
-      <p><i class="fa fa-tag fa-fw"></i> {{ tag }}</p>
-    </a>
-    {%- endfor -%}
-  </div>
-</footer>
-{%- else -%}
-<footer>
-  <div class="tag-list"></div>
-</footer>
+{%- if tags.size > 0 and tags[0] != "" -%}
+<div class="tag-list">
+  <span class="tag-list__label">{{ site.data.ui.tags }}</span>
+  {%- for tag in tags -%}
+  <a class="chip" href="{{ '/tags/' | relative_url }}#{{ tag | slugify }}">{{ tag }}</a>
+  {%- endfor -%}
+</div>
 {%- endif -%}

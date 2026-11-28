@@ -1,0 +1,40 @@
+# ASPETO DO SITE
+# Estes valores podem ser alterados no CMS: /admin/ -> Settings -> Tema
+
+# Template visual: aurora | magazine | portfolio | studio | journal
+template: aurora
+
+# Paleta de cores: oceano | floresta | ambar | violeta | grafite | rosa
+palette: oceano
+
+# Modo de cor: auto | light | dark
+mode: auto
+
+# Cor de destaque personalizada (hex). Vazio = usa a paleta escolhida.
+accent: ""
+
+# Cantos: sharp (retos) | soft (suaves) | round (arredondados)
+radius: soft
+
+# Largura do conteúdo: narrow | normal | wide
+width: normal
+
+# Tipografia (chaves de _data/fonts.yml)
+font_body: inter
+font_headings: fraunces
+
+# Estilo do cabeçalho grande: auto | image | plain | none
+hero_style: auto
+
+# Estilo dos cartões: flat | soft | bordered
+card_style: soft
+
+# Elementos que podem ser ligados/desligados
+show_reading_time: true
+show_author: true
+show_tags: true
+show_share: true
+show_related: true
+show_progress: true
+image_zoom: true
+comments_default: true

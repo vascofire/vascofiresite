@@ -1,42 +1,58 @@
 <!doctype html>
-<html>
+<html lang="pt">
 <head>
   <meta charset="utf-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
-  <title>Content Manager</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="robots" content="noindex" />
+  <title>Gestor de conteúdos</title>
+  <link rel="stylesheet" href="responsive.css">
 </head>
 <body>
-  <!-- Include the script that builds the page and powers Netlify CMS -->
-  <script src="https://unpkg.com/netlify-cms@^2.0.0/dist/netlify-cms.js"></script>
+  <!-- Netlify Identity: usado pelo backend git-gateway -->
+  <script src="https://identity.netlify.com/v1/netlify-identity-widget.js"></script>
+
+  <!-- Decap CMS (sucessor do Netlify CMS) -->
+  <script src="https://unpkg.com/decap-cms@^3.0.0/dist/decap-cms.js"></script>
+
   <script>
-CMS.registerEditorComponent({
-  // Internal id of the component
-  id: "youtube",
-  // Visible label
-  label: "Youtube",
-  // Fields the user need to fill out when adding an instance of the component
-  fields: [{name: 'id', label: 'Youtube Video ID', widget: 'string', hint: 'Paste the YouTube ID into here. The ID is the final characters after https://youtu.be/'}],
-  // Pattern to identify a block as being an instance of this component
-  pattern: /^\<div class=\"video-box\"\>\<iframe width=\"560\" height=\"315\" src=\"https\:\/\/www\.youtube\.com\/embed\/(\S+)\?.*/,
-  // Function to extract data elements from the regexp match
-  fromBlock: function(match) {
-    return {
-      id: match[1]
-    };
-  },
-  // Function to create a text block from an instance of this component
-  toBlock: function(obj) {
-    return '<div class="video-box"><iframe width="560" height="315" src="https://www.youtube.com/embed/' + obj.id + '?rel=0' + '" allow="accelerometer; autoplay; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe></div>';
-  },
-  // Preview output for this component. Can either be a string or a React component
-  // (component gives better render performance)
-  toPreview: function(obj) {
-    return (
-      '<img src="http://img.youtube.com/vi/' + obj.id + '/maxresdefault.jpg" alt="Youtube Video"/>'
-    );
-  }
-});
-</script>
+    CMS.registerEditorComponent({
+      id: "youtube",
+      label: "Vídeo do YouTube",
+      fields: [
+        {
+          name: "id",
+          label: "ID do vídeo",
+          widget: "string",
+          hint: "Os caracteres finais do endereço, por exemplo em https://youtu.be/dQw4w9WgXcQ o ID é dQw4w9WgXcQ",
+        },
+      ],
+      pattern: /^<div class="video-box"><iframe width="560" height="315" src="https:\/\/www\.youtube\.com\/embed\/(\S+)\?.*/,
+      fromBlock: function (match) {
+        return { id: match[1] };
+      },
+      toBlock: function (obj) {
+        return (
+          '<div class="video-box"><iframe width="560" height="315" src="https://www.youtube.com/embed/' +
+          obj.id +
+          '?rel=0" allow="accelerometer; autoplay; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe></div>'
+        );
+      },
+      toPreview: function (obj) {
+        return (
+          '<img src="https://img.youtube.com/vi/' + obj.id + '/maxresdefault.jpg" alt="Vídeo do YouTube" />'
+        );
+      },
+    });
+
+    if (window.netlifyIdentity) {
+      window.netlifyIdentity.on("init", function (user) {
+        if (!user) {
+          window.netlifyIdentity.on("login", function () {
+            document.location.href = "/admin/";
+          });
+        }
+      });
+    }
+  </script>
 </body>
-<link rel="stylesheet" href="responsive.css">
 </html>

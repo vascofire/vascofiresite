@@ -1,0 +1,33 @@
+{%- assign t = site.data.theme -%}
+{%- assign ui = site.data.ui -%}
+{%- assign posts = paginator.posts | default: site.posts -%}
+
+{%- if posts.size == 0 -%}
+  <p class="empty">{{ ui.empty }}</p>
+{%- else -%}
+  <div class="journal">
+    {%- for post in posts -%}
+    {%- assign month_index = post.date | date: "%-m" | minus: 1 -%}
+    <article class="entry">
+      <div class="entry__date">
+        <span class="entry__day">{{ post.date | date: "%-d" }}</span>
+        <span class="entry__month">{{ site.data.months[month_index] }}</span>
+        <span class="entry__year">{{ post.date | date: "%Y" }}</span>
+      </div>
+      <div class="entry__body">
+        <h2 class="entry__title"><a href="{{ post.url | relative_url }}">{{ post.title }}</a></h2>
+        <p class="entry__excerpt">{{ post.excerpt | strip_html | normalize_whitespace | truncatewords: 34 }}</p>
+        <p class="meta">
+          {%- if t.show_reading_time %}{% include reading-time.html content=post.content %} {{ ui.read_time }}{% endif -%}
+          {%- if post.tags.size > 0 %} · {{ post.tags | join: ", " }}{% endif -%}
+        </p>
+      </div>
+      {%- if post.image and post.image != "" -%}
+      <a class="entry__thumb" href="{{ post.url | relative_url }}" tabindex="-1" aria-hidden="true">
+        <img src="{{ post.image | relative_url }}" alt="" loading="lazy" width="200" height="140">
+      </a>
+      {%- endif -%}
+    </article>
+    {%- endfor -%}
+  </div>
+{%- endif -%}

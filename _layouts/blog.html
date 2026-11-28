@@ -1,20 +1,26 @@
 ---
 layout: default
 ---
+{%- assign t = site.data.theme -%}
+{%- assign s = site.data.settings -%}
 
-<main class="home">
+{%- include hero.html -%}
 
-{%- if site.data.settings.header_feature_image -%}
+<main id="main" class="wrap listing">
+  {%- case t.template -%}
+    {%- when "magazine" -%}
+      {%- include home/magazine.html -%}
+    {%- when "portfolio" -%}
+      {%- include home/portfolio.html -%}
+    {%- when "studio" -%}
+      {%- include home/studio.html -%}
+    {%- when "journal" -%}
+      {%- include home/journal.html -%}
+    {%- else -%}
+      {%- include home/aurora.html -%}
+  {%- endcase -%}
 
-<article id="page-content" class="feature-image">
-  <header id="main" style="text-shadow: 0px 0px 10px rgba(0,0,0,0.9) !important; background-image: url('{{ site.data.settings.header_feature_image | relative_url }}');">
-  {%- if site.data.settings.header_text -%}
-    <h1 style="color:{{ site.data.settings.header_text_color }};"> {{ site.data.settings.header_text }} </h1>
+  {%- if paginator.total_pages > 1 -%}
+    {%- include blog_nav.html -%}
   {%- endif -%}
-</header>
-</article>
-{%- endif -%}
-
-{%- include blog.html -%}
-
 </main>

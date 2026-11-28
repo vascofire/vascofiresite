@@ -1,20 +1,25 @@
-# Mac files
+# Sistema
 .DS_Store
+Thumbs.db
 
-# Byte-compiled / optimized / DLL files
-*.manifest
-*.spec
+# Jekyll
+_site/
+.jekyll-cache/
+.jekyll-metadata
+.sass-cache/
 
-# Jekyll dev or build files
-_site/*
+# Ruby / Bundler
+.bundle/
+vendor/
 
-# Theme Gem files
-*.gem
-.gems
+# Node
+node_modules/
+npm-debug.log*
 
-# any pandoc outputs
+# Segredos e ficheiros locais
+.env
+.env.*
+!.env.example
 
-*.icml
-*.docx
-*.indd
-*.indt
+# Netlify
+.netlify/

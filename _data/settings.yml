@@ -1,13 +1,32 @@
-title: Your name or name of site
-description: A website with a blog
-header_text: My Dream Blog
-header_text_color: "#ffffff"
-footer_text: Copyright 2021 Your name
-header_feature_image: ../uploads/pages.jpg
-bannerheight: "20vmax"
-navbarheight: "55px"
-gridlayout: false
+title: Vascofire.eu.org
+tagline: Ideias, histórias e notas
+description: Um site pessoal feito com Jekyll e um gestor de conteúdos no navegador.
+author: Vasco Bondo
+author_bio: Escrevo sobre aquilo que me interessa. Este texto pode ser alterado no gestor de conteúdos.
+author_image: /uploads/logo.jpg
+footer_text: © 2026 Vasco Bondo. Todos os direitos reservados.
+
 logo: /uploads/logo.jpg
 favicon: /uploads/favicon.ico
+
+header_feature_image: /uploads/pages.jpg
+header_text: Histórias para ler devagar
+header_sub: Um blog simples, rápido e sem distrações.
+header_text_color: "#ffffff"
+bannerheight: "52vh"
+navbarheight: "64px"
+
+fixednavbar: true
 upzoom: true
-fixednavbar: false
+
+cta_label: Ler os artigos
+cta_url: "#artigos"
+
+# Ligações do menu principal
+items:
+  - name: Sobre
+    siteurl: /about/
+    tab: false
+  - name: Temas
+    siteurl: /tags/
+    tab: false

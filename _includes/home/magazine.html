@@ -1,0 +1,42 @@
+{%- assign t = site.data.theme -%}
+{%- assign ui = site.data.ui -%}
+{%- assign posts = paginator.posts | default: site.posts -%}
+{%- assign is_first_page = true -%}
+{%- if paginator.page and paginator.page > 1 -%}{%- assign is_first_page = false -%}{%- endif -%}
+
+{%- if posts.size == 0 -%}
+  <p class="empty">{{ ui.empty }}</p>
+{%- else -%}
+
+  {%- if is_first_page -%}
+    {%- assign featured = posts | first -%}
+    <section class="lead">
+      <a class="lead__media" href="{{ featured.url | relative_url }}" tabindex="-1" aria-hidden="true">
+        {%- if featured.image and featured.image != "" -%}
+        <img src="{{ featured.image | relative_url }}" alt="" loading="eager" width="1400" height="800">
+        {%- endif -%}
+        <span class="lead__scrim" aria-hidden="true"></span>
+      </a>
+      <div class="lead__body">
+        <p class="eyebrow">{{ ui.featured }}</p>
+        <h2 class="lead__title"><a href="{{ featured.url | relative_url }}">{{ featured.title }}</a></h2>
+        <p class="lead__sub">{{ featured.excerpt | strip_html | normalize_whitespace | truncatewords: 30 }}</p>
+        <p class="meta">
+          <time datetime="{{ featured.date | date_to_xmlschema }}">{% include date.html date=featured.date %}</time>
+          {%- if featured.tags.size > 0 %} · {{ featured.tags | join: " · " }}{% endif -%}
+        </p>
+      </div>
+    </section>
+  {%- endif -%}
+
+  <div class="section-head section-head--rule" id="artigos">
+    <h2>{{ ui.latest }}</h2>
+    <span class="section-head__meta">{{ ui.page }} {{ paginator.page | default: 1 }}</span>
+  </div>
+
+  <div class="grid grid--3">
+    {%- for post in posts offset: 1 -%}
+      {%- include card.html post=post variant="compact" -%}
+    {%- endfor -%}
+  </div>
+{%- endif -%}

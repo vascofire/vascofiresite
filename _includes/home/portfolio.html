@@ -1,0 +1,30 @@
+{%- assign ui = site.data.ui -%}
+{%- assign posts = paginator.posts | default: site.posts -%}
+
+{%- if posts.size == 0 -%}
+  <p class="empty">{{ ui.empty }}</p>
+{%- else -%}
+  <div class="section-head" id="artigos">
+    <h2>{{ ui.latest }}</h2>
+    <a class="section-head__link" href="{{ '/tags/' | relative_url }}">{{ ui.all_posts }}</a>
+  </div>
+
+  <div class="mosaic">
+    {%- for post in posts -%}
+    <article class="tile{% if post.image and post.image != '' %} tile--photo{% endif %}">
+      <a class="tile__link" href="{{ post.url | relative_url }}">
+        {%- if post.image and post.image != "" -%}
+        <img class="tile__img" src="{{ post.image | relative_url }}" alt="{{ post.caption | default: post.title | escape }}" loading="lazy" width="900" height="1100">
+        {%- endif -%}
+        <span class="tile__body">
+          {%- if post.tags.size > 0 -%}
+          <span class="tile__cat">{{ post.tags | first }}</span>
+          {%- endif -%}
+          <span class="tile__title">{{ post.title }}</span>
+          <span class="tile__meta">{% include date.html date=post.date %}</span>
+        </span>
+      </a>
+    </article>
+    {%- endfor -%}
+  </div>
+{%- endif -%}

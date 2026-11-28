@@ -1,0 +1,23 @@
+name: Build do site
+
+on:
+  push:
+    branches: ["main", "master"]
+  pull_request:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: ruby/setup-ruby@v1
+        with:
+          ruby-version: "3.3.4"
+          bundler-cache: true
+
+      - name: Construir o site
+        run: bundle exec jekyll build
+
+      - name: Confirmar que o resultado existe
+        run: test -f _site/index.html

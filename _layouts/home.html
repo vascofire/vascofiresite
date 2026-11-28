@@ -1,22 +1,32 @@
 ---
 layout: default
 ---
+{%- assign s = site.data.settings -%}
+{%- assign ui = site.data.ui -%}
+{%- assign t = site.data.theme -%}
 
-<div class="home">
-<article class="page-content {% if page.image %}feature-image{% endif %}">
-  <header id="main">
-      <h1 id="{{ page.title | escape }}" class="title">{{ page.title }}</h1>
-    {%- if page.subtitle -%}
-    <h2 class="subtitle">{{ page.subtitle }}</h2>
+<main id="main">
+  <section class="landing-hero{% if page.image and page.image != '' %} landing-hero--image{% endif %}">
+    {%- if page.image and page.image != "" -%}
+    <img class="hero__img" src="{{ page.image | relative_url }}" alt="" fetchpriority="high">
+    <span class="hero__scrim" aria-hidden="true"></span>
     {%- endif -%}
-
-  </header>
-
-  <section class="post-content">
-	{{ content }}
+    <div class="wrap landing-hero__inner">
+      <h1 class="landing-hero__title">{{ page.title | default: s.title }}</h1>
+      {%- if page.subtitle and page.subtitle != "" -%}
+      <p class="landing-hero__sub">{{ page.subtitle }}</p>
+      {%- endif -%}
+    </div>
   </section>
 
-</article>
-{%- include homepageitems.html -%}
+  <div class="wrap prose prose--intro">
+    {{ content }}
+  </div>
 
-</div>
+  {%- if site.homepageitems.size > 0 -%}
+  <div class="wrap">
+    <div class="section-head" id="artigos"><h2>{{ ui.latest }}</h2></div>
+    {%- include homepageitems.html -%}
+  </div>
+  {%- endif -%}
+</main>

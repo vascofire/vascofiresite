@@ -1,0 +1,14 @@
+# SISTEMA DE COMENTÁRIOS (Cusdis próprio)
+# Coloque aqui o endereço do servidor de comentários que você hospedou
+# (pasta comments-server/) e o "App ID" criado no painel desse servidor.
+
+enabled: true
+
+# Ex.: https://comentarios.o-meu-dominio.pt
+host: ""
+
+# App ID copiado do painel do servidor de comentários
+app_id: ""
+
+# Idioma do widget: pt-br, en, es, fr, ...
+lang: pt-br

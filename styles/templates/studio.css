@@ -1,0 +1,104 @@
+/* =========================================================
+   STUDIO — tipografia grande, faixa de destaque e índice numerado
+   ========================================================= */
+
+.tpl-studio { --radius: 4px; --radius-lg: 6px; }
+
+.tpl-studio .nav { border-bottom: 0; background: var(--bg); }
+.tpl-studio .nav__inner { min-height: calc(var(--nav-h, 64px) + 10px); }
+.tpl-studio .nav__link { text-transform: uppercase; letter-spacing: .09em; font-size: .74rem; }
+
+.tpl-studio .hero--image,
+.tpl-studio .hero--plain {
+  border-bottom: 0;
+}
+.tpl-studio .hero--plain .hero__inner { padding-block: clamp(3rem, 7vw, 5rem) 2rem; }
+.tpl-studio .hero__title {
+  font-size: clamp(2.4rem, 1.6rem + 5vw, 5.2rem);
+  font-weight: 700;
+  letter-spacing: -.045em;
+  line-height: .98;
+  max-width: 16ch;
+}
+.tpl-studio .hero__sub { max-width: 40ch; }
+.tpl-studio .hero__eyebrow { color: var(--accent); opacity: 1; font-weight: 600; }
+
+.tpl-studio .studio-intro {
+  display: grid;
+  gap: 1rem;
+  padding: clamp(2.5rem, 5vw, 4rem) 0 2rem;
+  border-top: 3px solid var(--text);
+}
+.tpl-studio .studio-intro__title {
+  font-size: clamp(1.6rem, 1.2rem + 2vw, 2.6rem);
+  letter-spacing: -.03em;
+  max-width: 26ch;
+}
+.tpl-studio .studio-intro__count {
+  font-size: .78rem;
+  text-transform: uppercase;
+  letter-spacing: .14em;
+  color: var(--muted);
+}
+
+.tpl-studio .index-list { border-top: 1px solid var(--border); }
+.tpl-studio .index-row {
+  position: relative;
+  display: grid;
+  grid-template-columns: 3.5rem 1fr 12rem 8rem;
+  align-items: center;
+  gap: 1.5rem;
+  padding: 1.6rem 0;
+  border-bottom: 1px solid var(--border);
+  transition: padding-left .3s var(--ease), background .3s var(--ease);
+}
+.tpl-studio .index-row:hover { padding-left: 1rem; background: var(--surface); }
+.tpl-studio .index-row__num {
+  font-size: .78rem;
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+  letter-spacing: .08em;
+}
+.tpl-studio .index-row__title {
+  font-family: var(--font-head);
+  font-size: clamp(1.15rem, 1rem + .8vw, 1.6rem);
+  font-weight: 600;
+  letter-spacing: -.02em;
+  line-height: 1.2;
+}
+.tpl-studio .index-row:hover .index-row__title { color: var(--accent); }
+.tpl-studio .index-row__tags { font-size: .74rem; text-transform: uppercase; letter-spacing: .1em; color: var(--muted); }
+.tpl-studio .index-row__date { font-size: .78rem; color: var(--muted); text-align: right; font-variant-numeric: tabular-nums; }
+.tpl-studio .index-row__thumb {
+  position: absolute;
+  right: 9rem; top: 50%;
+  width: 180px; height: 120px;
+  transform: translateY(-50%) rotate(-2deg) scale(.9);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity .3s var(--ease), transform .3s var(--ease);
+  box-shadow: var(--shadow);
+  border-radius: 4px;
+  overflow: hidden;
+  z-index: 3;
+}
+.tpl-studio .index-row:hover .index-row__thumb { opacity: 1; transform: translateY(-50%) rotate(0) scale(1); }
+.tpl-studio .index-row__thumb img { width: 100%; height: 100%; object-fit: cover; }
+
+.tpl-studio .post__head { max-width: 56rem; }
+.tpl-studio .post__title { font-size: clamp(2.2rem, 1.7rem + 3vw, 4rem); letter-spacing: -.04em; line-height: 1; }
+.tpl-studio .post__hero img { border-radius: 4px; }
+.tpl-studio .post__head .eyebrow { color: var(--accent); }
+.tpl-studio .prose h2 { letter-spacing: -.025em; }
+.tpl-studio .card { border-radius: 4px; }
+.tpl-studio .footer { background: var(--text); color: var(--bg); border-top: 0; }
+.tpl-studio .footer a, .tpl-studio .footer__tagline, .tpl-studio .footer__text { color: color-mix(in srgb, var(--bg) 70%, var(--text)); }
+.tpl-studio .footer__base { color: color-mix(in srgb, var(--bg) 60%, var(--text)); }
+.tpl-studio .footer__social .fa-stack-2x { color: rgba(255, 255, 255, .12); }
+.tpl-studio .footer__social .fa-stack-1x { color: var(--bg); }
+
+@media (max-width: 900px) {
+  .tpl-studio .index-row { grid-template-columns: 2.5rem 1fr; gap: .75rem 1rem; }
+  .tpl-studio .index-row__tags, .tpl-studio .index-row__date { grid-column: 2; text-align: left; }
+  .tpl-studio .index-row__thumb { display: none; }
+}
