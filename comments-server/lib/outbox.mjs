@@ -49,91 +49,95 @@ export async function queueCommentNotice(comment, kind = 'new') {
 // Um flush de cada vez por instância, para não duplicar envios.
 let flushing = null;
 
-export function flushTelegramQueue({ limit = 20, budgetMs = FLUSH_BUDGET_MS } = {}) {
+// `count` pede o tamanho da fila no fim: é um pedido à base de dados, por isso
+// só quem mostra o resultado (o endpoint /api/notifications/flush) o pede.
+export function flushTelegramQueue({ limit = 20, budgetMs = FLUSH_BUDGET_MS, count = false } = {}) {
   if (flushing) return flushing;
-  flushing = runFlush({ limit, budgetMs }).finally(() => {
+  flushing = runFlush({ limit, budgetMs, count }).finally(() => {
     flushing = null;
   });
   return flushing;
 }
 
-async function runFlush({ limit, budgetMs }) {
-  const result = { sent: 0, failed: 0, dropped: 0, pending: 0 };
-  if (!telegramEnabled) return result;
+async function runFlush({ limit, budgetMs, count }) {
+  const result = { sent: 0, failed: 0, dropped: 0 };
 
-  let rows = [];
-  try {
-    rows = await pendingTelegramMessages(limit);
-  } catch (err) {
-    console.error(`[telegram] não foi possível ler a fila: ${err.message}`);
-    return result;
-  }
-
-  const deadline = Date.now() + budgetMs;
-  let handled = 0;
-
-  for (const row of rows) {
-    // Orçamento esgotado: os restantes saem no próximo flush.
-    if (budgetMs > 0 && Date.now() >= deadline) break;
-    handled++;
-
-    const delivery = await sendTelegramMessage(row);
-    if (delivery.ok) {
-      result.sent++;
-      try {
-        await removeTelegramMessage(row.id);
-      } catch (err) {
-        // Já foi enviado; se a remoção falhar, o próximo flush repete o aviso.
-        console.error(`[telegram] aviso ${row.id} enviado mas não removido da fila: ${err.message}`);
-      }
-      continue;
-    }
-
-    result.failed++;
-    const attempts = (row.attempts || 0) + 1;
-    // O instante da primeira falha da série; uma data inválida conta como
-    // agora, para o aviso não ser descartado por engano.
-    const failedSince = Date.parse(row.firstFailedAt || '');
-    const firstFailedAt = Number.isFinite(failedSince)
-      ? new Date(failedSince).toISOString()
-      : new Date().toISOString();
-    const outOfTime =
-      Number.isFinite(failedSince) && Date.now() - failedSince >= TELEGRAM_RETRY_WINDOW_MS;
-    // Um erro definitivo (chat errado, bot bloqueado) não melhora com o tempo;
-    // os restantes só saem depois de MAX_ATTEMPTS tentativas e de a falha já
-    // durar TELEGRAM_RETRY_WINDOW_MS.
-    const drop = delivery.permanent || (attempts >= MAX_ATTEMPTS && outOfTime);
+  if (telegramEnabled) {
+    let rows = [];
     try {
-      if (drop) {
-        await removeTelegramMessage(row.id);
-        result.dropped++;
-        const minutes = Math.round((Date.now() - Date.parse(firstFailedAt)) / 60000);
-        console.warn(
-          `[telegram] aviso ${row.id} para o chat ${row.chatId} descartado ` +
-            `após ${attempts} tentativa(s) em ${minutes} min: ${delivery.error}`
-        );
-      } else {
-        await recordTelegramFailure(row.id, attempts, delivery.error, firstFailedAt);
-      }
+      rows = await pendingTelegramMessages(limit);
     } catch (err) {
-      console.error(`[telegram] não foi possível registar a falha do aviso ${row.id}: ${err.message}`);
+      console.error(`[telegram] não foi possível ler a fila: ${err.message}`);
+    }
+
+    const deadline = Date.now() + budgetMs;
+
+    for (const row of rows) {
+      // Orçamento esgotado: os restantes saem no próximo flush.
+      if (budgetMs > 0 && Date.now() >= deadline) break;
+
+      const delivery = await sendTelegramMessage(row);
+      if (delivery.ok) {
+        result.sent++;
+        try {
+          await removeTelegramMessage(row.id);
+        } catch (err) {
+          // Já foi enviado; se a remoção falhar, o próximo flush repete o aviso.
+          console.error(`[telegram] aviso ${row.id} enviado mas não removido da fila: ${err.message}`);
+        }
+        continue;
+      }
+
+      result.failed++;
+      const attempts = (row.attempts || 0) + 1;
+      // O instante da primeira falha da série; uma data inválida conta como
+      // agora, para o aviso não ser descartado por engano.
+      const failedSince = Date.parse(row.firstFailedAt || '');
+      const firstFailedAt = Number.isFinite(failedSince)
+        ? new Date(failedSince).toISOString()
+        : new Date().toISOString();
+      const outOfTime =
+        Number.isFinite(failedSince) && Date.now() - failedSince >= TELEGRAM_RETRY_WINDOW_MS;
+      // Um erro definitivo (chat errado, bot bloqueado) não melhora com o tempo;
+      // os restantes só saem depois de MAX_ATTEMPTS tentativas e de a falha já
+      // durar TELEGRAM_RETRY_WINDOW_MS.
+      const drop = delivery.permanent || (attempts >= MAX_ATTEMPTS && outOfTime);
+      try {
+        if (drop) {
+          await removeTelegramMessage(row.id);
+          result.dropped++;
+          const minutes = Math.round((Date.now() - Date.parse(firstFailedAt)) / 60000);
+          console.warn(
+            `[telegram] aviso ${row.id} para o chat ${row.chatId} descartado ` +
+              `após ${attempts} tentativa(s) em ${minutes} min: ${delivery.error}`
+          );
+        } else {
+          await recordTelegramFailure(row.id, attempts, delivery.error, firstFailedAt);
+        }
+      } catch (err) {
+        console.error(`[telegram] não foi possível registar a falha do aviso ${row.id}: ${err.message}`);
+      }
+    }
+
+    // Cada linha tratada conta como enviada ou falhada.
+    const handled = result.sent + result.failed;
+    if (handled < rows.length) {
+      console.warn(
+        `[telegram] orçamento de ${budgetMs} ms esgotado: ${rows.length - handled} aviso(s) ` +
+          'ficam para o próximo flush.'
+      );
     }
   }
 
-  if (handled < rows.length) {
-    console.warn(
-      `[telegram] orçamento de ${budgetMs} ms esgotado: ${rows.length - handled} aviso(s) ` +
-        'ficam para o próximo flush.'
-    );
-  }
-
-  // `pending` é o tamanho da fila agora, não o que sobrou deste lote: um flush
-  // com limite 2 pode deixar 50 linhas à espera e o número tem de o dizer.
-  try {
-    result.pending = await countTelegramMessages();
-  } catch (err) {
-    console.error(`[telegram] não foi possível contar a fila: ${err.message}`);
-    result.pending = null;
+  // Conta a fila toda (e não o lote lido), se pedido. Também com o Telegram
+  // desligado: as linhas antigas continuam lá e o número tem de o dizer.
+  if (count) {
+    try {
+      result.pending = await countTelegramMessages();
+    } catch (err) {
+      console.error(`[telegram] não foi possível contar a fila: ${err.message}`);
+      result.pending = null;
+    }
   }
 
   return result;

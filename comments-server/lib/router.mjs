@@ -456,7 +456,9 @@ export async function handle(req, res) {
   if (route === '/api/notifications/flush') {
     if (method !== 'GET' && method !== 'POST') throw fail(405, 'Método não permitido.');
     requireFlushToken(req);
-    const result = await flushTelegramQueue({ limit: 50 });
+    // Só este endpoint pede a contagem da fila: os flushes automáticos não
+    // precisam de mais um pedido à base de dados.
+    const result = await flushTelegramQueue({ limit: 50, count: true });
     return sendJson(res, 200, { ok: true, telegram: telegramEnabled, ...result }, cors);
   }
 

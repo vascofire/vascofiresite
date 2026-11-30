@@ -282,7 +282,10 @@ curl -s -X POST "$HOST/api/notifications/flush" -H "Authorization: Bearer $TOKEN
 
 A resposta conta o que aconteceu: `sent` (entregues), `failed` (falharam nesta
 passagem), `dropped` (desistimos deles) e `pending` (quantos ficam na fila
-depois do flush, contados na base de dados; `null` se a contagem falhar).
+depois do flush). O `pending` é contado na base de dados e só este endpoint o
+pede — os flushes automáticos não gastam esse pedido, e no resultado deles o
+campo não aparece. Vale `null` se a contagem falhar e conta na mesma as linhas
+antigas quando o Telegram está desligado.
 
 O flush tem um **orçamento de 8 segundos**: se o Telegram estiver lento, para
 entre avisos e deixa os restantes para o próximo flush — a fila é durável, por

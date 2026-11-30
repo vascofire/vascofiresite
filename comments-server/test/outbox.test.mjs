@@ -80,7 +80,7 @@ test('um erro definitivo é descartado à primeira', async () => {
   const ok = row('ok');
   await store.enqueueTelegramMessages([wrong, blocked, ok]);
 
-  const result = await outbox.flushTelegramQueue({ limit: 20 });
+  const result = await outbox.flushTelegramQueue({ limit: 20, count: true });
 
   assert.equal(result.sent, 1, 'o aviso do chat bom chega');
   assert.equal(result.dropped, 2, '400 e 403 não se repetem');
@@ -95,7 +95,7 @@ test('conta as tentativas e mantém o aviso dentro da janela', async () => {
   const flaky = row('flaky');
   await store.enqueueTelegramMessages([flaky]);
 
-  const first = await outbox.flushTelegramQueue({ limit: 20 });
+  const first = await outbox.flushTelegramQueue({ limit: 20, count: true });
   assert.equal(first.dropped, 0);
   assert.equal(first.pending, 1);
   const failedSince = (await store.pendingTelegramMessages(20))[0].firstFailedAt;
@@ -110,6 +110,7 @@ test('conta as tentativas e mantém o aviso dentro da janela', async () => {
   for (const attempt of [2, 3]) {
     const result = await outbox.flushTelegramQueue({ limit: 20 });
     assert.equal(result.dropped, 0, `não descarta na ${attempt}.ª tentativa`);
+    assert.equal('pending' in result, false, 'sem pedido, não conta a fila');
     const [pending] = await store.pendingTelegramMessages(20);
     assert.equal(pending.id, flaky.id);
     assert.equal(pending.attempts, attempt);
@@ -139,7 +140,7 @@ test('descarta quando as tentativas e a janela acabam', async () => {
   // Já falhou duas vezes, a primeira há 31 minutos: a próxima tentativa fecha a série.
   await store.recordTelegramFailure(old.id, 2, 'já falhou', new Date(Date.now() - 31 * 60_000).toISOString());
 
-  const result = await outbox.flushTelegramQueue({ limit: 20 });
+  const result = await outbox.flushTelegramQueue({ limit: 20, count: true });
 
   assert.equal(result.dropped, 1);
   assert.equal(result.pending, 0);
@@ -149,7 +150,7 @@ test('descarta quando as tentativas e a janela acabam', async () => {
 test('pending conta a fila toda, não o lote deste flush', async () => {
   await store.enqueueTelegramMessages([row('flaky'), row('flaky'), row('flaky'), row('flaky'), row('flaky')]);
 
-  const result = await outbox.flushTelegramQueue({ limit: 2 });
+  const result = await outbox.flushTelegramQueue({ limit: 2, count: true });
 
   assert.equal(result.sent, 0);
   assert.equal(result.dropped, 0);
@@ -160,7 +161,7 @@ test('o orçamento de tempo pára entre avisos', async () => {
   const slow = [row('slow'), row('slow'), row('slow')];
   await store.enqueueTelegramMessages(slow);
 
-  const result = await outbox.flushTelegramQueue({ limit: 20, budgetMs: 150 });
+  const result = await outbox.flushTelegramQueue({ limit: 20, budgetMs: 150, count: true });
 
   assert.equal(result.sent, 1, 'só um envio coube no orçamento');
   assert.equal(result.pending, 2, 'as restantes ficam para o próximo flush');
