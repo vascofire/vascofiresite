@@ -59,8 +59,8 @@ sem proxy): `TRUST_PROXY=off`.
 
 O `schema.sql` pode ser executado outra vez numa base já existente: as colunas
 `parent_id`, `email`, `token_hash` e `edited_at`, a tabela `telegram_outbox`
-(fila dos avisos) e as suas colunas `attempts` e `last_error` só são criados se
-faltarem.
+(fila dos avisos) e as suas colunas `attempts`, `first_failed_at` e `last_error`
+só são criados se faltarem.
 
 A `service_role` ignora as políticas de RLS e nunca pode ir para o browser: só
 existe nas variáveis de ambiente da função. A tabela tem RLS ligado e nenhuma
@@ -284,17 +284,25 @@ passagem), `dropped` (desistimos deles) e `pending` (ainda na fila).
 
 Um aviso que falha sempre — chat com o id errado, bot removido do grupo, ou,
 com menos frequência, um erro repetido do Telegram — não pode ficar a bloquear
-a fila. Cada linha guarda as tentativas que falharam (`attempts`) e o último
-erro (`last_error`), e é descartada:
+a fila. Cada linha guarda as tentativas que falharam (`attempts`), o início da
+série de falhas (`first_failed_at`) e o último erro (`last_error`), e é
+descartada:
 
 - logo à primeira, quando o Telegram responde com um erro definitivo (4xx:
   chat não encontrado, bot bloqueado, mensagem inválida — repetir dava o mesmo);
-- ao fim de 3 tentativas, nos restantes casos (rede, 429, 5xx).
+- ao fim de 3 tentativas **e** 30 minutos desde a primeira falha, nos restantes
+  casos (rede, 429, 5xx).
+
+O tempo conta porque a fila é esvaziada várias vezes em segundos — a cada
+comentário novo, a cada webhook do Telegram, pelo cron e por um `flush` à mão —
+e só as tentativas bastariam para um apagão curto do Telegram deitar fora os
+avisos que a fila existe justamente para guardar. Enquanto a janela não passar,
+o aviso fica na fila e volta a ser tentado.
 
 Os avisos com menos tentativas saem primeiro, por isso os avisos novos são
 entregues mesmo enquanto um chat mal configurado está a ser descartado. Cada
 descarte fica nos logs com o motivo (`[telegram] aviso … descartado após N
-tentativa(s): …`), o que identifica logo o `TELEGRAM_CHAT_ID` errado.
+tentativa(s) em M min: …`), o que identifica logo o `TELEGRAM_CHAT_ID` errado.
 
 Aprovar pelo Telegram faz o mesmo que aprovar pela API: o comentário aparece no
 site e, se for uma resposta, o autor do comentário respondido recebe o email.

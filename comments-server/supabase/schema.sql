@@ -59,13 +59,17 @@ create table if not exists public.telegram_outbox (
   keyboard   jsonb,
   -- Tentativas falhadas: um aviso que falha sempre (chat errado, bot
   -- bloqueado) é descartado depois de algumas, para não prender os novos.
-  attempts   int not null default 0,
-  last_error text,
-  created_at timestamptz not null default now()
+  attempts        int not null default 0,
+  -- Início da série de falhas: o descarte também exige que ela dure, para um
+  -- apagão curto do Telegram não apagar avisos.
+  first_failed_at timestamptz,
+  last_error      text,
+  created_at      timestamptz not null default now()
 );
 
 -- Fila criada antes do contador de tentativas.
 alter table public.telegram_outbox add column if not exists attempts int not null default 0;
+alter table public.telegram_outbox add column if not exists first_failed_at timestamptz;
 alter table public.telegram_outbox add column if not exists last_error text;
 
 create index if not exists telegram_outbox_created_idx

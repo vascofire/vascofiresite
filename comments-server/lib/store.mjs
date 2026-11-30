@@ -366,7 +366,7 @@ export async function pendingTelegramMessages(limit = 20) {
   await initStore();
   if (driver === 'supabase') {
     const { data } = await supabaseRequest(
-      `${OUTBOX}?select=id,chat_id,message,keyboard,attempts` +
+      `${OUTBOX}?select=id,chat_id,message,keyboard,attempts,first_failed_at` +
         `&order=attempts.asc,created_at.asc&limit=${limit}`
     );
     return (data || []).map((row) => ({
@@ -375,6 +375,7 @@ export async function pendingTelegramMessages(limit = 20) {
       text: row.message,
       keyboard: row.keyboard || null,
       attempts: row.attempts || 0,
+      firstFailedAt: row.first_failed_at || null,
     }));
   }
   return notifications
@@ -385,13 +386,16 @@ export async function pendingTelegramMessages(limit = 20) {
 }
 
 // Conta uma tentativa falhada, para a fila saber quando desistir do aviso.
-export async function recordTelegramFailure(id, attempts, error) {
+// `firstFailedAt` marca o início da série de falhas: o descarte exige que ela
+// dure, e não só que haja três tentativas.
+export async function recordTelegramFailure(id, attempts, error, firstFailedAt) {
   await initStore();
   const lastError = String(error || '').slice(0, 300);
+  const since = firstFailedAt || new Date().toISOString();
   if (driver === 'supabase') {
     await supabaseRequest(`${OUTBOX}?id=eq.${enc(id)}&select=id`, {
       method: 'PATCH',
-      body: JSON.stringify({ attempts, last_error: lastError }),
+      body: JSON.stringify({ attempts, last_error: lastError, first_failed_at: since }),
     });
     return;
   }
@@ -399,6 +403,7 @@ export async function recordTelegramFailure(id, attempts, error) {
   if (!row) return;
   row.attempts = attempts;
   row.lastError = lastError;
+  row.firstFailedAt = since;
   await saveFileStore();
 }
 

@@ -21,6 +21,13 @@ import {
 // o limite do flush e os avisos novos ficavam presos atrás delas.
 const MAX_ATTEMPTS = 3;
 
+// Mas as tentativas sozinhas não chegam: a fila é esvaziada a cada comentário
+// novo, a cada webhook do Telegram, pelo cron e por um `flush` à mão, o que
+// gasta as três em segundos. Um apagão curto do Telegram deitaria fora os
+// avisos que a fila existe para guardar, por isso o descarte exige também que
+// a série de falhas dure este tempo.
+const RETRY_WINDOW_MS = 30 * 60 * 1000;
+
 // Um aviso por chat, com o texto e os botões já resolvidos nesse momento.
 export async function queueCommentNotice(comment, kind = 'new') {
   if (!telegramEnabled || !comment) return 0;
@@ -70,20 +77,29 @@ async function runFlush(limit) {
 
     result.failed++;
     const attempts = (row.attempts || 0) + 1;
+    // O instante da primeira falha da série; uma data inválida conta como
+    // agora, para o aviso não ser descartado por engano.
+    const failedSince = Date.parse(row.firstFailedAt || '');
+    const firstFailedAt = Number.isFinite(failedSince)
+      ? new Date(failedSince).toISOString()
+      : new Date().toISOString();
+    const outOfTime = Number.isFinite(failedSince) && Date.now() - failedSince >= RETRY_WINDOW_MS;
     // Um erro definitivo (chat errado, bot bloqueado) não melhora com o tempo;
-    // os restantes têm MAX_ATTEMPTS tentativas antes de a fila desistir.
-    const drop = delivery.permanent || attempts >= MAX_ATTEMPTS;
+    // os restantes só saem depois de MAX_ATTEMPTS tentativas e de a falha já
+    // durar RETRY_WINDOW_MS.
+    const drop = delivery.permanent || (attempts >= MAX_ATTEMPTS && outOfTime);
     try {
       if (drop) {
         await removeTelegramMessage(row.id);
         result.dropped++;
         result.pending--;
+        const minutes = Math.round((Date.now() - Date.parse(firstFailedAt)) / 60000);
         console.warn(
           `[telegram] aviso ${row.id} para o chat ${row.chatId} descartado ` +
-            `após ${attempts} tentativa(s): ${delivery.error}`
+            `após ${attempts} tentativa(s) em ${minutes} min: ${delivery.error}`
         );
       } else {
-        await recordTelegramFailure(row.id, attempts, delivery.error);
+        await recordTelegramFailure(row.id, attempts, delivery.error, firstFailedAt);
       }
     } catch (err) {
       console.error(`[telegram] não foi possível registar a falha do aviso ${row.id}: ${err.message}`);
