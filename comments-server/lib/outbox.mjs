@@ -10,6 +10,7 @@ import crypto from 'node:crypto';
 import { TELEGRAM_CHAT_IDS, TELEGRAM_RETRY_WINDOW_MS } from './config.mjs';
 import { commentMessage, sendTelegramMessage, telegramEnabled } from './telegram.mjs';
 import {
+  countTelegramMessages,
   enqueueTelegramMessages,
   pendingTelegramMessages,
   recordTelegramFailure,
@@ -28,6 +29,14 @@ const MAX_ATTEMPTS = 3;
 // a série de falhas dure TELEGRAM_RETRY_WINDOW_MS (30 minutos por omissão,
 // configurável em TELEGRAM_RETRY_WINDOW_MIN).
 
+// Orçamento de tempo de um flush. Cada envio pode gastar até 8 s (o timeout da
+// Bot API): com o Telegram lento, um lote grande ultrapassava o `maxDuration`
+// da função na Vercel e morria a meio. O ciclo verifica o tempo entre avisos e,
+// quando acaba, deixa os restantes para o próximo flush — a fila é durável, por
+// isso parar não perde nada. O pior caso passa a ser o orçamento mais um envio
+// (8 s + 8 s), abaixo do `maxDuration` de 30 s do vercel.json.
+const FLUSH_BUDGET_MS = 8000;
+
 // Um aviso por chat, com o texto e os botões já resolvidos nesse momento.
 export async function queueCommentNotice(comment, kind = 'new') {
   if (!telegramEnabled || !comment) return 0;
@@ -40,15 +49,15 @@ export async function queueCommentNotice(comment, kind = 'new') {
 // Um flush de cada vez por instância, para não duplicar envios.
 let flushing = null;
 
-export function flushTelegramQueue({ limit = 20 } = {}) {
+export function flushTelegramQueue({ limit = 20, budgetMs = FLUSH_BUDGET_MS } = {}) {
   if (flushing) return flushing;
-  flushing = runFlush(limit).finally(() => {
+  flushing = runFlush({ limit, budgetMs }).finally(() => {
     flushing = null;
   });
   return flushing;
 }
 
-async function runFlush(limit) {
+async function runFlush({ limit, budgetMs }) {
   const result = { sent: 0, failed: 0, dropped: 0, pending: 0 };
   if (!telegramEnabled) return result;
 
@@ -60,12 +69,17 @@ async function runFlush(limit) {
     return result;
   }
 
-  result.pending = rows.length;
+  const deadline = Date.now() + budgetMs;
+  let handled = 0;
+
   for (const row of rows) {
+    // Orçamento esgotado: os restantes saem no próximo flush.
+    if (budgetMs > 0 && Date.now() >= deadline) break;
+    handled++;
+
     const delivery = await sendTelegramMessage(row);
     if (delivery.ok) {
       result.sent++;
-      result.pending--;
       try {
         await removeTelegramMessage(row.id);
       } catch (err) {
@@ -93,7 +107,6 @@ async function runFlush(limit) {
       if (drop) {
         await removeTelegramMessage(row.id);
         result.dropped++;
-        result.pending--;
         const minutes = Math.round((Date.now() - Date.parse(firstFailedAt)) / 60000);
         console.warn(
           `[telegram] aviso ${row.id} para o chat ${row.chatId} descartado ` +
@@ -106,5 +119,22 @@ async function runFlush(limit) {
       console.error(`[telegram] não foi possível registar a falha do aviso ${row.id}: ${err.message}`);
     }
   }
+
+  if (handled < rows.length) {
+    console.warn(
+      `[telegram] orçamento de ${budgetMs} ms esgotado: ${rows.length - handled} aviso(s) ` +
+        'ficam para o próximo flush.'
+    );
+  }
+
+  // `pending` é o tamanho da fila agora, não o que sobrou deste lote: um flush
+  // com limite 2 pode deixar 50 linhas à espera e o número tem de o dizer.
+  try {
+    result.pending = await countTelegramMessages();
+  } catch (err) {
+    console.error(`[telegram] não foi possível contar a fila: ${err.message}`);
+    result.pending = null;
+  }
+
   return result;
 }

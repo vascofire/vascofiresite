@@ -360,6 +360,19 @@ export async function enqueueTelegramMessages(rows) {
   return rows.length;
 }
 
+// Quantas linhas estão por enviar (o flush devolve este número, não o tamanho
+// do lote que leu).
+export async function countTelegramMessages() {
+  await initStore();
+  if (driver === 'supabase') {
+    const { headers } = await supabaseRequest(`${OUTBOX}?select=id&limit=1`, {
+      headers: { prefer: 'count=exact' },
+    });
+    return totalFrom(headers);
+  }
+  return notifications.length;
+}
+
 // As linhas que já falharam vão para o fim: um chat mal configurado não fica à
 // frente dos avisos novos, que assim saem logo no flush seguinte.
 export async function pendingTelegramMessages(limit = 20) {

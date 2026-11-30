@@ -10,6 +10,7 @@
   "scripts": {
     "start": "node server.mjs",
     "dev": "node server.mjs",
+    "test": "node --test",
     "app-id": "node -e \"console.log(crypto.randomUUID())\"",
     "token": "node -e \"console.log(crypto.randomBytes(24).toString('base64url'))\""
   }

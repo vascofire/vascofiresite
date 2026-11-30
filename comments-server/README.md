@@ -281,7 +281,14 @@ curl -s -X POST "$HOST/api/notifications/flush" -H "Authorization: Bearer $TOKEN
 ```
 
 A resposta conta o que aconteceu: `sent` (entregues), `failed` (falharam nesta
-passagem), `dropped` (desistimos deles) e `pending` (ainda na fila).
+passagem), `dropped` (desistimos deles) e `pending` (quantos ficam na fila
+depois do flush, contados na base de dados; `null` se a contagem falhar).
+
+O flush tem um **orçamento de 8 segundos**: se o Telegram estiver lento, para
+entre avisos e deixa os restantes para o próximo flush — a fila é durável, por
+isso parar não perde nada. Por isso `pending` pode ser maior do que o que
+sobrou do lote. É esse orçamento, junto com `maxDuration: 30` no `vercel.json`
+(cada envio pode gastar até 8 s), que impede a função de morrer a meio.
 
 Um aviso que falha sempre — chat com o id errado, bot removido do grupo, ou,
 com menos frequência, um erro repetido do Telegram — não pode ficar a bloquear
@@ -372,6 +379,18 @@ DATA_DIR=/caminho/para/data node --input-type=module \
 
 A migração ignora os `id` já existentes, por isso pode ser repetida sem duplicar.
 
+## Testes
+
+A fila dos avisos tem testes com `node:test` e uma Bot API falsa: sem rede, sem
+dependências e sem Supabase (usa um `comments.json` temporário). Cobrem o erro
+definitivo, as tentativas dentro da janela, a ordem dos avisos, o descarte, o
+`pending` da fila toda e o orçamento de tempo.
+
+```bash
+cd comments-server
+npm test
+```
+
 ## Limites e proteções
 
 - `pageId` tem de bater com o `page.url | absolute_url` do artigo; mudar o URL de
@@ -410,6 +429,7 @@ comments-server/
 │       ├── cusdis.es.js widget
 │       └── widget/lang/ etiquetas por idioma
 ├── supabase/schema.sql  tabela, índices e RLS
+├── test/outbox.test.mjs testes da fila (node:test)
 ├── server.mjs           servidor local / Docker
 ├── vercel.json
 └── Dockerfile
