@@ -1,0 +1,21 @@
+// English labels for the widget.
+window.CUSDIS_LOCALE = Object.assign(window.CUSDIS_LOCALE || {}, {
+  locale: 'en-GB',
+  loading: 'Loading comments…',
+  empty: 'No comments yet. Be the first one.',
+  error: 'Comments could not be loaded.',
+  retry: 'Try again',
+  countOne: '1 comment',
+  countMany: '{n} comments',
+  nameLabel: 'Your name',
+  namePlaceholder: 'How you want to appear',
+  contentLabel: 'Comment',
+  contentPlaceholder: 'Write your comment…',
+  submit: 'Post comment',
+  sending: 'Sending…',
+  pending: 'Thank you! Your comment is awaiting approval.',
+  published: 'Comment published.',
+  failed: 'Your comment could not be sent.',
+  required: 'Please fill in your name and comment.',
+  note: 'Comments appear after being approved.',
+});

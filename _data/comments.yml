@@ -1,14 +1,15 @@
-# SISTEMA DE COMENTÁRIOS (Cusdis próprio)
-# Coloque aqui o endereço do servidor de comentários que você hospedou
-# (pasta comments-server/) e o "App ID" criado no painel desse servidor.
+# SISTEMA DE COMENTÁRIOS (serviço próprio em comments-server/)
+# Coloque aqui o endereço público do serviço (função na Vercel, pasta
+# comments-server/) e o APP_ID definido nas variáveis de ambiente desse serviço
+# (gere com: npm run app-id). Ver comments-server/README.md.
 
 enabled: true
 
-# Ex.: https://comentarios.o-meu-dominio.pt
+# Ex.: https://vascofire-comentarios.vercel.app (sem barra no fim)
 host: ""
 
-# App ID copiado do painel do servidor de comentários
+# O mesmo valor de APP_ID nas variáveis de ambiente do servidor
 app_id: ""
 
-# Idioma do widget: pt-br, en, es, fr, ...
+# Idioma do widget: pt-br, pt-pt, en, es, fr
 lang: pt-br

@@ -1,0 +1,285 @@
+// Armazenamento dos comentários.
+//
+// Dois motores com a mesma interface:
+//   supabase — PostgreSQL do Supabase, através da API REST (PostgREST).
+//              É o motor de produção na Vercel, onde o disco é efémero.
+//   file     — ficheiro JSON em DATA_DIR. Só para desenvolvimento local.
+//
+// Sem dependências: a API REST do Supabase é chamada com fetch.
+
+import fs from 'node:fs/promises';
+import path from 'node:path';
+import {
+  DATA_DIR,
+  RATE_WINDOW_MS,
+  SUPABASE_KEY,
+  SUPABASE_URL,
+} from './config.mjs';
+
+const DATA_FILE = path.join(DATA_DIR, 'comments.json');
+const TABLE = 'comments';
+const SUPABASE_TIMEOUT_MS = 8000;
+
+export const driver = SUPABASE_URL && SUPABASE_KEY ? 'supabase' : 'file';
+
+// ------------------------------------------------------------------ Supabase
+
+function supabaseHeaders(extra = {}) {
+  return {
+    apikey: SUPABASE_KEY,
+    authorization: `Bearer ${SUPABASE_KEY}`,
+    'content-type': 'application/json',
+    ...extra,
+  };
+}
+
+async function supabaseRequest(query, init = {}) {
+  let res;
+  try {
+    res = await fetch(`${SUPABASE_URL}/rest/v1/${query}`, {
+      ...init,
+      headers: supabaseHeaders(init.headers),
+      signal: AbortSignal.timeout(SUPABASE_TIMEOUT_MS),
+    });
+  } catch (err) {
+    throw new Error(`Supabase inacessível (${err.message}).`);
+  }
+  const raw = await res.text();
+  if (!res.ok) {
+    throw new Error(`Supabase ${res.status}: ${raw.slice(0, 300)}`);
+  }
+  let data = null;
+  if (raw) {
+    try {
+      data = JSON.parse(raw);
+    } catch {
+      data = null;
+    }
+  }
+  return { data, headers: res.headers };
+}
+
+function totalFrom(headers) {
+  const range = headers.get('content-range') || '';
+  const total = Number(range.split('/')[1]);
+  return Number.isFinite(total) ? total : 0;
+}
+
+function fromRow(row) {
+  return {
+    id: row.id,
+    pageId: row.page_id,
+    pageUrl: row.page_url || '',
+    pageTitle: row.page_title || '',
+    nickname: row.nickname,
+    content: row.content,
+    createdAt: row.created_at,
+    status: row.status,
+    ipHash: row.ip_hash || '',
+  };
+}
+
+function toRow(comment) {
+  return {
+    id: comment.id,
+    page_id: comment.pageId,
+    page_url: comment.pageUrl || null,
+    page_title: comment.pageTitle || null,
+    nickname: comment.nickname,
+    content: comment.content,
+    ip_hash: comment.ipHash || null,
+    status: comment.status,
+    created_at: comment.createdAt,
+  };
+}
+
+const enc = encodeURIComponent;
+
+// ------------------------------------------------------------------ ficheiro
+
+let comments = [];
+let loaded = false;
+let writeChain = Promise.resolve();
+
+async function loadFileStore() {
+  await fs.mkdir(DATA_DIR, { recursive: true });
+  try {
+    const raw = await fs.readFile(DATA_FILE, 'utf8');
+    const parsed = JSON.parse(raw || '{}');
+    comments = Array.isArray(parsed.comments) ? parsed.comments : [];
+  } catch (err) {
+    if (err.code !== 'ENOENT') {
+      console.error(`[store] não foi possível ler ${DATA_FILE}: ${err.message}`);
+    }
+    comments = [];
+  }
+  console.log(`[store] ficheiro: ${comments.length} comentário(s) em ${DATA_FILE}`);
+}
+
+// Grava sem deixar o ficheiro meio escrito: escreve num temporário e renomeia.
+function saveFileStore() {
+  const snapshot = JSON.stringify({ comments }, null, 2);
+  writeChain = writeChain
+    .then(async () => {
+      const tmp = `${DATA_FILE}.tmp`;
+      await fs.writeFile(tmp, snapshot, 'utf8');
+      await fs.rename(tmp, DATA_FILE);
+    })
+    .catch((err) => console.error(`[store] falha ao gravar: ${err.message}`));
+  return writeChain;
+}
+
+function byNewest(a, b) {
+  return a.createdAt < b.createdAt ? 1 : -1;
+}
+
+// ------------------------------------------------------------------ interface
+
+let ready;
+
+export async function initStore() {
+  ready = ready || (async () => {
+    if (driver === 'supabase') {
+      console.log(`[store] Supabase: ${SUPABASE_URL}`);
+      return;
+    }
+    console.log('[store] SUPABASE_URL/SUPABASE_SERVICE_ROLE_KEY em falta — a usar ficheiro JSON local.');
+    if (process.env.VERCEL) {
+      console.warn('[store] na Vercel o disco é efémero: configure o Supabase antes de receber tráfego.');
+    }
+    await loadFileStore();
+  })();
+  return ready;
+}
+
+export async function stats() {
+  await initStore();
+  if (driver === 'supabase') {
+    const { headers } = await supabaseRequest(`${TABLE}?select=id&limit=1`, {
+      headers: { prefer: 'count=exact' },
+    });
+    return { driver, comments: totalFrom(headers) };
+  }
+  return { driver, comments: comments.length };
+}
+
+export async function listApproved(pageId, page, pageSize) {
+  await initStore();
+  const offset = (page - 1) * pageSize;
+  if (driver === 'supabase') {
+    const { data, headers } = await supabaseRequest(
+      `${TABLE}?page_id=eq.${enc(pageId)}&status=eq.approved` +
+        `&select=id,nickname,content,created_at&order=created_at.desc` +
+        `&limit=${pageSize}&offset=${offset}`,
+      { headers: { prefer: 'count=exact' } }
+    );
+    return { comments: (data || []).map(fromRow), total: totalFrom(headers) };
+  }
+  const all = comments.filter((c) => c.status === 'approved' && c.pageId === pageId).sort(byNewest);
+  return {
+    comments: all.slice(offset, offset + pageSize),
+    total: all.length,
+  };
+}
+
+export async function listAdmin(status, limit = 200) {
+  await initStore();
+  if (driver === 'supabase') {
+    const filter = status === 'all' ? '' : `status=eq.${enc(status)}&`;
+    const { data } = await supabaseRequest(
+      `${TABLE}?${filter}select=*&order=created_at.desc&limit=${limit}`
+    );
+    return (data || []).map(fromRow);
+  }
+  return comments
+    .filter((c) => status === 'all' || c.status === status)
+    .sort(byNewest)
+    .slice(0, limit);
+}
+
+export async function insertComment(comment) {
+  await initStore();
+  if (driver === 'supabase') {
+    const { data } = await supabaseRequest(`${TABLE}?select=*`, {
+      method: 'POST',
+      headers: { prefer: 'return=representation' },
+      body: JSON.stringify([toRow(comment)]),
+    });
+    return data && data[0] ? fromRow(data[0]) : comment;
+  }
+  comments.push(comment);
+  await saveFileStore();
+  return comment;
+}
+
+export async function setStatus(id, status) {
+  await initStore();
+  if (driver === 'supabase') {
+    const { data } = await supabaseRequest(`${TABLE}?id=eq.${enc(id)}&select=*`, {
+      method: 'PATCH',
+      headers: { prefer: 'return=representation' },
+      body: JSON.stringify({ status }),
+    });
+    return data && data[0] ? fromRow(data[0]) : null;
+  }
+  const comment = comments.find((c) => c.id === id);
+  if (!comment) return null;
+  comment.status = status;
+  await saveFileStore();
+  return comment;
+}
+
+export async function deleteComment(id) {
+  await initStore();
+  if (driver === 'supabase') {
+    const { data } = await supabaseRequest(`${TABLE}?id=eq.${enc(id)}&select=id`, {
+      method: 'DELETE',
+      headers: { prefer: 'return=representation' },
+    });
+    return Boolean(data && data.length);
+  }
+  const before = comments.length;
+  comments = comments.filter((c) => c.id !== id);
+  if (comments.length === before) return false;
+  await saveFileStore();
+  return true;
+}
+
+// Conta os comentários recentes de um IP (em hash), para o limite de envios.
+export async function countRecentByIpHash(ipHash) {
+  await initStore();
+  if (!ipHash) return 0;
+  const since = new Date(Date.now() - RATE_WINDOW_MS).toISOString();
+  if (driver === 'supabase') {
+    const { headers } = await supabaseRequest(
+      `${TABLE}?ip_hash=eq.${enc(ipHash)}&created_at=gte.${enc(since)}&select=id&limit=1`,
+      { headers: { prefer: 'count=exact' } }
+    );
+    return totalFrom(headers);
+  }
+  return comments.filter((c) => c.ipHash === ipHash && c.createdAt >= since).length;
+}
+
+// ------------------------------------------------------------------ migração
+
+// Copia o comments.json local para o Supabase (usar uma vez, ao migrar).
+//   node --input-type=module -e "import('./lib/store.mjs').then(m => m.migrateFileToSupabase())"
+export async function migrateFileToSupabase() {
+  if (driver !== 'supabase') {
+    throw new Error('Defina SUPABASE_URL e SUPABASE_SERVICE_ROLE_KEY para migrar.');
+  }
+  await loadFileStore();
+  if (!comments.length) {
+    console.log('[migração] nada para migrar.');
+    return 0;
+  }
+  const rows = comments.map((c) => toRow({ ...c, ipHash: c.ipHash || '' }));
+  const { data } = await supabaseRequest(`${TABLE}?select=id`, {
+    method: 'POST',
+    headers: { prefer: 'resolution=ignore-duplicates,return=representation' },
+    body: JSON.stringify(rows),
+  });
+  const count = Array.isArray(data) ? data.length : 0;
+  console.log(`[migração] ${count} de ${rows.length} comentário(s) inseridos.`);
+  return count;
+}

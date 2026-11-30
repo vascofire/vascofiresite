@@ -1,0 +1,21 @@
+// Étiquettes du widget en français.
+window.CUSDIS_LOCALE = Object.assign(window.CUSDIS_LOCALE || {}, {
+  locale: 'fr-FR',
+  loading: 'Chargement des commentaires…',
+  empty: 'Aucun commentaire pour le moment. Soyez le premier.',
+  error: 'Impossible de charger les commentaires.',
+  retry: 'Réessayer',
+  countOne: '1 commentaire',
+  countMany: '{n} commentaires',
+  nameLabel: 'Votre nom',
+  namePlaceholder: 'Comment vous voulez apparaître',
+  contentLabel: 'Commentaire',
+  contentPlaceholder: 'Écrivez votre commentaire…',
+  submit: 'Publier le commentaire',
+  sending: 'Envoi…',
+  pending: 'Merci ! Votre commentaire est en attente de validation.',
+  published: 'Commentaire publié.',
+  failed: "Impossible d'envoyer le commentaire.",
+  required: 'Renseignez votre nom et votre commentaire.',
+  note: 'Le commentaire apparaît après validation.',
+});

@@ -562,7 +562,13 @@ main { display: block; }
 
 /* ---------- Comentários ---------- */
 .comments { margin-top: 4rem; padding-top: 2rem; border-top: 1px solid var(--border); }
-.comments__title { font-size: var(--step-1); margin-bottom: 1.5rem; }
+.comments__title {
+  font-size: var(--step-1);
+  font-weight: 600;
+  letter-spacing: .01em;
+  text-transform: uppercase;
+  margin-bottom: 1.5rem;
+}
 .comments #cusdis_thread { min-height: 120px; }
 .comments-off { margin-top: 3rem; font-size: .9rem; color: var(--muted); }
 

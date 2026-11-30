@@ -136,20 +136,21 @@ opção no CMS (`admin/config.yml`), um `{%- when "o-seu-nome" -%}` em
 
 ## Comentários
 
-Os comentários são servidos por uma instância **Cusdis sua**, incluída em
-`../cusdis-1.3.0` e pronta a correr com Docker em `../comments-server`.
+Os comentários são servidos pelo serviço em `comments-server/`, compatível com o
+widget que `_includes/comments.html` carrega. Corre como função serverless na
+Vercel e guarda os comentários no PostgreSQL do Supabase.
 
-1. Siga `../comments-server/README.md` para arrancar o servidor num VPS (ou
-   Railway/Render/Fly.io).
-2. No painel do servidor (`https://comentarios.o-seu-dominio.pt`) crie um site
-   e copie o **App ID**.
-3. Preencha `_data/comments.yml`:
+1. Siga `comments-server/README.md` para criar a tabela no Supabase e publicar
+   o serviço na Vercel.
+2. Gere o identificador do serviço (`cd comments-server && npm run --silent
+   app-id`) e defina-o como `APP_ID` na Vercel.
+3. Preencha `_data/comments.yml` com o URL do serviço e o mesmo `app_id`:
 
 ```yaml
 enabled: true
 host: "https://comentarios.o-seu-dominio.pt"
 app_id: "xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx"
-lang: pt-br
+lang: pt-pt
 ```
 
 Enquanto `host` ou `app_id` estiverem vazios, a secção de comentários não é

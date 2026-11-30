@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="pt-PT">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Servidor de comentários</title>
+<style>
+  :root {
+    color-scheme: light dark;
+    --bg: #ffffff;
+    --surface: #f6f7f9;
+    --text: #14161c;
+    --muted: #5c6472;
+    --border: #e3e6ec;
+    --accent: #2563eb;
+    --radius: 12px;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root { --bg: #0e1116; --surface: #151a21; --text: #e9ecf2; --muted: #9aa4b3; --border: #242b36; --accent: #6ea8fe; }
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    padding: clamp(2.5rem, 9vw, 6rem) 1.25rem;
+    background: var(--bg);
+    color: var(--text);
+    font: 16px/1.65 system-ui, -apple-system, "Segoe UI", sans-serif;
+    -webkit-font-smoothing: antialiased;
+  }
+  main { max-width: 32rem; margin: 0 auto; }
+  .eyebrow {
+    font-size: .72rem; letter-spacing: .14em; text-transform: uppercase;
+    color: var(--accent); font-weight: 600; margin: 0 0 .7rem;
+  }
+  h1 { font-size: clamp(1.4rem, 1.2rem + 1vw, 1.75rem); letter-spacing: -.02em; margin: 0 0 1rem; }
+  p { color: var(--muted); margin: 0 0 1rem; }
+  .card {
+    background: var(--surface); border: 1px solid var(--border);
+    border-radius: var(--radius); padding: 1.25rem 1.35rem; margin: 1.75rem 0;
+    display: grid; gap: .6rem;
+  }
+  .card p { margin: 0; }
+  code {
+    font: .88em ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    background: var(--bg); border: 1px solid var(--border);
+    border-radius: 6px; padding: .12em .38em;
+  }
+  a { color: var(--accent); text-underline-offset: .18em; }
+</style>
+</head>
+<body>
+<main>
+  <p class="eyebrow">Comentários</p>
+  <h1>Servidor a funcionar</h1>
+  <p>Este endereço serve o widget e a API de comentários do site.</p>
+  <div class="card">
+    <p>Verificação rápida: <a href="/health"><code>/health</code></a></p>
+    <p>Widget: <code>/js/cusdis.es.js</code></p>
+  </div>
+  <p>Preencha <code>host</code> e <code>app_id</code> em <code>_data/comments.yml</code>, na raiz do site.</p>
+</main>
+</body>
+</html>

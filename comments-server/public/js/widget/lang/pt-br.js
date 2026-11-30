@@ -1,0 +1,21 @@
+// Etiquetas do widget em pt-BR (idioma por omissão do site).
+window.CUSDIS_LOCALE = Object.assign(window.CUSDIS_LOCALE || {}, {
+  locale: 'pt-BR',
+  loading: 'Carregando comentários…',
+  empty: 'Ainda não há comentários. Seja o primeiro.',
+  error: 'Não foi possível carregar os comentários.',
+  retry: 'Tentar de novo',
+  countOne: '1 comentário',
+  countMany: '{n} comentários',
+  nameLabel: 'Seu nome',
+  namePlaceholder: 'Como você quer aparecer',
+  contentLabel: 'Comentário',
+  contentPlaceholder: 'Escreva seu comentário…',
+  submit: 'Publicar comentário',
+  sending: 'Enviando…',
+  pending: 'Obrigado! Seu comentário ficou aguardando aprovação.',
+  published: 'Comentário publicado.',
+  failed: 'Não foi possível enviar o comentário.',
+  required: 'Preencha o nome e o comentário.',
+  note: 'O comentário só aparece depois de aprovado.',
+});

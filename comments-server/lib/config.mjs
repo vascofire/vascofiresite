@@ -1,0 +1,55 @@
+// Configuração do serviço, lida das variáveis de ambiente.
+//
+// Usada pela função da Vercel (api/), pelo servidor local (server.mjs) e pelo
+// armazenamento (lib/store.mjs). Nada aqui depende de um alojamento específico.
+
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+
+// Raiz de comments-server/ (este ficheiro vive em lib/).
+const HERE = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
+
+export const PUBLIC_DIR = path.join(HERE, 'public');
+
+export const PORT = Number(process.env.PORT || 8787);
+export const HOST = (process.env.HOST || '0.0.0.0').trim();
+
+// Identificador público do serviço; o site envia-o em data-app-id.
+export const APP_ID = (process.env.APP_ID || '').trim();
+
+// Segredo da API de administração (aprovar/apagar).
+export const ADMIN_TOKEN = (process.env.ADMIN_TOKEN || '').trim();
+
+// Sal para o hash dos IPs. Se não existir, usa o ADMIN_TOKEN.
+export const IP_HASH_SECRET = (process.env.IP_HASH_SECRET || ADMIN_TOKEN || 'comments-server').trim();
+
+export const MODERATION = !/^(off|0|false|no)$/i.test((process.env.MODERATION || 'on').trim());
+
+// Atrás do proxy do alojamento (Vercel, Render, Nginx…) o IP real vem em
+// X-Forwarded-For. Só desligue se o serviço estiver exposto diretamente.
+export const TRUST_PROXY = !/^(off|0|false|no)$/i.test((process.env.TRUST_PROXY || 'on').trim());
+
+export const ALLOWED_ORIGINS = (process.env.ALLOWED_ORIGINS || '*')
+  .split(',')
+  .map((s) => s.trim().replace(/\/+$/, ''))
+  .filter(Boolean);
+
+// Só usado quando não há Supabase configurado (desenvolvimento local).
+export const DATA_DIR = path.resolve(process.env.DATA_DIR || path.join(HERE, 'data'));
+
+// Supabase (PostgreSQL através da API REST/PostgREST).
+export const SUPABASE_URL = (process.env.SUPABASE_URL || '').trim().replace(/\/+$/, '');
+export const SUPABASE_KEY = (
+  process.env.SUPABASE_SERVICE_ROLE_KEY ||
+  process.env.SUPABASE_SERVICE_KEY ||
+  process.env.SUPABASE_KEY ||
+  ''
+).trim();
+
+export const MAX_BODY = 16 * 1024;
+export const MAX_CONTENT = 2000;
+export const MAX_NICKNAME = 40;
+export const MAX_PAGE_ID = 500;
+export const PAGE_SIZE = 20;
+export const RATE_LIMIT = Number(process.env.RATE_LIMIT || 6);
+export const RATE_WINDOW_MS = 10 * 60 * 1000;

@@ -384,7 +384,7 @@ collections:
             }
 
       # ------------------------------------------------------------ Comentários
-      - label: "Comentários (Cusdis)"
+      - label: "Comentários"
         name: "comments"
         file: "_data/comments.yml"
         fields:
@@ -393,18 +393,19 @@ collections:
             name: "host"
             widget: "string"
             required: false
-            hint: "Endereço do seu servidor Cusdis, ex.: https://comentarios.o-meu-dominio.pt (sem barra no fim)."
+            hint: "Endereço do serviço de comentários, ex.: https://vascofire-comentarios.vercel.app (sem barra no fim)."
           - label: "App ID"
             name: "app_id"
             widget: "string"
             required: false
-            hint: "Criado no painel do seu servidor: entrar, criar um site e copiar o App ID."
+            hint: "O mesmo valor de APP_ID definido na Vercel; gere com: npm run --silent app-id."
           - label: "Idioma do widget"
             name: "lang"
             widget: "select"
             options:
               [
                 { label: "Português (Brasil)", value: "pt-br" },
+                { label: "Português (Portugal)", value: "pt-pt" },
                 { label: "English", value: "en" },
                 { label: "Español", value: "es" },
                 { label: "Français", value: "fr" },

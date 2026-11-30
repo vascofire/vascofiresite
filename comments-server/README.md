@@ -1,0 +1,268 @@
+# comments-server
+
+Serviço de comentários do site Jekyll. Substitui a instância Cusdis original
+mantendo o **mesmo contrato** que `_includes/comments.html` já usa:
+
+- serve o widget em `/js/cusdis.es.js`;
+- serve as etiquetas em `/js/widget/lang/<lang>.js`;
+- lê `data-host`, `data-app-id`, `data-page-id`, `data-page-url`,
+  `data-page-title` e `data-theme` do `#cusdis_thread`;
+- guarda os comentários no PostgreSQL do Supabase.
+
+Corre como **função serverless na Vercel** (`api/[...route].mjs`), com os
+ficheiros estáticos servidos a partir de `public/`. Sem dependências: só Node 20+
+e as credenciais do Supabase.
+
+## O que o serviço faz
+
+| Rota | Método | Descrição |
+| --- | --- | --- |
+| `/js/cusdis.es.js` | GET | widget que desenha a lista e o formulário |
+| `/js/widget/lang/<lang>.js` | GET | etiquetas (`pt-br`, `pt-pt`, `en`, `es`, `fr`; o resto cai em `en`) |
+| `/api/comments?pageId=…` | GET | comentários **aprovados** de uma página |
+| `/api/comments` | POST | novo comentário (fica pendente se `MODERATION=on`) |
+| `/api/admin/comments?status=…` | GET | moderação: `pending`, `approved` ou `all` |
+| `/api/admin/comments/<id>` | PATCH | `{"status":"approved"}` ou `{"status":"pending"}` |
+| `/api/admin/comments/<id>` | DELETE | apagar |
+| `/health` | GET | estado, contagem, motor de armazenamento |
+| `/` | GET | página mínima para confirmar que o deploy responde |
+
+As mesmas rotas existem no servidor local (`server.mjs`), para desenvolvimento.
+
+## Limite por IP atrás do proxy
+
+Na Vercel — como em qualquer alojamento com proxy à frente — o socket do pedido
+mostra o IP do proxy, igual para todos os visitantes: usar `remoteAddress` fazia
+com que o limite de `RATE_LIMIT` comentários em 10 minutos bloqueasse o site
+inteiro de uma vez.
+
+O serviço lê o IP real de `x-forwarded-for` (a Vercel reescreve esse cabeçalho
+com o IP público do cliente), depois `x-real-ip`/`x-vercel-forwarded-for`, e só
+no fim o socket. Só se guarda um **HMAC do IP** (`ip_hash`), nunca o endereço:
+serve exclusivamente para contar envios. A contagem é feita na base de dados,
+por isso o limite mantém-se entre instâncias da função (uma `Map` em memória
+seria reiniciada a cada arranque e não seria partilhada).
+
+Para desligar a leitura dos cabeçalhos de proxy (serviço exposto diretamente,
+sem proxy): `TRUST_PROXY=off`.
+
+## Base de dados (Supabase)
+
+1. Crie um projeto em <https://supabase.com>.
+2. **SQL Editor → New query**, cole o conteúdo de
+   [`supabase/schema.sql`](supabase/schema.sql) e execute.
+3. Em **Project Settings → API**, copie:
+   - *Project URL* → `SUPABASE_URL`
+   - *service_role* (secret) → `SUPABASE_SERVICE_ROLE_KEY`
+
+A `service_role` ignora as políticas de RLS e nunca pode ir para o browser: só
+existe nas variáveis de ambiente da função. A tabela tem RLS ligado e nenhuma
+política, portanto a chave pública (`anon`) não lê nem escreve nada.
+
+Campos guardados: `id`, `page_id`, `page_url`, `page_title`, `nickname`,
+`content`, `ip_hash`, `status` (`pending`/`approved`) e `created_at`.
+
+## Variáveis de ambiente
+
+| Variável | Obrigatória | O que faz |
+| --- | --- | --- |
+| `SUPABASE_URL` | sim, em produção | URL do projeto Supabase |
+| `SUPABASE_SERVICE_ROLE_KEY` | sim, em produção | chave secreta que escreve na tabela |
+| `APP_ID` | sim, em produção | identificador público do serviço; o site envia-o em `data-app-id` e o serviço rejeita pedidos com outro valor. Vazio = aceita qualquer app_id |
+| `ADMIN_TOKEN` | sim | segredo da API de administração. Vazio = moderação indisponível (503) |
+| `ALLOWED_ORIGINS` | sim, em produção | origens que podem publicar, separadas por vírgula e sem barra final. `*` aceita todas (só para testes) |
+| `MODERATION` | não | `on` (por omissão): comentários novos ficam pendentes; `off`: aparecem imediatamente |
+| `RATE_LIMIT` | não | comentários por IP em 10 minutos (por omissão 6) |
+| `IP_HASH_SECRET` | não | sal do hash dos IPs; por omissão usa o `ADMIN_TOKEN`. Mudá-lo reinicia as contagens |
+| `TRUST_PROXY` | não | `on` (por omissão): lê o IP de `x-forwarded-for`. `off` usa só o socket |
+| `DATA_DIR` | não | pasta do `comments.json` quando **não** há Supabase (desenvolvimento local). Por omissão `./data` |
+| `PORT` / `HOST` | não | `8787` e `0.0.0.0`, só no servidor local |
+
+## Desenvolvimento local
+
+Sem Supabase, o serviço usa um ficheiro JSON em `DATA_DIR` — suficiente para
+desenvolver e testar o widget.
+
+```bash
+cd comments-server
+export APP_ID="$(npm run --silent app-id)"
+export ADMIN_TOKEN="$(npm run --silent token)"
+export MODERATION=on
+export ALLOWED_ORIGINS="http://127.0.0.1:4000"
+export DATA_DIR="$PWD/data"
+npm start
+```
+
+Depois abra <http://127.0.0.1:8787/> (página de estado) ou
+<http://127.0.0.1:8787/health>.
+
+Para testar com a base de dados real, acrescente `SUPABASE_URL` e
+`SUPABASE_SERVICE_ROLE_KEY` ao ambiente. Comece por copiar `.env.example`; o
+`.env` está no `.gitignore` e nunca deve ser versionado.
+
+## Deploy: Vercel + Supabase
+
+1. **Supabase**: crie a tabela como em [Base de dados](#base-de-dados-supabase).
+2. **Vercel → Add New → Project → Import Git Repository**
+   (`vascofire/vascofiresite`).
+3. **Root Directory**: `comments-server`. O `vercel.json` incluído já trata do
+   resto: `public/` como output estático, `api/[...route].mjs` como função e
+   `/health` encaminhado para a função.
+4. **Environment Variables** (Production e Preview): `SUPABASE_URL`,
+   `SUPABASE_SERVICE_ROLE_KEY`, `APP_ID`, `ADMIN_TOKEN`, `MODERATION=on`,
+   `ALLOWED_ORIGINS=https://vascofire.netlify.app`.
+5. **Deploy**. O domínio `https://<projeto>.vercel.app` é o `host` a usar no
+   site (também pode ligar um domínio próprio em *Settings → Domains*).
+
+Como a Vercel não tem disco persistente, sem `SUPABASE_URL` os comentários
+perdem-se a cada arranque da função — o `/health` mostra `"store": "file"`
+nesse caso.
+
+### Servidor autónomo (opcional)
+
+O `server.mjs` e o `Dockerfile` continuam a funcionar para VPS ou Docker, com
+`SUPABASE_URL`/`SUPABASE_SERVICE_ROLE_KEY` definidos (ou `DATA_DIR` num volume,
+se preferir o ficheiro JSON):
+
+```bash
+cd comments-server
+docker build -t comentarios .
+docker run -d --name comentarios --restart unless-stopped \
+  -p 8787:8787 \
+  -e SUPABASE_URL=... \
+  -e SUPABASE_SERVICE_ROLE_KEY=... \
+  -e APP_ID=... \
+  -e ADMIN_TOKEN=... \
+  -e ALLOWED_ORIGINS=https://vascofire.netlify.app \
+  comentarios
+```
+
+Atrás de Nginx/Traefik, encaminhe o prefixo todo (`/js/…` e `/api/…`) para a
+porta 8787, com `proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;`
+— é esse cabeçalho que dá o IP real ao limite de envios.
+
+## Ligar o site ao serviço
+
+1. Gere o identificador uma vez e guarde-o:
+
+   ```bash
+   cd comments-server && npm run --silent app-id
+   ```
+
+   O mesmo valor vai para `APP_ID` na Vercel e para `app_id` no site.
+
+2. Preencha `_data/comments.yml` na raiz do site:
+
+   ```yaml
+   enabled: true
+
+   # URL do serviço, sem barra no fim e sem /js:
+   host: "https://vascofire-comentarios.vercel.app"
+
+   # O mesmo valor de APP_ID
+   app_id: "3f6c1c1e-..."
+
+   # pt-br, pt-pt, en, es ou fr
+   lang: pt-pt
+   ```
+
+3. Faça commit e deixe o site reconstruir. Enquanto `host` ou `app_id` estiverem
+   vazios, a secção de comentários não aparece.
+
+4. Confirme no browser: abra um artigo, publique um comentário de teste e
+   aprove-o com os comandos abaixo. Se o widget ficar em "A carregar…",
+   verifique `ALLOWED_ORIGINS` (tem de incluir o domínio exato do site, com
+   `https://` e sem barra final), o `app_id` e os logs da função na Vercel.
+
+## Moderar comentários
+
+Com `MODERATION=on`, os comentários novos ficam com `status: pending` e não
+aparecem no site até serem aprovados.
+
+```bash
+HOST=https://vascofire-comentarios.vercel.app
+TOKEN=...   # o ADMIN_TOKEN
+
+# o que está à espera
+curl -s -H "Authorization: Bearer $TOKEN" "$HOST/api/admin/comments?status=pending"
+
+# aprovar
+curl -s -X PATCH "$HOST/api/admin/comments/<id>" \
+  -H "Authorization: Bearer $TOKEN" -H 'content-type: application/json' \
+  -d '{"status":"approved"}'
+
+# voltar a esconder
+curl -s -X PATCH "$HOST/api/admin/comments/<id>" \
+  -H "Authorization: Bearer $TOKEN" -H 'content-type: application/json' \
+  -d '{"status":"pending"}'
+
+# apagar
+curl -s -X DELETE "$HOST/api/admin/comments/<id>" -H "Authorization: Bearer $TOKEN"
+```
+
+O `ADMIN_TOKEN` dá acesso a tudo (ler pendentes, aprovar, apagar): trate-o como
+uma palavra-passe e não o coloque no repositório.
+
+## Dados e cópias de segurança
+
+No Supabase, os comentários vivem na tabela `public.comments`. Para exportar:
+
+```bash
+# Project Settings → Database → Connection string, ou no SQL Editor:
+#   copy (select * from public.comments) to stdout with (format csv);
+```
+
+### Migrar de um `comments.json` antigo
+
+Se já tinha comentários no ficheiro local, copie-os para o Supabase uma vez:
+
+```bash
+cd comments-server
+export SUPABASE_URL=... SUPABASE_SERVICE_ROLE_KEY=...
+DATA_DIR=/caminho/para/data node --input-type=module \
+  -e "import('./lib/store.mjs').then((m) => m.migrateFileToSupabase())"
+```
+
+A migração ignora os `id` já existentes, por isso pode ser repetida sem duplicar.
+
+## Limites e proteções
+
+- `pageId` tem de bater com o `page.url | absolute_url` do artigo; mudar o URL de
+  um artigo (ou `url` no `_config.yml`) faz os comentários antigos deixarem de
+  aparecer — o `pageId` muda.
+- Máximo 40 caracteres de nome e 2000 de comentário.
+- Máximo `RATE_LIMIT` comentários por IP em 10 minutos (429 acima disso, com
+  `Retry-After`); o IP vem de `x-forwarded-for`, não do socket.
+- Campo armadilha (`website`) para bots; pedidos com origem não autorizada
+  recebem 403.
+- O texto é guardado tal como escrito e desenhado com `textContent`: HTML não é
+  interpretado, portanto `<b>ola</b>` aparece literalmente.
+- Sem e-mail, IP ou cookies guardados; não há login de leitores.
+- O serviço não faz TLS. Use o certificado do alojamento (a Vercel já o faz).
+
+## Estrutura
+
+```
+comments-server/
+├── api/[...route].mjs   função serverless da Vercel
+├── lib/
+│   ├── config.mjs       variáveis de ambiente
+│   ├── http.mjs         CORS, JSON, IP real e hash do IP
+│   ├── router.mjs       rotas da API e ficheiros estáticos
+│   └── store.mjs        Supabase (produção) e ficheiro JSON (local)
+├── public/
+│   ├── index.html       página de estado
+│   └── js/
+│       ├── cusdis.es.js widget
+│       └── widget/lang/ etiquetas por idioma
+├── supabase/schema.sql  tabela, índices e RLS
+├── server.mjs           servidor local / Docker
+├── vercel.json
+└── Dockerfile
+```
+
+## Desligar comentários
+
+- Globalmente: `comments_default: false` em `_data/theme.yml`, ou
+  `enabled: false` em `_data/comments.yml`.
+- Num artigo: campo **Comentários** no editor do CMS.
