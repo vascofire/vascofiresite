@@ -7,7 +7,7 @@
 // endpoint /api/notifications/flush, que pode ser chamado por um cron).
 
 import crypto from 'node:crypto';
-import { TELEGRAM_CHAT_IDS } from './config.mjs';
+import { TELEGRAM_CHAT_IDS, TELEGRAM_RETRY_WINDOW_MS } from './config.mjs';
 import { commentMessage, sendTelegramMessage, telegramEnabled } from './telegram.mjs';
 import {
   enqueueTelegramMessages,
@@ -25,8 +25,8 @@ const MAX_ATTEMPTS = 3;
 // novo, a cada webhook do Telegram, pelo cron e por um `flush` à mão, o que
 // gasta as três em segundos. Um apagão curto do Telegram deitaria fora os
 // avisos que a fila existe para guardar, por isso o descarte exige também que
-// a série de falhas dure este tempo.
-const RETRY_WINDOW_MS = 30 * 60 * 1000;
+// a série de falhas dure TELEGRAM_RETRY_WINDOW_MS (30 minutos por omissão,
+// configurável em TELEGRAM_RETRY_WINDOW_MIN).
 
 // Um aviso por chat, com o texto e os botões já resolvidos nesse momento.
 export async function queueCommentNotice(comment, kind = 'new') {
@@ -83,10 +83,11 @@ async function runFlush(limit) {
     const firstFailedAt = Number.isFinite(failedSince)
       ? new Date(failedSince).toISOString()
       : new Date().toISOString();
-    const outOfTime = Number.isFinite(failedSince) && Date.now() - failedSince >= RETRY_WINDOW_MS;
+    const outOfTime =
+      Number.isFinite(failedSince) && Date.now() - failedSince >= TELEGRAM_RETRY_WINDOW_MS;
     // Um erro definitivo (chat errado, bot bloqueado) não melhora com o tempo;
     // os restantes só saem depois de MAX_ATTEMPTS tentativas e de a falha já
-    // durar RETRY_WINDOW_MS.
+    // durar TELEGRAM_RETRY_WINDOW_MS.
     const drop = delivery.permanent || (attempts >= MAX_ATTEMPTS && outOfTime);
     try {
       if (drop) {

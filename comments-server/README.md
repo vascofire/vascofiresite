@@ -96,6 +96,7 @@ o entregar.
 | `TELEGRAM_CHAT_ID` | não | chat ou grupo que recebe os avisos; vários separados por vírgula. Em grupos o id é negativo |
 | `TELEGRAM_WEBHOOK_SECRET` | não | segredo combinado no `setWebhook`; sem ele não há botões de aprovar/reprovar (o webhook responde 503) |
 | `CRON_SECRET` | não | segredo do cron que esvazia a fila de avisos; a Vercel envia-o em `Authorization: Bearer`. Sem ele, `/api/notifications/flush` só aceita o `ADMIN_TOKEN` |
+| `TELEGRAM_RETRY_WINDOW_MIN` | não | minutos que um aviso que falha sempre fica na fila antes de ser descartado (por omissão 30). `0` descarta assim que as 3 tentativas acabarem |
 | `DATA_DIR` | não | pasta do `comments.json` quando **não** há Supabase (desenvolvimento local). Por omissão `./data` |
 | `PORT` / `HOST` | não | `8787` e `0.0.0.0`, só no servidor local |
 
@@ -290,14 +291,17 @@ descartada:
 
 - logo à primeira, quando o Telegram responde com um erro definitivo (4xx:
   chat não encontrado, bot bloqueado, mensagem inválida — repetir dava o mesmo);
-- ao fim de 3 tentativas **e** 30 minutos desde a primeira falha, nos restantes
-  casos (rede, 429, 5xx).
+- ao fim de 3 tentativas **e** de `TELEGRAM_RETRY_WINDOW_MIN` desde a primeira
+  falha (30 minutos por omissão), nos restantes casos (rede, 429, 5xx).
 
 O tempo conta porque a fila é esvaziada várias vezes em segundos — a cada
 comentário novo, a cada webhook do Telegram, pelo cron e por um `flush` à mão —
 e só as tentativas bastariam para um apagão curto do Telegram deitar fora os
 avisos que a fila existe justamente para guardar. Enquanto a janela não passar,
-o aviso fica na fila e volta a ser tentado.
+o aviso fica na fila e volta a ser tentado. A janela é ajustável em
+`TELEGRAM_RETRY_WINDOW_MIN` (minutos, 30 por omissão): aumente-a para tolerar
+apagões mais longos, ou use `0` se preferir que um aviso saia da fila assim que
+as tentativas acabarem.
 
 Os avisos com menos tentativas saem primeiro, por isso os avisos novos são
 entregues mesmo enquanto um chat mal configurado está a ser descartado. Cada

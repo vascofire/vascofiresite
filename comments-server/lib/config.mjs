@@ -52,6 +52,13 @@ export const TELEGRAM_WEBHOOK_SECRET = (process.env.TELEGRAM_WEBHOOK_SECRET || '
 // avisos. Também serve para chamar /api/notifications/flush em vez do
 // ADMIN_TOKEN.
 export const CRON_SECRET = (process.env.CRON_SECRET || '').trim();
+// Quanto tempo (em minutos) um aviso que falha sempre fica na fila antes de ser
+// descartado. 30 por omissão: um apagão curto do Telegram não pode apagar
+// avisos. 0 descarta assim que as tentativas acabarem.
+const retryWindowMin = Number(process.env.TELEGRAM_RETRY_WINDOW_MIN || 30);
+export const TELEGRAM_RETRY_WINDOW_MS = Number.isFinite(retryWindowMin)
+  ? Math.max(0, retryWindowMin) * 60 * 1000
+  : 30 * 60 * 1000;
 // Base da Bot API; só se altera para um servidor local da Bot API (testes).
 export const TELEGRAM_API_BASE = (process.env.TELEGRAM_API_BASE || 'https://api.telegram.org')
   .trim()
