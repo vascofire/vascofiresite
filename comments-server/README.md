@@ -19,8 +19,10 @@ e as credenciais do Supabase.
 | --- | --- | --- |
 | `/js/cusdis.es.js` | GET | widget que desenha a lista e o formulário |
 | `/js/widget/lang/<lang>.js` | GET | etiquetas (`pt-br`, `pt-pt`, `en`, `es`, `fr`; o resto cai em `en`) |
-| `/api/comments?pageId=…` | GET | comentários **aprovados** de uma página |
-| `/api/comments` | POST | novo comentário (fica pendente se `MODERATION=on`) |
+| `/api/comments?pageId=…` | GET | conversa **aprovada** de uma página, com `moderation` |
+| `/api/comments` | POST | novo comentário ou resposta; devolve `token` do autor |
+| `/api/comments/<id>` | PATCH | `{"content":"…"}` com o `token` do autor |
+| `/api/comments/<id>` | DELETE | apagar o próprio comentário (e as respostas) |
 | `/api/admin/comments?status=…` | GET | moderação: `pending`, `approved` ou `all` |
 | `/api/admin/comments/<id>` | PATCH | `{"status":"approved"}` ou `{"status":"pending"}` |
 | `/api/admin/comments/<id>` | DELETE | apagar |
@@ -55,12 +57,18 @@ sem proxy): `TRUST_PROXY=off`.
    - *Project URL* → `SUPABASE_URL`
    - *service_role* (secret) → `SUPABASE_SERVICE_ROLE_KEY`
 
+O `schema.sql` pode ser executado outra vez numa base já existente: as colunas
+`parent_id`, `email`, `token_hash` e `edited_at` e os índices só são criados se
+faltarem.
+
 A `service_role` ignora as políticas de RLS e nunca pode ir para o browser: só
 existe nas variáveis de ambiente da função. A tabela tem RLS ligado e nenhuma
 política, portanto a chave pública (`anon`) não lê nem escreve nada.
 
 Campos guardados: `id`, `page_id`, `page_url`, `page_title`, `nickname`,
-`content`, `ip_hash`, `status` (`pending`/`approved`) e `created_at`.
+`content`, `email`, `parent_id`, `token_hash`, `edited_at`, `ip_hash`,
+`status` (`pending`/`approved`) e `created_at`. O `email` e o `token_hash`
+nunca saem na API pública.
 
 ## Variáveis de ambiente
 
@@ -75,6 +83,9 @@ Campos guardados: `id`, `page_id`, `page_url`, `page_title`, `nickname`,
 | `RATE_LIMIT` | não | comentários por IP em 10 minutos (por omissão 6) |
 | `IP_HASH_SECRET` | não | sal do hash dos IPs; por omissão usa o `ADMIN_TOKEN`. Mudá-lo reinicia as contagens |
 | `TRUST_PROXY` | não | `on` (por omissão): lê o IP de `x-forwarded-for`. `off` usa só o socket |
+| `RESEND_API_KEY` | não | chave do [Resend](https://resend.com) para avisar por email quem é respondido |
+| `MAIL_FROM` | não | remetente dos avisos, p. ex. `Comentários <comentarios@vascofire.com>` (domínio verificado no Resend) |
+| `SITE_URL` | não | base dos links nos emails; por omissão `https://vascofire.netlify.app` |
 | `DATA_DIR` | não | pasta do `comments.json` quando **não** há Supabase (desenvolvimento local). Por omissão `./data` |
 | `PORT` / `HOST` | não | `8787` e `0.0.0.0`, só no servidor local |
 
@@ -110,7 +121,8 @@ Para testar com a base de dados real, acrescente `SUPABASE_URL` e
    `/health` encaminhado para a função.
 4. **Environment Variables** (Production e Preview): `SUPABASE_URL`,
    `SUPABASE_SERVICE_ROLE_KEY`, `APP_ID`, `ADMIN_TOKEN`, `MODERATION=on`,
-   `ALLOWED_ORIGINS=https://vascofire.netlify.app`.
+   `ALLOWED_ORIGINS=https://vascofire.netlify.app`. Opcional, para os avisos de
+   resposta por email: `RESEND_API_KEY`, `MAIL_FROM` e `SITE_URL`.
 5. **Deploy**. O domínio `https://<projeto>.vercel.app` é o `host` a usar no
    site (também pode ligar um domínio próprio em *Settings → Domains*).
 
@@ -174,6 +186,29 @@ porta 8787, com `proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;`
    verifique `ALLOWED_ORIGINS` (tem de incluir o domínio exato do site, com
    `https://` e sem barra final), o `app_id` e os logs da função na Vercel.
 
+## Respostas, edição e email
+
+Qualquer visitante pode **responder** a um comentário: o botão *Responder* abre
+um formulário com nome, email e texto. As respostas aparecem encadeadas debaixo
+do comentário a que respondem, e o total inclui-as.
+
+O **email é obrigatório** e nunca é publicado: serve só para avisar, por email,
+quem escreveu o comentário respondido. O aviso é enviado quando a resposta é
+publicada (na hora, com `MODERATION=off`, ou quando é aprovada). Para o envio,
+defina `RESEND_API_KEY` e `MAIL_FROM`; sem eles tudo funciona, apenas não há
+email. Se quem responde usa o mesmo endereço do autor, não se envia nada.
+
+Com `MODERATION=off`, qualquer visitante pode originar um email para o autor de
+um comentário; se o site receber tráfego desconhecido, mantenha a moderação
+ligada — os avisos só saem depois de aprovar.
+
+Quem escreveu um comentário pode **editá-lo ou eliminá-lo**: no momento da
+publicação o servidor devolve um `token` aleatório, o widget guarda-o no
+`localStorage` desse browser e envia-o no cabeçalho `x-comment-token`. Só o
+SHA-256 do token fica na base de dados. Apagar um comentário apaga também as
+suas respostas. Limpar os dados do browser perde o acesso à edição — o
+comentário continua no site.
+
 ## Moderar comentários
 
 Com `MODERATION=on`, os comentários novos ficam com `status: pending` e não
@@ -230,14 +265,17 @@ A migração ignora os `id` já existentes, por isso pode ser repetida sem dupli
 - `pageId` tem de bater com o `page.url | absolute_url` do artigo; mudar o URL de
   um artigo (ou `url` no `_config.yml`) faz os comentários antigos deixarem de
   aparecer — o `pageId` muda.
-- Máximo 40 caracteres de nome e 2000 de comentário.
-- Máximo `RATE_LIMIT` comentários por IP em 10 minutos (429 acima disso, com
-  `Retry-After`); o IP vem de `x-forwarded-for`, não do socket.
+- Máximo 40 caracteres de nome, 254 de email e 2000 de comentário.
+- A conversa de cada página é servida até 500 comentários (incluindo respostas);
+  o `total` devolvido pode ser maior.
+- Máximo `RATE_LIMIT` envios (comentários e respostas) por IP em 10 minutos (429
+  acima disso, com `Retry-After`); o IP vem de `x-forwarded-for`, não do socket.
 - Campo armadilha (`website`) para bots; pedidos com origem não autorizada
   recebem 403.
 - O texto é guardado tal como escrito e desenhado com `textContent`: HTML não é
   interpretado, portanto `<b>ola</b>` aparece literalmente.
-- Sem e-mail, IP ou cookies guardados; não há login de leitores.
+- O email do autor é guardado (privado, fora da API pública) para os avisos de
+  resposta; do IP só se guarda um HMAC. Não há cookies nem login de leitores.
 - O serviço não faz TLS. Use o certificado do alojamento (a Vercel já o faz).
 
 ## Estrutura
@@ -248,6 +286,7 @@ comments-server/
 ├── lib/
 │   ├── config.mjs       variáveis de ambiente
 │   ├── http.mjs         CORS, JSON, IP real e hash do IP
+│   ├── mail.mjs         avisos de resposta por email (Resend)
 │   ├── router.mjs       rotas da API e ficheiros estáticos
 │   └── store.mjs        Supabase (produção) e ficheiro JSON (local)
 ├── public/

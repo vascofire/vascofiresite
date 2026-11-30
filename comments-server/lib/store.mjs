@@ -73,9 +73,13 @@ function fromRow(row) {
     pageTitle: row.page_title || '',
     nickname: row.nickname,
     content: row.content,
+    email: row.email || '',
+    parentId: row.parent_id || null,
     createdAt: row.created_at,
+    editedAt: row.edited_at || null,
     status: row.status,
     ipHash: row.ip_hash || '',
+    tokenHash: row.token_hash || '',
   };
 }
 
@@ -87,9 +91,13 @@ function toRow(comment) {
     page_title: comment.pageTitle || null,
     nickname: comment.nickname,
     content: comment.content,
+    email: comment.email || null,
+    parent_id: comment.parentId || null,
     ip_hash: comment.ipHash || null,
+    token_hash: comment.tokenHash || null,
     status: comment.status,
     created_at: comment.createdAt,
+    edited_at: comment.editedAt || null,
   };
 }
 
@@ -133,6 +141,26 @@ function byNewest(a, b) {
   return a.createdAt < b.createdAt ? 1 : -1;
 }
 
+function byOldest(a, b) {
+  return a.createdAt > b.createdAt ? 1 : -1;
+}
+
+// Um comentário apagado leva consigo as respostas (cascade na base de dados).
+function withDescendants(id) {
+  const ids = new Set([id]);
+  let added = true;
+  while (added) {
+    added = false;
+    for (const comment of comments) {
+      if (comment.parentId && ids.has(comment.parentId) && !ids.has(comment.id)) {
+        ids.add(comment.id);
+        added = true;
+      }
+    }
+  }
+  return ids;
+}
+
 // ------------------------------------------------------------------ interface
 
 let ready;
@@ -163,23 +191,32 @@ export async function stats() {
   return { driver, comments: comments.length };
 }
 
-export async function listApproved(pageId, page, pageSize) {
+// Devolve a conversa toda de uma página (ordem cronológica, para as respostas
+// ficarem depois do comentário a que respondem).
+export async function listApproved(pageId, limit = 500) {
   await initStore();
-  const offset = (page - 1) * pageSize;
   if (driver === 'supabase') {
     const { data, headers } = await supabaseRequest(
       `${TABLE}?page_id=eq.${enc(pageId)}&status=eq.approved` +
-        `&select=id,nickname,content,created_at&order=created_at.desc` +
-        `&limit=${pageSize}&offset=${offset}`,
+        `&select=*&order=created_at.asc&limit=${limit}`,
       { headers: { prefer: 'count=exact' } }
     );
     return { comments: (data || []).map(fromRow), total: totalFrom(headers) };
   }
-  const all = comments.filter((c) => c.status === 'approved' && c.pageId === pageId).sort(byNewest);
+  const all = comments.filter((c) => c.status === 'approved' && c.pageId === pageId).sort(byOldest);
   return {
-    comments: all.slice(offset, offset + pageSize),
+    comments: all.slice(0, limit),
     total: all.length,
   };
+}
+
+export async function getComment(id) {
+  await initStore();
+  if (driver === 'supabase') {
+    const { data } = await supabaseRequest(`${TABLE}?id=eq.${enc(id)}&select=*&limit=1`);
+    return data && data[0] ? fromRow(data[0]) : null;
+  }
+  return comments.find((c) => c.id === id) || null;
 }
 
 export async function listAdmin(status, limit = 200) {
@@ -229,6 +266,26 @@ export async function setStatus(id, status) {
   return comment;
 }
 
+// Edita o texto de um comentário e marca-o como editado.
+export async function updateCommentContent(id, content) {
+  await initStore();
+  const editedAt = new Date().toISOString();
+  if (driver === 'supabase') {
+    const { data } = await supabaseRequest(`${TABLE}?id=eq.${enc(id)}&select=*`, {
+      method: 'PATCH',
+      headers: { prefer: 'return=representation' },
+      body: JSON.stringify({ content, edited_at: editedAt }),
+    });
+    return data && data[0] ? fromRow(data[0]) : null;
+  }
+  const comment = comments.find((c) => c.id === id);
+  if (!comment) return null;
+  comment.content = content;
+  comment.editedAt = editedAt;
+  await saveFileStore();
+  return comment;
+}
+
 export async function deleteComment(id) {
   await initStore();
   if (driver === 'supabase') {
@@ -238,8 +295,9 @@ export async function deleteComment(id) {
     });
     return Boolean(data && data.length);
   }
+  const ids = withDescendants(id);
   const before = comments.length;
-  comments = comments.filter((c) => c.id !== id);
+  comments = comments.filter((c) => !ids.has(c.id));
   if (comments.length === before) return false;
   await saveFileStore();
   return true;

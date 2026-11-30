@@ -34,6 +34,16 @@ export const ALLOWED_ORIGINS = (process.env.ALLOWED_ORIGINS || '*')
   .map((s) => s.trim().replace(/\/+$/, ''))
   .filter(Boolean);
 
+// Avisos de resposta por email (Resend). Sem estas duas variáveis os
+// comentários funcionam na mesma, só não se envia email a ninguém.
+export const RESEND_API_KEY = (process.env.RESEND_API_KEY || '').trim();
+export const MAIL_FROM = (process.env.MAIL_FROM || '').trim();
+
+// Base do site, para os links dos emails (sem barra no fim).
+export const SITE_URL = (process.env.SITE_URL || 'https://vascofire.netlify.app')
+  .trim()
+  .replace(/\/+$/, '');
+
 // Só usado quando não há Supabase configurado (desenvolvimento local).
 export const DATA_DIR = path.resolve(process.env.DATA_DIR || path.join(HERE, 'data'));
 
@@ -49,7 +59,7 @@ export const SUPABASE_KEY = (
 export const MAX_BODY = 16 * 1024;
 export const MAX_CONTENT = 2000;
 export const MAX_NICKNAME = 40;
+export const MAX_EMAIL = 254;
 export const MAX_PAGE_ID = 500;
-export const PAGE_SIZE = 20;
 export const RATE_LIMIT = Number(process.env.RATE_LIMIT || 6);
 export const RATE_WINDOW_MS = 10 * 60 * 1000;

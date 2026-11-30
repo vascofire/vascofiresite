@@ -20,7 +20,7 @@ export function corsHeaders(req) {
   const headers = {
     vary: 'Origin',
     'access-control-allow-methods': 'GET, POST, PATCH, DELETE, OPTIONS',
-    'access-control-allow-headers': 'content-type, authorization',
+    'access-control-allow-headers': 'content-type, authorization, x-comment-token',
     'access-control-max-age': '86400',
   };
   if (ALLOWED_ORIGINS.includes('*')) {

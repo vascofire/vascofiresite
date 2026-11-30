@@ -1,4 +1,4 @@
-// Etiquetas do widget em pt-BR (idioma por omissão do site).
+// Etiquetas do widget em pt-BR.
 window.CUSDIS_LOCALE = Object.assign(window.CUSDIS_LOCALE || {}, {
   locale: 'pt-BR',
   loading: 'Carregando comentários…',
@@ -9,6 +9,9 @@ window.CUSDIS_LOCALE = Object.assign(window.CUSDIS_LOCALE || {}, {
   countMany: '{n} comentários',
   nameLabel: 'Seu nome',
   namePlaceholder: 'Como você quer aparecer',
+  emailLabel: 'Seu email',
+  emailPlaceholder: 'nome@exemplo.com',
+  emailHint: 'Não é publicado. Serve só para avisar você quando houver respostas.',
   contentLabel: 'Comentário',
   contentPlaceholder: 'Escreva seu comentário…',
   submit: 'Publicar comentário',
@@ -17,5 +20,20 @@ window.CUSDIS_LOCALE = Object.assign(window.CUSDIS_LOCALE || {}, {
   published: 'Comentário publicado.',
   failed: 'Não foi possível enviar o comentário.',
   required: 'Preencha o nome e o comentário.',
+  emailInvalid: 'Indique um email válido.',
   note: 'O comentário só aparece depois de aprovado.',
+  reply: 'Responder',
+  replyTo: 'Responder a {name}',
+  replySubmit: 'Publicar resposta',
+  replyPending: 'Obrigado! Sua resposta ficou aguardando aprovação.',
+  replyPublished: 'Resposta publicada.',
+  cancel: 'Cancelar',
+  edit: 'Editar',
+  save: 'Salvar',
+  saving: 'Salvando…',
+  delete: 'Excluir',
+  deleteConfirm: 'Excluir este comentário? As respostas também desaparecem.',
+  edited: 'editado',
+  saved: 'Comentário atualizado.',
+  deleted: 'Comentário excluído.',
 });

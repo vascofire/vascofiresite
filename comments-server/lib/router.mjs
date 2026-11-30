@@ -11,10 +11,10 @@ import {
   ALLOWED_ORIGINS,
   APP_ID,
   MAX_CONTENT,
+  MAX_EMAIL,
   MAX_NICKNAME,
   MAX_PAGE_ID,
   MODERATION,
-  PAGE_SIZE,
   PUBLIC_DIR,
   RATE_LIMIT,
   RATE_WINDOW_MS,
@@ -34,12 +34,15 @@ import {
   countRecentByIpHash,
   deleteComment,
   driver,
+  getComment,
   insertComment,
   listAdmin,
   listApproved,
   setStatus,
   stats,
+  updateCommentContent,
 } from './store.mjs';
+import { mailEnabled, notifyReply } from './mail.mjs';
 
 const LANGS = new Set(['pt-br', 'pt-pt', 'en', 'es', 'fr']);
 
@@ -61,7 +64,9 @@ function publicComment(c) {
     id: c.id,
     nickname: c.nickname,
     content: c.content,
+    parentId: c.parentId || null,
     createdAt: c.createdAt,
+    editedAt: c.editedAt || null,
   };
 }
 
@@ -85,6 +90,41 @@ function requireAdmin(req) {
   const b = Buffer.from(ADMIN_TOKEN);
   if (a.length !== b.length || !crypto.timingSafeEqual(a, b)) {
     throw fail(401, 'Credenciais de administração inválidas.');
+  }
+}
+
+// ---------------------------------------------------------------- validação
+
+const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
+
+function validEmail(value) {
+  const email = text(value, MAX_EMAIL).toLowerCase();
+  return EMAIL_RE.test(email) ? email : '';
+}
+
+function hashToken(token) {
+  return crypto.createHash('sha256').update(String(token || '')).digest('hex');
+}
+
+function commentToken(req, body) {
+  return String(req.headers['x-comment-token'] || (body && body.token) || '').trim();
+}
+
+function safeEqual(a, b) {
+  const left = Buffer.from(String(a || ''));
+  const right = Buffer.from(String(b || ''));
+  return left.length > 0 && left.length === right.length && crypto.timingSafeEqual(left, right);
+}
+
+// Avisa por email quem escreveu o comentário respondido. Uma falha de email
+// nunca impede a publicação.
+async function notifyParentReply(reply) {
+  if (!reply.parentId || !mailEnabled) return;
+  try {
+    const parent = await getComment(reply.parentId);
+    await notifyReply({ parent, reply });
+  } catch (err) {
+    console.error(`[mail] falha ao avisar a resposta: ${err.message}`);
   }
 }
 
@@ -139,13 +179,13 @@ export async function handle(req, res) {
     if (method === 'GET') {
       const pageId = text(url.searchParams.get('pageId'), MAX_PAGE_ID);
       if (!pageId) throw fail(400, 'Falta o parâmetro pageId.');
-      const page = Math.max(1, Number(url.searchParams.get('page') || 1) || 1);
-      const { comments, total } = await listApproved(pageId, page, PAGE_SIZE);
+      const { comments, total } = await listApproved(pageId);
       return sendJson(res, 200, {
         comments: comments.map(publicComment),
         total,
-        page,
-        pageSize: PAGE_SIZE,
+        // O widget só mostra a nota de moderação se o servidor retiver os
+        // comentários; com MODERATION=off desaparece.
+        moderation: MODERATION,
       }, cors);
     }
 
@@ -163,11 +203,22 @@ export async function handle(req, res) {
 
       const pageId = text(body.pageId, MAX_PAGE_ID);
       const nickname = text(body.nickname, MAX_NICKNAME);
+      const email = validEmail(body.email);
       const content = textMultiline(body.content, MAX_CONTENT);
+      const parentId = text(body.parentId, 80);
 
       if (!pageId) throw fail(400, 'Falta o identificador da página.');
       if (!nickname) throw fail(400, 'Indique um nome.');
+      if (!email) throw fail(400, 'Indique um email válido (não é publicado).');
       if (!content) throw fail(400, 'Escreva um comentário.');
+
+      let parent = null;
+      if (parentId) {
+        parent = await getComment(parentId);
+        if (!parent || parent.pageId !== pageId) {
+          throw fail(400, 'O comentário a que está a responder já não existe.');
+        }
+      }
 
       // O IP é o do visitante (X-Forwarded-For atrás do proxy), não o do proxy
       // do alojamento — senão todos os visitantes partilhavam o mesmo limite.
@@ -182,26 +233,62 @@ export async function handle(req, res) {
         );
       }
 
+      // Token secreto do autor: só o portador pode editar ou apagar. Guarda-se
+      // apenas o SHA-256, para a base de dados não conter o segredo.
+      const token = crypto.randomBytes(32).toString('base64url');
       const comment = {
         id: crypto.randomUUID(),
         pageId,
         pageUrl: text(body.pageUrl, 1000),
         pageTitle: text(body.pageTitle, 300),
         nickname,
+        email,
+        parentId: parent ? parent.id : null,
         content,
         createdAt: new Date().toISOString(),
+        editedAt: null,
         status: MODERATION ? 'pending' : 'approved',
         ipHash,
+        tokenHash: hashToken(token),
       };
       const saved = await insertComment(comment);
 
+      if (saved.status === 'approved') await notifyParentReply(saved);
+
       if (MODERATION) {
-        return sendJson(res, 202, { ok: true, pending: true, id: saved.id }, cors);
+        return sendJson(res, 202, { ok: true, pending: true, id: saved.id, token }, cors);
       }
-      return sendJson(res, 201, { ok: true, pending: false, comment: publicComment(saved) }, cors);
+      return sendJson(res, 201, { ok: true, pending: false, comment: publicComment(saved), token }, cors);
     }
 
     throw fail(405, 'Método não permitido.');
+  }
+
+  // ------------------------------------------------- comentário do próprio autor
+  if (parts[0] === 'api' && parts[1] === 'comments' && parts[2] && parts.length === 3) {
+    if (!originAllowed(req)) throw fail(403, 'Origem não autorizada.');
+    if (method !== 'PATCH' && method !== 'DELETE') throw fail(405, 'Método não permitido.');
+
+    const comment = await getComment(parts[2]);
+    if (!comment) throw fail(404, 'Comentário não encontrado.');
+
+    const body = method === 'PATCH' ? await readJson(req) : {};
+    const supplied = commentToken(req, body);
+    if (!comment.tokenHash || !safeEqual(comment.tokenHash, hashToken(supplied))) {
+      throw fail(403, 'Só quem escreveu o comentário o pode alterar.');
+    }
+
+    if (method === 'DELETE') {
+      await deleteComment(comment.id);
+      return sendJson(res, 200, { ok: true }, cors);
+    }
+
+    const content = textMultiline(body.content, MAX_CONTENT);
+    if (!content) throw fail(400, 'Escreva um comentário.');
+    const updated = await updateCommentContent(comment.id, content);
+    // Pode ter sido apagado entretanto (outro separador, moderação).
+    if (!updated) throw fail(404, 'Comentário não encontrado.');
+    return sendJson(res, 200, { ok: true, comment: publicComment(updated) }, cors);
   }
 
   // ---------------------------------------------------------- administração
@@ -220,8 +307,15 @@ export async function handle(req, res) {
       if (!['approved', 'pending'].includes(status)) {
         throw fail(400, 'status tem de ser "approved" ou "pending".');
       }
+      const before = await getComment(parts[3]);
       const comment = await setStatus(parts[3], status);
       if (!comment) throw fail(404, 'Comentário não encontrado.');
+      // Ao aprovar uma resposta, avisa-se o autor do comentário respondido —
+      // mas só na primeira aprovação, para esconder/aprovar de novo não
+      // reenviar o mesmo email.
+      if (status === 'approved' && (!before || before.status !== 'approved')) {
+        await notifyParentReply(comment);
+      }
       return sendJson(res, 200, { ok: true, comment: adminComment(comment) }, cors);
     }
 
@@ -242,6 +336,8 @@ export async function handle(req, res) {
       ok: true,
       comments: counts.comments,
       approving: MODERATION,
+      moderation: MODERATION,
+      mail: mailEnabled,
       appIdConfigured: Boolean(APP_ID),
       store: counts.driver,
       origins: ALLOWED_ORIGINS,
