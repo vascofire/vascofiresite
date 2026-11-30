@@ -460,7 +460,10 @@ export async function handle(req, res) {
   }
 
   // ---------------------------------------------------------- estado
-  if (route === '/health') {
+  // `/health` é o URL público, mas na Vercel o rewrite de vercel.json entrega
+  // o pedido à função já como `/api/health` (é o caminho do destino), e sem
+  // esta segunda forma o estado dava 404 em produção. As duas respondem igual.
+  if (route === '/health' || route === '/api/health') {
     if (method !== 'GET') throw fail(405, 'Método não permitido.');
     const counts = await stats();
     return sendJson(res, 200, {
