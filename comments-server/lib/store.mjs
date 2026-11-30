@@ -373,6 +373,31 @@ export async function countTelegramMessages() {
   return notifications.length;
 }
 
+// Último erro registado na fila, para o /health mostrar porque é que os avisos
+// não estão a sair. Só existe enquanto a linha que falhou estiver na fila: as
+// descartadas levam o erro consigo. Não devolve o chat, porque o /health é
+// público; para o ver, consulte telegram_outbox.
+export async function lastTelegramError() {
+  await initStore();
+  if (driver === 'supabase') {
+    const { data } = await supabaseRequest(
+      `${OUTBOX}?select=last_error,attempts,first_failed_at&last_error=not.is.null` +
+        '&order=created_at.desc&limit=1'
+    );
+    const row = data && data[0];
+    if (!row) return null;
+    return {
+      error: row.last_error,
+      attempts: row.attempts || 0,
+      since: row.first_failed_at || null,
+    };
+  }
+  const failed = notifications.filter((row) => row.lastError);
+  if (!failed.length) return null;
+  const row = failed.reduce((a, b) => (a.createdAt >= b.createdAt ? a : b));
+  return { error: row.lastError, attempts: row.attempts || 0, since: row.firstFailedAt || null };
+}
+
 // As linhas que já falharam vão para o fim: um chat mal configurado não fica à
 // frente dos avisos novos, que assim saem logo no flush seguinte.
 export async function pendingTelegramMessages(limit = 20) {

@@ -88,6 +88,7 @@ test('um erro definitivo é descartado à primeira', async () => {
   assert.equal(await queued(wrong.id), false);
   assert.equal(await queued(blocked.id), false);
   assert.equal(await queued(ok.id), false);
+  assert.equal(await store.lastTelegramError(), null, 'sem nada na fila não há erro');
 });
 
 test('conta as tentativas e mantém o aviso dentro da janela', async () => {
@@ -99,6 +100,12 @@ test('conta as tentativas e mantém o aviso dentro da janela', async () => {
   assert.equal(first.pending, 1);
   const failedSince = (await store.pendingTelegramMessages(20))[0].firstFailedAt;
   assert.ok(failedSince, 'o início da série fica gravado');
+
+  // É este erro que o /health mostra.
+  const lastError = await store.lastTelegramError();
+  assert.match(String(lastError && lastError.error), /500/);
+  assert.equal(lastError.attempts, 1);
+  assert.equal(lastError.since, failedSince);
 
   for (const attempt of [2, 3]) {
     const result = await outbox.flushTelegramQueue({ limit: 20 });

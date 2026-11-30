@@ -39,6 +39,7 @@ import {
   driver,
   getComment,
   insertComment,
+  lastTelegramError,
   listAdmin,
   listApproved,
   setStatus,
@@ -466,6 +467,16 @@ export async function handle(req, res) {
   if (route === '/health' || route === '/api/health') {
     if (method !== 'GET') throw fail(405, 'Método não permitido.');
     const counts = await stats();
+    // O último erro da fila, para se ver aqui porque é que os avisos não estão
+    // a sair. Sem o chat: esta rota é pública.
+    let telegramLastError = null;
+    if (telegramEnabled) {
+      try {
+        telegramLastError = await lastTelegramError();
+      } catch (err) {
+        console.error(`[telegram] não foi possível ler o último erro: ${err.message}`);
+      }
+    }
     return sendJson(res, 200, {
       ok: true,
       comments: counts.comments,
@@ -473,6 +484,7 @@ export async function handle(req, res) {
       moderation: MODERATION,
       mail: mailEnabled,
       telegram: telegramEnabled,
+      telegramLastError,
       appIdConfigured: Boolean(APP_ID),
       store: counts.driver,
       origins: ALLOWED_ORIGINS,

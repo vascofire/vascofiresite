@@ -290,6 +290,12 @@ isso parar não perde nada. Por isso `pending` pode ser maior do que o que
 sobrou do lote. É esse orçamento, junto com `maxDuration: 30` no `vercel.json`
 (cada envio pode gastar até 8 s), que impede a função de morrer a meio.
 
+Enquanto um aviso que falhou estiver na fila, o `/health` mostra o último erro
+em `telegramLastError` (`error`, `attempts` e `since`, o início da série de
+falhas). Não inclui o chat porque a rota é pública — para o ver, consulte a
+`telegram_outbox`. Depois de a linha ser entregue ou descartada, o erro
+desaparece.
+
 Um aviso que falha sempre — chat com o id errado, bot removido do grupo, ou,
 com menos frequência, um erro repetido do Telegram — não pode ficar a bloquear
 a fila. Cada linha guarda as tentativas que falharam (`attempts`), o início da
