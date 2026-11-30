@@ -49,6 +49,34 @@ create index if not exists comments_rate_idx
 -- pública (anon) não consegue ler nem escrever comentários.
 alter table public.comments enable row level security;
 
+-- Fila dos avisos do Telegram: uma linha por chat, apagada depois do envio.
+-- É gravada antes de a resposta ao visitante sair, por isso um aviso não se
+-- perde se a função for congelada logo a seguir; sai no próximo flush.
+create table if not exists public.telegram_outbox (
+  id         uuid primary key,
+  chat_id    text not null,
+  message    text not null,
+  keyboard   jsonb,
+  -- Tentativas falhadas: um aviso que falha sempre (chat errado, bot
+  -- bloqueado) é descartado depois de algumas, para não prender os novos.
+  attempts   int not null default 0,
+  last_error text,
+  created_at timestamptz not null default now()
+);
+
+-- Fila criada antes do contador de tentativas.
+alter table public.telegram_outbox add column if not exists attempts int not null default 0;
+alter table public.telegram_outbox add column if not exists last_error text;
+
+create index if not exists telegram_outbox_created_idx
+  on public.telegram_outbox (created_at);
+
+-- O flush lê primeiro os avisos que ainda não falharam.
+create index if not exists telegram_outbox_attempts_idx
+  on public.telegram_outbox (attempts, created_at);
+
+alter table public.telegram_outbox enable row level security;
+
 -- Opcional: leitura pública apenas dos aprovados, caso queira consultar a
 -- tabela diretamente com a chave anon.
 -- create policy "comentarios aprovados sao publicos"

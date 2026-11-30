@@ -48,6 +48,10 @@ export const TELEGRAM_CHAT_IDS = (process.env.TELEGRAM_CHAT_ID || '')
   .map((s) => s.trim())
   .filter(Boolean);
 export const TELEGRAM_WEBHOOK_SECRET = (process.env.TELEGRAM_WEBHOOK_SECRET || '').trim();
+// Segredo dos pedidos agendados da Vercel (cron), para esvaziar a fila de
+// avisos. Também serve para chamar /api/notifications/flush em vez do
+// ADMIN_TOKEN.
+export const CRON_SECRET = (process.env.CRON_SECRET || '').trim();
 // Base da Bot API; só se altera para um servidor local da Bot API (testes).
 export const TELEGRAM_API_BASE = (process.env.TELEGRAM_API_BASE || 'https://api.telegram.org')
   .trim()

@@ -10,6 +10,7 @@ import {
   ADMIN_TOKEN,
   ALLOWED_ORIGINS,
   APP_ID,
+  CRON_SECRET,
   MAX_CONTENT,
   MAX_EMAIL,
   MAX_NICKNAME,
@@ -45,12 +46,8 @@ import {
   updateCommentContent,
 } from './store.mjs';
 import { mailEnabled, notifyReply } from './mail.mjs';
-import {
-  answerCallback,
-  notifyNewComment,
-  settleMessage,
-  telegramEnabled,
-} from './telegram.mjs';
+import { answerCallback, settleMessage, telegramEnabled } from './telegram.mjs';
+import { flushTelegramQueue, queueCommentNotice } from './outbox.mjs';
 import { background } from './background.mjs';
 
 const LANGS = new Set(['pt-br', 'pt-pt', 'en', 'es', 'fr']);
@@ -135,6 +132,36 @@ async function notifyParentReply(reply) {
   } catch (err) {
     console.error(`[mail] falha ao avisar a resposta: ${err.message}`);
   }
+}
+
+// A fila de avisos pode ser esvaziada por um cron: aceita o ADMIN_TOKEN ou o
+// CRON_SECRET que a Vercel envia nos pedidos agendados.
+function requireFlushToken(req) {
+  if (!ADMIN_TOKEN && !CRON_SECRET) {
+    throw fail(503, 'Nem ADMIN_TOKEN nem CRON_SECRET estão definidos neste servidor.');
+  }
+  const token = String(req.headers.authorization || '').replace(/^Bearer\s+/i, '').trim();
+  if (
+    (ADMIN_TOKEN && safeEqual(ADMIN_TOKEN, token)) ||
+    (CRON_SECRET && safeEqual(CRON_SECRET, token))
+  ) {
+    return;
+  }
+  throw fail(401, 'Credenciais inválidas.');
+}
+
+// Guarda o aviso na fila antes de responder e tenta enviá-lo a seguir: se a
+// função terminar entretanto, a linha fica gravada e sai no próximo flush.
+// Uma falha a guardar registra-se e não falha o pedido — o comentário já está
+// salvo e continua a ser possível moderar pela API.
+async function queueNotice(comment, kind) {
+  try {
+    await queueCommentNotice(comment, kind);
+  } catch (err) {
+    console.error(`[telegram] não foi possível guardar o aviso: ${err.message}`);
+    return;
+  }
+  background(() => flushTelegramQueue());
 }
 
 // Moderação pelo Telegram: os botões de cada aviso chamam este webhook com
@@ -315,9 +342,10 @@ export async function handle(req, res) {
       const saved = await insertComment(comment);
 
       // Os avisos ficam fora do caminho da resposta: um Telegram (ou um Resend)
-      // lento não pode atrasar o envio do comentário.
+      // lento não pode atrasar o envio do comentário. O aviso do Telegram é
+      // primeiro gravado na fila, para não se perder.
       if (saved.status === 'approved') background(() => notifyParentReply(saved));
-      background(() => notifyNewComment(saved));
+      await queueNotice(saved, saved.parentId ? 'reply' : 'new');
 
       if (MODERATION) {
         return sendJson(res, 202, { ok: true, pending: true, id: saved.id, token }, cors);
@@ -356,6 +384,9 @@ export async function handle(req, res) {
     const updated = await updateCommentContent(comment.id, content, reReview ? 'pending' : undefined);
     // Pode ter sido apagado entretanto (outro separador, moderação).
     if (!updated) throw fail(404, 'Comentário não encontrado.');
+    // A edição que volta a pendente também é avisada no Telegram, com os
+    // mesmos botões de aprovar/reprovar.
+    if (reReview) await queueNotice(updated, 'edit');
     return sendJson(res, 200, {
       ok: true,
       pending: updated.status !== 'approved',
@@ -414,8 +445,18 @@ export async function handle(req, res) {
       throw fail(403, 'Segredo do webhook inválido.');
     }
     await handleTelegramUpdate(await readJson(req));
+    // Aproveita o pedido para esvaziar avisos que tenham ficado na fila.
+    background(() => flushTelegramQueue());
     // O Telegram repete o pedido enquanto não receber 200.
     return sendJson(res, 200, { ok: true }, cors);
+  }
+
+  // ---------------------------------------------------------- fila de avisos
+  if (route === '/api/notifications/flush') {
+    if (method !== 'GET' && method !== 'POST') throw fail(405, 'Método não permitido.');
+    requireFlushToken(req);
+    const result = await flushTelegramQueue({ limit: 50 });
+    return sendJson(res, 200, { ok: true, telegram: telegramEnabled, ...result }, cors);
   }
 
   // ---------------------------------------------------------- estado

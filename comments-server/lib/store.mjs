@@ -18,6 +18,7 @@ import {
 
 const DATA_FILE = path.join(DATA_DIR, 'comments.json');
 const TABLE = 'comments';
+const OUTBOX = 'telegram_outbox';
 const SUPABASE_TIMEOUT_MS = 8000;
 
 export const driver = SUPABASE_URL && SUPABASE_KEY ? 'supabase' : 'file';
@@ -106,6 +107,8 @@ const enc = encodeURIComponent;
 // ------------------------------------------------------------------ ficheiro
 
 let comments = [];
+// Fila de avisos do Telegram: fica gravada só enquanto não é enviada.
+let notifications = [];
 let loaded = false;
 let writeChain = Promise.resolve();
 
@@ -115,6 +118,7 @@ async function loadFileStore() {
     const raw = await fs.readFile(DATA_FILE, 'utf8');
     const parsed = JSON.parse(raw || '{}');
     comments = Array.isArray(parsed.comments) ? parsed.comments : [];
+    notifications = Array.isArray(parsed.notifications) ? parsed.notifications : [];
   } catch (err) {
     if (err.code !== 'ENOENT') {
       console.error(`[store] não foi possível ler ${DATA_FILE}: ${err.message}`);
@@ -126,7 +130,7 @@ async function loadFileStore() {
 
 // Grava sem deixar o ficheiro meio escrito: escreve num temporário e renomeia.
 function saveFileStore() {
-  const snapshot = JSON.stringify({ comments }, null, 2);
+  const snapshot = JSON.stringify({ comments, notifications }, null, 2);
   writeChain = writeChain
     .then(async () => {
       const tmp = `${DATA_FILE}.tmp`;
@@ -320,6 +324,93 @@ export async function countRecentByIpHash(ipHash) {
     return totalFrom(headers);
   }
   return comments.filter((c) => c.ipHash === ipHash && c.createdAt >= since).length;
+}
+
+// ------------------------------------------------- fila de avisos do Telegram
+
+// O aviso é gravado antes da resposta ao visitante. Se a função terminar antes
+// de o enviar, a linha fica na base de dados e sai no flush seguinte.
+export async function enqueueTelegramMessages(rows) {
+  if (!rows.length) return 0;
+  await initStore();
+  if (driver === 'supabase') {
+    const body = rows.map((row) => ({
+      id: row.id,
+      chat_id: row.chatId,
+      message: row.text,
+      keyboard: row.keyboard || null,
+    }));
+    await supabaseRequest(`${OUTBOX}?select=id`, {
+      method: 'POST',
+      body: JSON.stringify(body),
+    });
+    return body.length;
+  }
+  const createdAt = new Date().toISOString();
+  for (const row of rows) {
+    notifications.push({
+      id: row.id,
+      chatId: row.chatId,
+      text: row.text,
+      keyboard: row.keyboard || null,
+      createdAt,
+    });
+  }
+  await saveFileStore();
+  return rows.length;
+}
+
+// As linhas que já falharam vão para o fim: um chat mal configurado não fica à
+// frente dos avisos novos, que assim saem logo no flush seguinte.
+export async function pendingTelegramMessages(limit = 20) {
+  await initStore();
+  if (driver === 'supabase') {
+    const { data } = await supabaseRequest(
+      `${OUTBOX}?select=id,chat_id,message,keyboard,attempts` +
+        `&order=attempts.asc,created_at.asc&limit=${limit}`
+    );
+    return (data || []).map((row) => ({
+      id: row.id,
+      chatId: row.chat_id,
+      text: row.message,
+      keyboard: row.keyboard || null,
+      attempts: row.attempts || 0,
+    }));
+  }
+  return notifications
+    .map((row, index) => ({ row, index }))
+    .sort((a, b) => (a.row.attempts || 0) - (b.row.attempts || 0) || a.index - b.index)
+    .slice(0, limit)
+    .map(({ row }) => ({ ...row, attempts: row.attempts || 0 }));
+}
+
+// Conta uma tentativa falhada, para a fila saber quando desistir do aviso.
+export async function recordTelegramFailure(id, attempts, error) {
+  await initStore();
+  const lastError = String(error || '').slice(0, 300);
+  if (driver === 'supabase') {
+    await supabaseRequest(`${OUTBOX}?id=eq.${enc(id)}&select=id`, {
+      method: 'PATCH',
+      body: JSON.stringify({ attempts, last_error: lastError }),
+    });
+    return;
+  }
+  const row = notifications.find((r) => r.id === id);
+  if (!row) return;
+  row.attempts = attempts;
+  row.lastError = lastError;
+  await saveFileStore();
+}
+
+export async function removeTelegramMessage(id) {
+  await initStore();
+  if (driver === 'supabase') {
+    await supabaseRequest(`${OUTBOX}?id=eq.${enc(id)}&select=id`, { method: 'DELETE' });
+    return;
+  }
+  const before = notifications.length;
+  notifications = notifications.filter((row) => row.id !== id);
+  if (notifications.length !== before) await saveFileStore();
 }
 
 // ------------------------------------------------------------------ migração

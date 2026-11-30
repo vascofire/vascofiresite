@@ -58,7 +58,8 @@ sem proxy): `TRUST_PROXY=off`.
    - *service_role* (secret) → `SUPABASE_SERVICE_ROLE_KEY`
 
 O `schema.sql` pode ser executado outra vez numa base já existente: as colunas
-`parent_id`, `email`, `token_hash` e `edited_at` e os índices só são criados se
+`parent_id`, `email`, `token_hash` e `edited_at`, a tabela `telegram_outbox`
+(fila dos avisos) e as suas colunas `attempts` e `last_error` só são criados se
 faltarem.
 
 A `service_role` ignora as políticas de RLS e nunca pode ir para o browser: só
@@ -69,6 +70,11 @@ Campos guardados: `id`, `page_id`, `page_url`, `page_title`, `nickname`,
 `content`, `email`, `parent_id`, `token_hash`, `edited_at`, `ip_hash`,
 `status` (`pending`/`approved`) e `created_at`. O `email` e o `token_hash`
 nunca saem na API pública.
+
+Os avisos do Telegram que ainda não foram enviados vivem em
+`public.telegram_outbox` (uma linha por chat, apagada depois do envio): é essa
+tabela que garante que um aviso não se perde se a função for congelada antes de
+o entregar.
 
 ## Variáveis de ambiente
 
@@ -89,6 +95,7 @@ nunca saem na API pública.
 | `TELEGRAM_BOT_TOKEN` | não | token do bot (BotFather) que envia o aviso de cada comentário |
 | `TELEGRAM_CHAT_ID` | não | chat ou grupo que recebe os avisos; vários separados por vírgula. Em grupos o id é negativo |
 | `TELEGRAM_WEBHOOK_SECRET` | não | segredo combinado no `setWebhook`; sem ele não há botões de aprovar/reprovar (o webhook responde 503) |
+| `CRON_SECRET` | não | segredo do cron que esvazia a fila de avisos; a Vercel envia-o em `Authorization: Bearer`. Sem ele, `/api/notifications/flush` só aceita o `ADMIN_TOKEN` |
 | `DATA_DIR` | não | pasta do `comments.json` quando **não** há Supabase (desenvolvimento local). Por omissão `./data` |
 | `PORT` / `HOST` | não | `8787` e `0.0.0.0`, só no servidor local |
 
@@ -126,8 +133,9 @@ Para testar com a base de dados real, acrescente `SUPABASE_URL` e
    `SUPABASE_SERVICE_ROLE_KEY`, `APP_ID`, `ADMIN_TOKEN`, `MODERATION=on`,
    `ALLOWED_ORIGINS=https://vascofire.netlify.app`. Opcional, para os avisos de
    resposta por email: `RESEND_API_KEY`, `MAIL_FROM` e `SITE_URL`; para os
-   avisos no Telegram: `TELEGRAM_BOT_TOKEN`, `TELEGRAM_CHAT_ID` e
-   `TELEGRAM_WEBHOOK_SECRET`.
+   avisos no Telegram: `TELEGRAM_BOT_TOKEN`, `TELEGRAM_CHAT_ID`,
+   `TELEGRAM_WEBHOOK_SECRET` e `CRON_SECRET` (o cron de `vercel.json` esvazia a
+   fila de avisos uma vez por dia; o `CRON_SECRET` tem de ser o mesmo da Vercel).
 5. **Deploy**. O domínio `https://<projeto>.vercel.app` é o `host` a usar no
    site (também pode ligar um domínio próprio em *Settings → Domains*).
 
@@ -260,15 +268,41 @@ com botões para **aprovar** ou **reprovar** sem abrir o terminal. *Reprovar*
 aviso chega na mesma altura em que o comentário é publicado e traz apenas o
 botão *Eliminar*.
 
-O aviso é enviado **depois** de a resposta ao visitante seguir: um Telegram
-lento não atrasa o envio do comentário. Na Vercel a função é mantida viva até ao
-fim do aviso (`waitUntil`); no servidor local o processo continua vivo enquanto
-o pedido ao Telegram decorre.
+O aviso é gravado numa fila (`telegram_outbox`, criada pelo `schema.sql`)
+**antes** de a resposta ao visitante sair e só depois é enviado: um Telegram
+lento não atrasa o comentário e um aviso não se perde se a função for congelada
+logo a seguir. A fila é esvaziada a cada comentário novo, a cada pedido do
+webhook do Telegram e pelo cron de `vercel.json`
+(`/api/notifications/flush`, com `CRON_SECRET`); também pode ser forçada à mão:
+
+```bash
+curl -s -X POST "$HOST/api/notifications/flush" -H "Authorization: Bearer $TOKEN"
+```
+
+A resposta conta o que aconteceu: `sent` (entregues), `failed` (falharam nesta
+passagem), `dropped` (desistimos deles) e `pending` (ainda na fila).
+
+Um aviso que falha sempre — chat com o id errado, bot removido do grupo, ou,
+com menos frequência, um erro repetido do Telegram — não pode ficar a bloquear
+a fila. Cada linha guarda as tentativas que falharam (`attempts`) e o último
+erro (`last_error`), e é descartada:
+
+- logo à primeira, quando o Telegram responde com um erro definitivo (4xx:
+  chat não encontrado, bot bloqueado, mensagem inválida — repetir dava o mesmo);
+- ao fim de 3 tentativas, nos restantes casos (rede, 429, 5xx).
+
+Os avisos com menos tentativas saem primeiro, por isso os avisos novos são
+entregues mesmo enquanto um chat mal configurado está a ser descartado. Cada
+descarte fica nos logs com o motivo (`[telegram] aviso … descartado após N
+tentativa(s): …`), o que identifica logo o `TELEGRAM_CHAT_ID` errado.
 
 Aprovar pelo Telegram faz o mesmo que aprovar pela API: o comentário aparece no
 site e, se for uma resposta, o autor do comentário respondido recebe o email.
 Depois do clique, os botões desaparecem e o aviso passa a mostrar *Aprovado* ou
 *Reprovado e eliminado*.
+
+Quando uma edição volta a pôr um comentário pendente (`MODERATION=on`), chega
+um aviso **Comentário editado** com os mesmos botões, para rever o texto novo.
 
 ### Configurar
 
@@ -352,7 +386,9 @@ comments-server/
 ├── lib/
 │   ├── config.mjs       variáveis de ambiente
 │   ├── http.mjs         CORS, JSON, IP real e hash do IP
+│   ├── background.mjs   trabalho fora do caminho da resposta (waitUntil)
 │   ├── mail.mjs         avisos de resposta por email (Resend)
+│   ├── outbox.mjs       fila durável dos avisos do Telegram
 │   ├── telegram.mjs     avisos e botões de moderação no Telegram
 │   ├── router.mjs       rotas da API e ficheiros estáticos
 │   └── store.mjs        Supabase (produção) e ficheiro JSON (local)

@@ -1,5 +1,6 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
   "outputDirectory": "public",
-  "rewrites": [{ "source": "/health", "destination": "/api/health" }]
+  "rewrites": [{ "source": "/health", "destination": "/api/health" }],
+  "crons": [{ "path": "/api/notifications/flush", "schedule": "0 8 * * *" }]
 }
