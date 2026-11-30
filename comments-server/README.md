@@ -85,7 +85,10 @@ nunca saem na API pública.
 | `TRUST_PROXY` | não | `on` (por omissão): lê o IP de `x-forwarded-for`. `off` usa só o socket |
 | `RESEND_API_KEY` | não | chave do [Resend](https://resend.com) para avisar por email quem é respondido |
 | `MAIL_FROM` | não | remetente dos avisos, p. ex. `Comentários <comentarios@vascofire.com>` (domínio verificado no Resend) |
-| `SITE_URL` | não | base dos links nos emails; por omissão `https://vascofire.netlify.app` |
+| `SITE_URL` | não | base dos links nos emails e nos avisos do Telegram; por omissão `https://vascofire.netlify.app` |
+| `TELEGRAM_BOT_TOKEN` | não | token do bot (BotFather) que envia o aviso de cada comentário |
+| `TELEGRAM_CHAT_ID` | não | chat ou grupo que recebe os avisos; vários separados por vírgula. Em grupos o id é negativo |
+| `TELEGRAM_WEBHOOK_SECRET` | não | segredo combinado no `setWebhook`; sem ele não há botões de aprovar/reprovar (o webhook responde 503) |
 | `DATA_DIR` | não | pasta do `comments.json` quando **não** há Supabase (desenvolvimento local). Por omissão `./data` |
 | `PORT` / `HOST` | não | `8787` e `0.0.0.0`, só no servidor local |
 
@@ -122,7 +125,9 @@ Para testar com a base de dados real, acrescente `SUPABASE_URL` e
 4. **Environment Variables** (Production e Preview): `SUPABASE_URL`,
    `SUPABASE_SERVICE_ROLE_KEY`, `APP_ID`, `ADMIN_TOKEN`, `MODERATION=on`,
    `ALLOWED_ORIGINS=https://vascofire.netlify.app`. Opcional, para os avisos de
-   resposta por email: `RESEND_API_KEY`, `MAIL_FROM` e `SITE_URL`.
+   resposta por email: `RESEND_API_KEY`, `MAIL_FROM` e `SITE_URL`; para os
+   avisos no Telegram: `TELEGRAM_BOT_TOKEN`, `TELEGRAM_CHAT_ID` e
+   `TELEGRAM_WEBHOOK_SECRET`.
 5. **Deploy**. O domínio `https://<projeto>.vercel.app` é o `host` a usar no
    site (também pode ligar um domínio próprio em *Settings → Domains*).
 
@@ -198,6 +203,9 @@ publicada (na hora, com `MODERATION=off`, ou quando é aprovada). Para o envio,
 defina `RESEND_API_KEY` e `MAIL_FROM`; sem eles tudo funciona, apenas não há
 email. Se quem responde usa o mesmo endereço do autor, não se envia nada.
 
+O email sai **depois** de a resposta ao visitante seguir, por isso um serviço de
+email lento não atrasa a publicação do comentário.
+
 Com `MODERATION=off`, qualquer visitante pode originar um email para o autor de
 um comentário; se o site receber tráfego desconhecido, mantenha a moderação
 ligada — os avisos só saem depois de aprovar.
@@ -208,6 +216,11 @@ publicação o servidor devolve um `token` aleatório, o widget guarda-o no
 SHA-256 do token fica na base de dados. Apagar um comentário apaga também as
 suas respostas. Limpar os dados do browser perde o acesso à edição — o
 comentário continua no site.
+
+Com `MODERATION=on`, editar um comentário **já aprovado** volta a pô-lo
+`pending`: o texto novo só aparece no site depois de aprovado, e o widget avisa
+o autor de que a edição aguarda aprovação. Editar com `MODERATION=off` mantém o
+comentário visível, com o selo de editado.
 
 ## Moderar comentários
 
@@ -237,6 +250,59 @@ curl -s -X DELETE "$HOST/api/admin/comments/<id>" -H "Authorization: Bearer $TOK
 
 O `ADMIN_TOKEN` dá acesso a tudo (ler pendentes, aprovar, apagar): trate-o como
 uma palavra-passe e não o coloque no repositório.
+
+## Avisos e moderação pelo Telegram
+
+Com `TELEGRAM_BOT_TOKEN` e `TELEGRAM_CHAT_ID` definidos, cada comentário novo
+origina um aviso no Telegram com o nome, o email, a página, a data e o texto — e
+com botões para **aprovar** ou **reprovar** sem abrir o terminal. *Reprovar*
+**apaga** o comentário (e as respostas, como na API). Com `MODERATION=off`, o
+aviso chega na mesma altura em que o comentário é publicado e traz apenas o
+botão *Eliminar*.
+
+O aviso é enviado **depois** de a resposta ao visitante seguir: um Telegram
+lento não atrasa o envio do comentário. Na Vercel a função é mantida viva até ao
+fim do aviso (`waitUntil`); no servidor local o processo continua vivo enquanto
+o pedido ao Telegram decorre.
+
+Aprovar pelo Telegram faz o mesmo que aprovar pela API: o comentário aparece no
+site e, se for uma resposta, o autor do comentário respondido recebe o email.
+Depois do clique, os botões desaparecem e o aviso passa a mostrar *Aprovado* ou
+*Reprovado e eliminado*.
+
+### Configurar
+
+1. Fale com [@BotFather](https://t.me/BotFather), use `/newbot` e guarde o token.
+2. Junte o bot ao chat ou grupo que deve receber os avisos e escreva-lhe uma
+   mensagem.
+3. Descubra o `chat_id`:
+
+   ```bash
+   curl -s "https://api.telegram.org/bot<TOKEN>/getUpdates" | grep -o '"chat":{"id":[-0-9]*'
+   ```
+
+   Em grupos o id é negativo (p. ex. `-1001234567890`).
+4. Defina na Vercel `TELEGRAM_BOT_TOKEN`, `TELEGRAM_CHAT_ID` e um
+   `TELEGRAM_WEBHOOK_SECRET` inventado (uma palavra-passe longa).
+5. Aponte o webhook para o serviço, com o mesmo segredo:
+
+   ```bash
+   curl -s "https://api.telegram.org/bot<TOKEN>/setWebhook" \
+     -d "url=https://vascofire-comentarios.vercel.app/api/telegram/webhook" \
+     -d "secret_token=<TELEGRAM_WEBHOOK_SECRET>"
+   ```
+
+   A resposta deve ser `{"ok":true,...}`; confirme com `getWebhookInfo`.
+6. Publique um comentário de teste: o aviso deve chegar com os botões. Depois de
+   aprovar ou reprovar, os botões desaparecem e o aviso mostra o que foi feito.
+
+Sem `TELEGRAM_WEBHOOK_SECRET` o aviso chega na mesma, mas o webhook responde
+503: ninguém pode aprovar comentários chamando o URL diretamente. O webhook
+ignora ainda cliques que não venham de um dos chats de `TELEGRAM_CHAT_ID`.
+
+O webhook é uma rota normal (`POST /api/telegram/webhook`, com o cabeçalho
+`x-telegram-bot-api-secret-token`), pelo que pode ser testado localmente com
+`curl` — é assim que o aviso do Telegram chega à função da Vercel.
 
 ## Dados e cópias de segurança
 
@@ -287,6 +353,7 @@ comments-server/
 │   ├── config.mjs       variáveis de ambiente
 │   ├── http.mjs         CORS, JSON, IP real e hash do IP
 │   ├── mail.mjs         avisos de resposta por email (Resend)
+│   ├── telegram.mjs     avisos e botões de moderação no Telegram
 │   ├── router.mjs       rotas da API e ficheiros estáticos
 │   └── store.mjs        Supabase (produção) e ficheiro JSON (local)
 ├── public/

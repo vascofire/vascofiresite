@@ -39,6 +39,20 @@ export const ALLOWED_ORIGINS = (process.env.ALLOWED_ORIGINS || '*')
 export const RESEND_API_KEY = (process.env.RESEND_API_KEY || '').trim();
 export const MAIL_FROM = (process.env.MAIL_FROM || '').trim();
 
+// Avisos no Telegram (Bot API). Sem TELEGRAM_BOT_TOKEN e TELEGRAM_CHAT_ID não
+// se envia nada e os comentários funcionam na mesma. Os botões de
+// aprovar/reprovar só existem quando TELEGRAM_WEBHOOK_SECRET está definido.
+export const TELEGRAM_BOT_TOKEN = (process.env.TELEGRAM_BOT_TOKEN || '').trim();
+export const TELEGRAM_CHAT_IDS = (process.env.TELEGRAM_CHAT_ID || '')
+  .split(',')
+  .map((s) => s.trim())
+  .filter(Boolean);
+export const TELEGRAM_WEBHOOK_SECRET = (process.env.TELEGRAM_WEBHOOK_SECRET || '').trim();
+// Base da Bot API; só se altera para um servidor local da Bot API (testes).
+export const TELEGRAM_API_BASE = (process.env.TELEGRAM_API_BASE || 'https://api.telegram.org')
+  .trim()
+  .replace(/\/+$/, '');
+
 // Base do site, para os links dos emails (sem barra no fim).
 export const SITE_URL = (process.env.SITE_URL || 'https://vascofire.netlify.app')
   .trim()

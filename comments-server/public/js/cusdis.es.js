@@ -61,6 +61,7 @@
       deleteConfirm: 'Eliminar este comentário? As respostas também desaparecem.',
       edited: 'editado',
       saved: 'Comentário atualizado.',
+      editPending: 'Comentário atualizado. O texto novo fica visível depois de ser aprovado.',
       deleted: 'Comentário eliminado.',
     },
     window.CUSDIS_LOCALE || {}
@@ -489,7 +490,8 @@
         .then(readJson)
         .then(function (out) {
           if (!out.res.ok) throw new Error(out.data.error || LOCALE.failed);
-          setStatus(LOCALE.saved, 'ok');
+          // Com moderação, o texto novo fica pendente: avisa-se o autor.
+          setStatus(out.data.pending ? LOCALE.editPending : LOCALE.saved, 'ok');
           loadComments();
         })
         .catch(function (err) {

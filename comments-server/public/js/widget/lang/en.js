@@ -35,5 +35,6 @@ window.CUSDIS_LOCALE = Object.assign(window.CUSDIS_LOCALE || {}, {
   deleteConfirm: 'Delete this comment? Its replies will be removed too.',
   edited: 'edited',
   saved: 'Comment updated.',
+  editPending: 'Comment updated. The new text appears after it is approved.',
   deleted: 'Comment deleted.',
 });

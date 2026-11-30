@@ -266,15 +266,18 @@ export async function setStatus(id, status) {
   return comment;
 }
 
-// Edita o texto de um comentário e marca-o como editado.
-export async function updateCommentContent(id, content) {
+// Edita o texto de um comentário e marca-o como editado. Com `status`, muda
+// também o estado (uma edição com moderação volta a pendente).
+export async function updateCommentContent(id, content, status) {
   await initStore();
   const editedAt = new Date().toISOString();
+  const patch = { content, edited_at: editedAt };
+  if (status) patch.status = status;
   if (driver === 'supabase') {
     const { data } = await supabaseRequest(`${TABLE}?id=eq.${enc(id)}&select=*`, {
       method: 'PATCH',
       headers: { prefer: 'return=representation' },
-      body: JSON.stringify({ content, edited_at: editedAt }),
+      body: JSON.stringify(patch),
     });
     return data && data[0] ? fromRow(data[0]) : null;
   }
@@ -282,6 +285,7 @@ export async function updateCommentContent(id, content) {
   if (!comment) return null;
   comment.content = content;
   comment.editedAt = editedAt;
+  if (status) comment.status = status;
   await saveFileStore();
   return comment;
 }

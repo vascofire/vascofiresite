@@ -18,6 +18,7 @@ import {
 } from './lib/config.mjs';
 import { createRequestListener } from './lib/router.mjs';
 import { driver, initStore } from './lib/store.mjs';
+import { telegramEnabled } from './lib/telegram.mjs';
 
 await initStore();
 
@@ -34,6 +35,7 @@ server.listen(PORT, HOST, () => {
   console.log(`[comments] APP_ID: ${APP_ID ? 'definido' : 'VAZIO — qualquer app_id é aceite'}`);
   console.log(`[comments] ADMIN_TOKEN: ${ADMIN_TOKEN ? 'definido' : 'VAZIO — moderação indisponível'}`);
   console.log(`[comments] origens: ${ALLOWED_ORIGINS.join(', ') || '(nenhuma)'}`);
+  console.log(`[comments] Telegram: ${telegramEnabled ? 'avisos ligados' : 'desligado (sem TELEGRAM_BOT_TOKEN/TELEGRAM_CHAT_ID)'}`);
 });
 
 for (const signal of ['SIGINT', 'SIGTERM']) {

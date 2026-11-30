@@ -18,6 +18,8 @@ import {
   PUBLIC_DIR,
   RATE_LIMIT,
   RATE_WINDOW_MS,
+  TELEGRAM_CHAT_IDS,
+  TELEGRAM_WEBHOOK_SECRET,
 } from './config.mjs';
 import {
   clientIp,
@@ -43,6 +45,13 @@ import {
   updateCommentContent,
 } from './store.mjs';
 import { mailEnabled, notifyReply } from './mail.mjs';
+import {
+  answerCallback,
+  notifyNewComment,
+  settleMessage,
+  telegramEnabled,
+} from './telegram.mjs';
+import { background } from './background.mjs';
 
 const LANGS = new Set(['pt-br', 'pt-pt', 'en', 'es', 'fr']);
 
@@ -126,6 +135,58 @@ async function notifyParentReply(reply) {
   } catch (err) {
     console.error(`[mail] falha ao avisar a resposta: ${err.message}`);
   }
+}
+
+// Moderação pelo Telegram: os botões de cada aviso chamam este webhook com
+// "approve:<id>" ou "reject:<id>". Reprovar apaga o comentário (e as respostas,
+// como na API de administração).
+async function handleTelegramUpdate(update) {
+  const query = update && update.callback_query;
+  if (!query || !query.id) return;
+
+  const message = query.message || {};
+  const chatId = message.chat ? String(message.chat.id) : '';
+  if (TELEGRAM_CHAT_IDS.length && !TELEGRAM_CHAT_IDS.includes(chatId)) {
+    await answerCallback(query.id, 'Este aviso não pertence a este chat.');
+    return;
+  }
+
+  const match = /^(approve|reject):([0-9a-fA-F-]{10,64})$/.exec(String(query.data || ''));
+  if (!match) {
+    await answerCallback(query.id, 'Ação desconhecida.');
+    return;
+  }
+
+  const who = query.from && query.from.username ? ` por @${query.from.username}` : '';
+
+  const comment = await getComment(match[2]);
+  if (!comment) {
+    await answerCallback(query.id, 'Este comentário já não existe.');
+    await settleMessage(message, '🗑 Este comentário já não existe.');
+    return;
+  }
+
+  if (match[1] === 'approve') {
+    if (comment.status === 'approved') {
+      await answerCallback(query.id, 'Este comentário já estava aprovado.');
+      await settleMessage(message, '✅ Já estava aprovado.');
+      return;
+    }
+    const approved = await setStatus(comment.id, 'approved');
+    if (!approved) {
+      await answerCallback(query.id, 'Este comentário já não existe.');
+      return;
+    }
+    // Como na aprovação pela API, avisa-se por email quem foi respondido.
+    await notifyParentReply(approved);
+    await answerCallback(query.id, 'Comentário aprovado.');
+    await settleMessage(message, `✅ Aprovado${who}.`);
+    return;
+  }
+
+  await deleteComment(comment.id);
+  await answerCallback(query.id, 'Comentário reprovado e eliminado.');
+  await settleMessage(message, `🚫 Reprovado e eliminado${who}.`);
 }
 
 // ---------------------------------------------------------------- estáticos
@@ -253,7 +314,10 @@ export async function handle(req, res) {
       };
       const saved = await insertComment(comment);
 
-      if (saved.status === 'approved') await notifyParentReply(saved);
+      // Os avisos ficam fora do caminho da resposta: um Telegram (ou um Resend)
+      // lento não pode atrasar o envio do comentário.
+      if (saved.status === 'approved') background(() => notifyParentReply(saved));
+      background(() => notifyNewComment(saved));
 
       if (MODERATION) {
         return sendJson(res, 202, { ok: true, pending: true, id: saved.id, token }, cors);
@@ -285,10 +349,18 @@ export async function handle(req, res) {
 
     const content = textMultiline(body.content, MAX_CONTENT);
     if (!content) throw fail(400, 'Escreva um comentário.');
-    const updated = await updateCommentContent(comment.id, content);
+    // Com moderação ligada, editar um comentário já aprovado volta a pô-lo
+    // pendente: o texto novo não aparece no site sem ser revisto. O autor é
+    // avisado no widget de que a edição aguarda aprovação (campo `pending`).
+    const reReview = MODERATION && comment.status === 'approved';
+    const updated = await updateCommentContent(comment.id, content, reReview ? 'pending' : undefined);
     // Pode ter sido apagado entretanto (outro separador, moderação).
     if (!updated) throw fail(404, 'Comentário não encontrado.');
-    return sendJson(res, 200, { ok: true, comment: publicComment(updated) }, cors);
+    return sendJson(res, 200, {
+      ok: true,
+      pending: updated.status !== 'approved',
+      comment: publicComment(updated),
+    }, cors);
   }
 
   // ---------------------------------------------------------- administração
@@ -328,6 +400,24 @@ export async function handle(req, res) {
     throw fail(405, 'Método não permitido.');
   }
 
+  // ---------------------------------------------------------- Telegram
+  if (route === '/api/telegram/webhook') {
+    if (method !== 'POST') throw fail(405, 'Método não permitido.');
+    // Sem segredo, qualquer pessoa podia aprovar comentários: só funciona
+    // quando TELEGRAM_WEBHOOK_SECRET está definido e o Telegram o envia no
+    // cabeçalho que ele próprio acrescenta (setWebhook com secret_token).
+    if (!telegramEnabled || !TELEGRAM_WEBHOOK_SECRET) {
+      throw fail(503, 'O webhook do Telegram não está configurado.');
+    }
+    const secret = req.headers['x-telegram-bot-api-secret-token'];
+    if (!safeEqual(TELEGRAM_WEBHOOK_SECRET, secret)) {
+      throw fail(403, 'Segredo do webhook inválido.');
+    }
+    await handleTelegramUpdate(await readJson(req));
+    // O Telegram repete o pedido enquanto não receber 200.
+    return sendJson(res, 200, { ok: true }, cors);
+  }
+
   // ---------------------------------------------------------- estado
   if (route === '/health') {
     if (method !== 'GET') throw fail(405, 'Método não permitido.');
@@ -338,6 +428,7 @@ export async function handle(req, res) {
       approving: MODERATION,
       moderation: MODERATION,
       mail: mailEnabled,
+      telegram: telegramEnabled,
       appIdConfigured: Boolean(APP_ID),
       store: counts.driver,
       origins: ALLOWED_ORIGINS,

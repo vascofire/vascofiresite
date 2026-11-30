@@ -35,5 +35,6 @@ window.CUSDIS_LOCALE = Object.assign(window.CUSDIS_LOCALE || {}, {
   deleteConfirm: '¿Eliminar este comentario? Las respuestas también desaparecen.',
   edited: 'editado',
   saved: 'Comentario actualizado.',
+  editPending: 'Comentario actualizado. El texto nuevo aparecerá tras la aprobación.',
   deleted: 'Comentario eliminado.',
 });

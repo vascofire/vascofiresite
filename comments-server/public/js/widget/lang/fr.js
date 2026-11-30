@@ -35,5 +35,6 @@ window.CUSDIS_LOCALE = Object.assign(window.CUSDIS_LOCALE || {}, {
   deleteConfirm: 'Supprimer ce commentaire ? Les réponses seront aussi supprimées.',
   edited: 'modifié',
   saved: 'Commentaire mis à jour.',
+  editPending: 'Commentaire mis à jour. Le nouveau texte apparaîtra après validation.',
   deleted: 'Commentaire supprimé.',
 });
