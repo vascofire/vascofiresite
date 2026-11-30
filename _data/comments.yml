@@ -11,5 +11,5 @@ host: ""
 # O mesmo valor de APP_ID nas variáveis de ambiente do servidor
 app_id: ""
 
-# Idioma do widget: pt-br, pt-pt, en, es, fr
-lang: pt-br
+# Idioma do widget: pt-pt (por omissão), pt-br, en, es, fr
+lang: pt-pt

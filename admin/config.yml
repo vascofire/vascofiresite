@@ -410,7 +410,7 @@ collections:
                 { label: "Español", value: "es" },
                 { label: "Français", value: "fr" },
               ]
-            default: "pt-br"
+            default: "pt-pt"
 
       # ------------------------------------------------------------ Redes sociais
       - label: "Redes sociais"
