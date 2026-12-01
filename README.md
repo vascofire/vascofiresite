@@ -260,6 +260,7 @@ tools/pages-files.mjs  copia cloudflare/* para _site
 | `npm run build` | Gera o site em `_site/` |
 | `npm run build:cloudflare` | Build + ficheiros do Cloudflare Pages (`_headers`) |
 | `npm run cms` | Servidor local do CMS (usar com `npm run dev`) |
+| `npm test` | Testes do proxy OAuth do CMS (`node:test`) |
 | `npm run clean` | Limpa `_site/` e caches |
 
 ## Publicar e atualizar

@@ -51,9 +51,6 @@ const PALETTES = [
   'oliva',
   'bronze',
 ]
-const BACKENDS = ['github', 'git-gateway']
-const DEFAULT_PROXY = 'https://decap-oauth.exemplo.workers.dev'
-
 /* ----------------------------------------------------------- utilidades */
 
 function parseArgs(argv) {
@@ -92,6 +89,12 @@ function unquote(value) {
 
 function getKey(text, key) {
   const match = text.match(new RegExp(`^${key}:[ \\t]*(.*)$`, 'm'))
+  return match ? unquote(match[1]) : ''
+}
+
+/** Valor de uma chave dentro de um bloco (indentada, como backend.base_url). */
+function getNestedKey(text, key) {
+  const match = text.match(new RegExp(`^[ \\t]+${key}:[ \\t]*(.*)$`, 'm'))
   return match ? unquote(match[1]) : ''
 }
 
@@ -136,8 +139,7 @@ Opções (todas opcionais):
   --url https://site.pt         Endereço final do site
   --repo utilizador/repo        Repositório no GitHub
   --branch main                 Ramo do repositório
-  --backend github|git-gateway  Forma de autenticação do CMS
-  --cms-proxy https://...       Proxy OAuth do backend GitHub (Worker)
+  --cms-proxy https://...       Endereço do Worker do login do CMS (cms-oauth/)
   --template ${TEMPLATES.join('|')}
   --palette ${PALETTES.join('|')}
   --comments-host https://...   Servidor Cusdis
@@ -180,9 +182,8 @@ Sem argumentos, o programa pergunta cada valor.
       normaliseUrl(args.url || getKey(configText, 'url') || '') ||
       `https://${repoName}.pages.dev`,
     repo: repoDefault,
-    branch: args.branch || 'main',
-    backend: args.backend || 'github',
-    cmsProxy: normaliseUrl(args.cmsProxy || DEFAULT_PROXY),
+    branch: args.branch || getNestedKey(adminText, 'branch') || 'main',
+    cmsProxy: normaliseUrl(args.cmsProxy || getNestedKey(adminText, 'base_url') || ''),
     template: args.template || getKey(themeText, 'template') || 'aurora',
     palette: args.palette || getKey(themeText, 'palette') || 'oceano',
     commentsHost: normaliseUrl(args.commentsHost || getKey(commentsText, 'host') || ''),
@@ -207,6 +208,9 @@ Sem argumentos, o programa pergunta cada valor.
     values.repo = await ask('Repositório GitHub (utilizador/repo)', defaults.repo)
     values.url = normaliseUrl(await ask('Endereço final do site', defaults.url))
     values.branch = await ask('Ramo do repositório', defaults.branch)
+    values.cmsProxy = normaliseUrl(
+      await ask('Worker do login do CMS (cms-oauth)', defaults.cmsProxy || ''),
+    )
     values.template = await ask(`Template (${TEMPLATES.join('/')})`, defaults.template)
     values.palette = await ask(`Paleta (${PALETTES.join('/')})`, defaults.palette)
     values.commentsHost = normaliseUrl(
@@ -231,8 +235,8 @@ Sem argumentos, o programa pergunta cada valor.
   if (!PALETTES.includes(values.palette)) {
     errors.push(`Paleta inválida: ${values.palette} (use ${PALETTES.join(', ')}).`)
   }
-  if (!BACKENDS.includes(values.backend)) {
-    errors.push(`Backend inválido: ${values.backend} (use ${BACKENDS.join(', ')}).`)
+  if (values.cmsProxy && !/^https?:\/\//.test(values.cmsProxy)) {
+    errors.push('O endereço do Worker do CMS deve começar por https://')
   }
   if (values.commentsHost && !/^https?:\/\//.test(values.commentsHost)) {
     errors.push('O servidor de comentários deve começar por https://')
@@ -278,11 +282,15 @@ Sem argumentos, o programa pergunta cada valor.
   )
 
   let admin = adminText
-  const backendBlock =
-    values.backend === 'github'
-      ? `backend:\n  name: github\n  repo: ${values.repo}\n  branch: ${values.branch}\n  base_url: ${values.cmsProxy}\n  auth_endpoint: auth\n`
-      : `backend:\n  name: git-gateway\n  branch: ${values.branch}\n`
-  admin = admin.replace(/^backend:\n(?:[ \t]+.*\n)*/m, backendBlock)
+  const backendLines = [
+    'backend:',
+    '  name: github',
+    `  repo: ${values.repo}`,
+    `  branch: ${values.branch}`,
+    values.cmsProxy ? `  base_url: ${values.cmsProxy}` : null,
+    '  auth_endpoint: auth',
+  ].filter(Boolean)
+  admin = admin.replace(/^backend:\n(?:[ \t]+.*\n)*/m, `${backendLines.join('\n')}\n`)
   admin = setKey(admin, 'site_url', values.url)
   admin = setKey(admin, 'display_url', values.url)
   admin = setKey(admin, 'logo_url', `${values.url}/uploads/logo.jpg`)
@@ -310,7 +318,7 @@ Sem argumentos, o programa pergunta cada valor.
         : 'desativados — preencha _data/comments.yml quando o servidor estiver pronto'
     }`,
   )
-  console.log(`  CMS:         ${values.backend}`)
+  console.log(`  CMS:         GitHub · login em ${values.cmsProxy || 'sem Worker definido'}`)
   console.log('\nPróximos passos:')
   console.log('  1. npm run dev                → ver em http://127.0.0.1:4000')
   console.log('  2. git add -A && git commit -m "Configuração inicial"')
@@ -318,9 +326,9 @@ Sem argumentos, o programa pergunta cada valor.
   console.log('  4. Cloudflare → Workers & Pages → Create → Pages → Connect to Git')
   console.log('     · Build: npm run build:cloudflare   · Output: _site')
   console.log(`  5. Endereço do site: ${values.url}`)
-  if (values.backend === 'github') {
-    console.log('     · CMS: publique o proxy OAuth (Worker) e ponha o endereço')
-    console.log('       em backend.base_url, no admin/config.yml (ver README).')
+  if (!values.cmsProxy) {
+    console.log('     · CMS: publique o Worker de cms-oauth/ e repita com')
+    console.log('       npm run setup -- --cms-proxy https://<worker>.<subdominio>.workers.dev')
   }
   console.log('  6. Comentários: siga comments-server/README.md')
   console.log('')

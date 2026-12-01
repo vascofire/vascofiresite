@@ -9,6 +9,7 @@
     "build": "bundle exec jekyll build",
     "build:cloudflare": "bundle exec jekyll build && node tools/pages-files.mjs",
     "cms": "npx decap-server",
+    "test": "node --test cms-oauth/worker.test.mjs",
     "clean": "bundle exec jekyll clean"
   },
   "engines": {
