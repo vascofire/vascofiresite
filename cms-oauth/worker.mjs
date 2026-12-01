@@ -110,6 +110,9 @@ async function finishAuth(url, env) {
 function messagePage(message, target) {
   const payload = JSON.stringify(message).replace(/</g, "\\u003c");
 
+  // O Decap CMS só começa a aceitar o token depois de a janela do CMS lhe
+  // responder ao handshake "authorizing:github". Sem esse primeiro recado o
+  // pop-up diz "Sessão iniciada" mas a janela do CMS fica no botão de login.
   return `<!doctype html>
 <html lang="pt">
 <head><meta charset="utf-8"><title>Sessão iniciada</title></head>
@@ -117,7 +120,9 @@ function messagePage(message, target) {
 <p>Sessão iniciada no GitHub. Pode fechar esta janela.</p>
 <script>
   function send() {
-    if (window.opener) window.opener.postMessage(${payload}, ${JSON.stringify(target)});
+    if (!window.opener) return;
+    window.opener.postMessage("authorizing:github", ${JSON.stringify(target)});
+    window.opener.postMessage(${payload}, ${JSON.stringify(target)});
   }
   window.addEventListener("message", send);
   send();

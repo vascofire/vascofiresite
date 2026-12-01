@@ -23,11 +23,15 @@ const request = (path) => new Request(`${WORKER}${path}`);
 const json = (body) =>
   new Response(JSON.stringify(body), { headers: { "content-type": "application/json" } });
 
-/** Lê o postMessage que a página final executaria no browser. */
-function postMessage(html) {
-  const match = html.match(/postMessage\(("(?:[^"\\]|\\.)*"), ("(?:[^"\\]|\\.)*")\)/);
-  assert.ok(match, "a página final não tem um postMessage");
-  return { message: JSON.parse(match[1]), target: JSON.parse(match[2]) };
+/** Lê os postMessage que a página final executaria no browser. */
+function postMessages(html) {
+  const pattern = /postMessage\(("(?:[^"\\]|\\.)*"), ("(?:[^"\\]|\\.)*")\)/g;
+  const found = [...html.matchAll(pattern)].map((match) => ({
+    message: JSON.parse(match[1]),
+    target: JSON.parse(match[2]),
+  }));
+  assert.ok(found.length >= 2, "a página final não tem o handshake e o token");
+  return found;
 }
 
 async function withFetch(impl, run) {
@@ -78,9 +82,14 @@ test("/callback troca o código pelo token e entrega-o à origem do site", async
     code: "abc123",
   });
 
-  const { message, target } = postMessage(await res.text());
-  assert.equal(message, 'authorization:github:success:{"token":"gho_teste","provider":"github"}');
-  assert.equal(target, "https://vascofiresite.pages.dev");
+  const [handshake, token] = postMessages(await res.text());
+
+  // O Decap só passa a aceitar o token depois deste handshake.
+  assert.equal(handshake.message, "authorizing:github");
+  assert.equal(handshake.target, "https://vascofiresite.pages.dev");
+
+  assert.equal(token.message, 'authorization:github:success:{"token":"gho_teste","provider":"github"}');
+  assert.equal(token.target, "https://vascofiresite.pages.dev");
 });
 
 test("/callback sem código responde 400 e não fala com o GitHub", async () => {
