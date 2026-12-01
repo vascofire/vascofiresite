@@ -67,6 +67,10 @@ em /admin/"*. Se vir **"Configuração em falta"**, abriu `/auth`; volte à raiz
 > O nome `vascofiresite-oauth` é só para o endereço bater com o resto do guia.
 > Se a Cloudflare recusar o nome, use outro — mas então use sempre o endereço
 > que ela mostrar, nos passos 3, 4 e 5.
+>
+> Nesta conta o subdomínio é **`vascofire`**, por isso o endereço esperado é
+> **`https://vascofiresite-oauth.vascofire.workers.dev`**. É esse o endereço dos
+> passos 3 e 5; confirme no ecrã antes de copiar.
 
 ## 3. Criar a GitHub OAuth App
 
@@ -84,7 +88,7 @@ em /admin/"*. Se vir **"Configuração em falta"**, abriu `/auth`; volte à raiz
    O callback fica assim, com o seu subdomínio no lugar de `SEUSUBDOMINIO`:
 
    ```text
-   https://vascofiresite-oauth.SEUSUBDOMINIO.workers.dev/callback
+   https://vascofiresite-oauth.vascofire.workers.dev/callback
    ```
 
    Tem de ser igual ao endereço do Worker, com `https`, sem barra no fim e com
@@ -119,10 +123,10 @@ No GitHub, sem instalar nada:
 1. `github.com/vascofire/vascofiresite` → pasta **admin** → **config.yml**.
 2. Ícone do lápis (**Edit this file**).
 3. Procure a linha `base_url:` (está com um endereço de exemplo). Troque
-   **só a palavra `SUBDOMINIO`** pelo seu subdomínio:
+   **só a palavra `SUBDOMINIO`** por `vascofire`:
 
    ```yaml
-   base_url: https://vascofiresite-oauth.abc123.workers.dev
+   base_url: https://vascofiresite-oauth.vascofire.workers.dev
    ```
 
    Sem barra no fim. O resto do ficheiro não muda.
