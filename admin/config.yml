@@ -13,7 +13,7 @@ backend:
   branch: master
   # ALTERE: endereço do Worker de cms-oauth/ (o `wrangler deploy` mostra-o).
   # Sem ele o /admin/ abre, mas o login falha.
-  base_url: https://vascofiresite-oauth.SUBDOMINIO.workers.dev
+  base_url: https://vascofiresite-oauth.vascofire.workers.dev
   auth_endpoint: auth
 
 local_backend: true
