@@ -519,6 +519,9 @@ main { display: block; }
 }
 .prose pre code { background: none; border: 0; padding: 0; font-size: inherit; }
 .prose table { width: 100%; border-collapse: collapse; font-size: .92rem; }
+@media (max-width: 640px) {
+  .prose { overflow-x: auto; -webkit-overflow-scrolling: touch; }
+}
 .prose th, .prose td { text-align: left; padding: .7rem .75rem; border-bottom: 1px solid var(--border); }
 .prose th { font-weight: 600; }
 .prose .video-box { position: relative; padding-bottom: 56.25%; height: 0; overflow: hidden; border-radius: var(--radius); }
