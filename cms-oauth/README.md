@@ -74,8 +74,16 @@ em /admin/"*. Se vir **"Configuração em falta"**, abriu `/auth`; volte à raiz
 
 ## 3. Criar a GitHub OAuth App
 
+> **É o *Settings da conta*, não o do repositório.** Chega-se pela **foto de
+> perfil** (canto superior direito) → **Settings**; o endereço passa a
+> `github.com/settings/profile`. Esse menu tem *Public profile*, *Account*,
+> *Appearance*… e, nos últimos itens, *Developer settings*. O *Settings*
+> dentro de `vascofire/vascofiresite` é outro: lá há *Branches*, *Webhooks*,
+> *Pages* e *Delete this repository*, e **não há** *Developer settings*.
+> Atalho directo: `https://github.com/settings/developers`.
+
 1. Em github.com, foto do canto superior direito → **Settings**.
-2. Menu esquerdo, no fim: **Developer settings** → **OAuth Apps** →
+2. Menu esquerdo, nos últimos itens: **Developer settings** → **OAuth Apps** →
    **New OAuth App** (ou *Register a new application*).
 3. Preencha exatamente:
 
@@ -83,9 +91,11 @@ em /admin/"*. Se vir **"Configuração em falta"**, abriu `/auth`; volte à raiz
    | --- | --- |
    | Application name | `CMS vascofiresite` |
    | Homepage URL | `https://vascofiresite.pages.dev` |
-   | Authorization callback URL | o endereço do passo 2 **+ `/callback`** |
+   | Application description | pode ficar **vazio** |
+   | Redirect URI | o endereço do passo 2 **+ `/callback`** |
 
-   O callback fica assim, com o seu subdomínio no lugar de `SEUSUBDOMINIO`:
+   O **Redirect URI** é o campo que antes se chamava *Authorization callback
+   URL* — é o mesmo. Fica assim, já com o subdomínio desta conta:
 
    ```text
    https://vascofiresite-oauth.vascofire.workers.dev/callback
@@ -94,6 +104,18 @@ em /admin/"*. Se vir **"Configuração em falta"**, abriu `/auth`; volte à raiz
    Tem de ser igual ao endereço do Worker, com `https`, sem barra no fim e com
    `/callback` acrescentado. Qualquer diferença dá `redirect_uri_mismatch` no
    login.
+
+   As duas caixas que aparecem a seguir ficam **desmarcadas**:
+
+   - **Allow wildcard matching** aceitaria coringas no endereço (qualquer
+     subdomínio) em vez deste fixo. Não é preciso e é menos seguro.
+   - **Enable Device Flow** serve para aparelhos sem browser, com um código em
+     `github.com/login/device`. O CMS corre no browser e o GitHub assinala esta
+     opção como risco de phishing.
+
+   Se aparecer **Expire user access tokens**, deixe **marcada** (é o valor por
+   omissão): ao fim de 8 horas o CMS pede login outra vez, e o login continua
+   a funcionar.
 
 4. **Register application**.
 5. Na página da app: **Client ID** está à vista — copie.
@@ -149,7 +171,8 @@ O Cloudflare Pages reconstrói sozinho (2 a 3 minutos). Acompanhe em
 
 | O que vê | Onde está o problema |
 | --- | --- |
-| `redirect_uri_mismatch` no GitHub | o *callback* da OAuth App (passo 3) não é exatamente `<endereço do Worker>/callback` |
+| Não encontro **Developer settings** | está no *Settings da conta* (foto de perfil), não no *Settings* do repositório — ver o aviso do passo 3 |
+| `redirect_uri_mismatch` no GitHub | o **Redirect URI** da OAuth App (passo 3) não é exatamente `<endereço do Worker>/callback` |
 | Página **"Configuração em falta"** no endereço do Worker | falta `GITHUB_CLIENT_ID` no passo 4, ou não fez **Deploy** depois de a adicionar |
 | Popup **"Falha no login"** com erro do GitHub | Client secret errado/expirado, ou o código já foi usado (tente outra vez) |
 | O popup fecha e o CMS continua no login | `ALLOWED_ORIGINS` (passo 4) não é `https://vascofiresite.pages.dev`, ou o `base_url` (passo 5) tem barra no fim |
