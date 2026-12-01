@@ -6,7 +6,7 @@ description: Um site pessoal feito com Jekyll e um gestor de conteúdos no naveg
 author: "Vasco Bondo"
 
 baseurl: ""
-url: "https://vascofire.netlify.app"
+url: "https://vascofiresite.pages.dev"
 repository: vascofire/vascofiresite
 
 lang: pt-PT
@@ -67,7 +67,9 @@ exclude:
   - Gemfile
   - Gemfile.lock
   - package.json
-  - netlify.toml
+  - cloudflare
+  - cms-oauth
+  - wrangler.toml
   - README.md
   - node_modules
   - vendor

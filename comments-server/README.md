@@ -91,7 +91,7 @@ o entregar.
 | `TRUST_PROXY` | não | `on` (por omissão): lê o IP de `x-forwarded-for`. `off` usa só o socket |
 | `RESEND_API_KEY` | não | chave do [Resend](https://resend.com) para avisar por email quem é respondido |
 | `MAIL_FROM` | não | remetente dos avisos, p. ex. `Comentários <comentarios@vascofire.com>` (domínio verificado no Resend) |
-| `SITE_URL` | não | base dos links nos emails e nos avisos do Telegram; por omissão `https://vascofire.netlify.app` |
+| `SITE_URL` | não | base dos links nos emails e nos avisos do Telegram; por omissão `https://vascofiresite.pages.dev` |
 | `TELEGRAM_BOT_TOKEN` | não | token do bot (BotFather) que envia o aviso de cada comentário |
 | `TELEGRAM_CHAT_ID` | não | chat ou grupo que recebe os avisos; vários separados por vírgula. Em grupos o id é negativo |
 | `TELEGRAM_WEBHOOK_SECRET` | não | segredo combinado no `setWebhook`; sem ele não há botões de aprovar/reprovar (o webhook responde 503) |
@@ -132,7 +132,7 @@ Para testar com a base de dados real, acrescente `SUPABASE_URL` e
    `/health` encaminhado para a função.
 4. **Environment Variables** (Production e Preview): `SUPABASE_URL`,
    `SUPABASE_SERVICE_ROLE_KEY`, `APP_ID`, `ADMIN_TOKEN`, `MODERATION=on`,
-   `ALLOWED_ORIGINS=https://vascofire.netlify.app`. Opcional, para os avisos de
+   `ALLOWED_ORIGINS=https://vascofiresite.pages.dev`. Opcional, para os avisos de
    resposta por email: `RESEND_API_KEY`, `MAIL_FROM` e `SITE_URL`; para os
    avisos no Telegram: `TELEGRAM_BOT_TOKEN`, `TELEGRAM_CHAT_ID`,
    `TELEGRAM_WEBHOOK_SECRET` e `CRON_SECRET` (o cron de `vercel.json` esvazia a
@@ -143,6 +143,13 @@ Para testar com a base de dados real, acrescente `SUPABASE_URL` e
 Como a Vercel não tem disco persistente, sem `SUPABASE_URL` os comentários
 perdem-se a cada arranque da função — o `/health` mostra `"store": "file"`
 nesse caso.
+
+Atenção ao plano gratuito do Supabase: um projeto com pouca atividade é
+**suspenso ao fim de 7 dias** e passa a responder HTTP 540 a todos os pedidos
+(os dados ficam guardados). Nesse caso os comentários deixam de carregar até o
+projeto ser retomado em *Dashboard → Restore project*; o plano Pro nunca
+suspende por inatividade, e algumas leituras por dia costumam chegar para o
+projeto não ser considerado inativo.
 
 ### Servidor autónomo (opcional)
 
@@ -159,7 +166,7 @@ docker run -d --name comentarios --restart unless-stopped \
   -e SUPABASE_SERVICE_ROLE_KEY=... \
   -e APP_ID=... \
   -e ADMIN_TOKEN=... \
-  -e ALLOWED_ORIGINS=https://vascofire.netlify.app \
+  -e ALLOWED_ORIGINS=https://vascofiresite.pages.dev \
   comentarios
 ```
 

@@ -1,0 +1,35 @@
+/* =========================================================
+   MINIMAL — lista sem imagens, muito espaço branco
+   ========================================================= */
+
+.tpl-minimal { --wrap: 780px; }
+
+.tpl-minimal .hero--plain .hero__inner { padding-block: 4rem 2rem; }
+.tpl-minimal .hero__title { font-size: clamp(2rem, 1.6rem + 1.8vw, 3rem); }
+.tpl-minimal .nav { backdrop-filter: none; background: var(--bg); }
+.tpl-minimal .nav__link { font-size: .84rem; }
+
+.tpl-minimal .minimal { margin-top: 1rem; display: flex; flex-direction: column; }
+.tpl-minimal .minimal__item {
+  padding: 2.4rem 0;
+  border-bottom: 1px solid var(--border);
+}
+.tpl-minimal .minimal__item:first-child { border-top: 1px solid var(--border); }
+.tpl-minimal .minimal__title {
+  font-size: clamp(1.25rem, 1.1rem + .6vw, 1.55rem);
+  font-weight: 560;
+  letter-spacing: -.015em;
+}
+.tpl-minimal .minimal__title a:hover { color: var(--accent); }
+.tpl-minimal .minimal__excerpt { color: var(--muted); font-size: .96rem; margin-top: .6rem; max-width: 62ch; }
+.tpl-minimal .minimal__item .meta { margin-top: .8rem; font-size: .78rem; }
+.tpl-minimal .minimal__more { margin-top: 2.5rem; }
+
+.tpl-minimal .post__head { padding-top: clamp(3rem, 7vw, 5rem); }
+.tpl-minimal .prose { max-width: 68ch; }
+.tpl-minimal .author, .tpl-minimal .related { display: none; }
+.tpl-minimal .footer { background: var(--bg); }
+
+@media (max-width: 560px) {
+  .tpl-minimal .minimal__item { padding: 1.8rem 0; }
+}

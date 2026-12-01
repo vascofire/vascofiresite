@@ -15,7 +15,7 @@ tem `show: true` no cabeçalho. Pode editar este texto no navegador, em
 
 ## Como usar o site
 
-- **Escrever**: entre em `/admin/`, crie um artigo e publique. O Netlify
+- **Escrever**: entre em `/admin/`, crie um artigo e publique. O Cloudflare Pages
   reconstrói o site automaticamente.
 - **Mudar o aspeto**: `Settings` → **Tema** permite trocar entre os cinco
   templates, escolher paleta, tipografia, cantos e largura.

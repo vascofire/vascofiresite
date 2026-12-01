@@ -1,13 +1,13 @@
-# Site e blog com 5 templates, CMS no navegador e comentários próprios
+# Site e blog com 10 templates, CMS no navegador e comentários próprios
 
 Um projeto completo para publicar um site pessoal ou blog sem base de dados,
 sem servidor de aplicação e sem mensalidades obrigatórias:
 
 - **Jekyll** gera o site estático a partir de Markdown.
-- **Decap CMS** (sucessor do Netlify CMS) permite escrever e configurar tudo
-  pelo navegador.
-- **Netlify** constrói e publica o site a cada `git push`.
-- **5 templates modernos** e temas de cor escolhidos no CMS.
+- **Decap CMS** permite escrever e configurar tudo pelo navegador, com login
+  pelo GitHub.
+- **Cloudflare Pages** constrói e publica o site a cada `git push`.
+- **10 templates modernos** e **12 paletas de cor** escolhidos no CMS.
 - **Comentários próprios** (Cusdis auto-hospedado): os dados ficam consigo.
 - **Configuração guiada** com um único comando.
 
@@ -16,7 +16,7 @@ sem servidor de aplicação e sem mensalidades obrigatórias:
 ## Índice
 
 1. [Começar em três passos](#começar-em-três-passos)
-2. [Os cinco templates](#os-cinco-templates)
+2. [Os dez templates](#os-dez-templates)
 3. [Personalização](#personalização)
 4. [Comentários](#comentários)
 5. [Gestor de conteúdos](#gestor-de-conteúdos)
@@ -48,7 +48,7 @@ resto. Também aceita tudo por argumentos, para automação:
 ```bash
 node tools/setup.mjs --yes \
   --title "O meu blog" --author "Ana Silva" \
-  --repo ana/meu-blog --url https://meu-blog.netlify.app \
+  --repo ana/meu-blog --url https://meu-blog.pages.dev \
   --template magazine --palette floresta
 ```
 
@@ -61,24 +61,33 @@ git remote add origin https://github.com/<utilizador>/<repositorio>.git
 git push -u origin main
 ```
 
-### 3. Ligar ao Netlify
+### 3. Publicar no Cloudflare Pages
 
-1. Em [netlify.com](https://www.netlify.com), **Add new site → Import an
-   existing project → GitHub** e escolha o repositório.
-2. O Netlify lê o `netlify.toml`; confirme:
-   - **Build command**: `bundle exec jekyll build`
-   - **Publish directory**: `_site`
-3. **Site configuration → Identity → Enable Identity**.
-4. **Identity → Services → Enable Git Gateway**.
-5. **Identity → Invite users** e convide o seu email.
-6. Abra `/admin/`, aceite o convite e comece a escrever.
+1. Em [dash.cloudflare.com](https://dash.cloudflare.com), **Workers & Pages →
+   Create → Pages → Connect to Git** e escolha o repositório.
+2. Nas definições do build (preset **Jekyll**), indique:
+   - **Build command**: `npm run build:cloudflare`
+   - **Build output directory**: `_site`
+   - **Variáveis de ambiente**: `JEKYLL_ENV=production`. **Não** defina
+     `RUBY_VERSION` nem acrescente `.ruby-version`: o repositório não fixa
+     versão de Ruby e o build usa a que já vem instalada na imagem do Pages.
+     Fixar uma versão que a imagem não traz (por exemplo 3.3.4) obriga o build a
+     **compilar o Ruby**, o que acrescenta cerca de 7 minutos a cada deploy -
+     um deploy normal demora cerca de 30 segundos. Qualquer Ruby 3.3 ou 3.4
+     serve: o `Gemfile` só pede `jekyll ~> 4.3`.
+3. **Save and Deploy**. O site fica em `https://<projeto>.pages.dev`.
+4. Ajuste o endereço final: `npm run setup -- --url https://<projeto>.pages.dev`
+   (escreve `url` em `_config.yml` e `site_url` em `admin/config.yml`).
+5. O **CMS** precisa de autenticação: o `admin/config.yml` usa o backend
+   GitHub, com um proxy OAuth publicado como Worker (`cms-oauth/`) — veja
+   [Gestor de conteúdos](#gestor-de-conteúdos).
 
-Não é preciso criar aplicações OAuth no GitHub. (Se preferir autenticação
-direta com GitHub, o fim de `admin/config.yml` explica a alternativa.)
+O comando `build:cloudflare` faz o build do Jekyll e copia `cloudflare/_headers`
+para a raiz do site publicado (cabeçalhos de segurança e cache).
 
 ---
 
-## Os cinco templates
+## Os dez templates
 
 Escolha-se em **CMS → Definições → Tema e aspeto → Template**, ou em
 `_data/theme.yml` (`template: …`). A estrutura muda; o conteúdo é o mesmo.
@@ -90,6 +99,11 @@ Escolha-se em **CMS → Definições → Tema e aspeto → Template**, ou em
 | `portfolio` | Mosaico de imagens com legendas em hover, navegação discreta | Fotografia, design, portfólio |
 | `studio` | Tipografia enorme, índice numerado, rodapé invertido | Estúdios, agências, projetos |
 | `journal` | Coluna estreita, datas à margem, ritmo de leitura calmo | Diários, newsletters |
+| `split` | Duas colunas: manchete fixa à esquerda, lista à direita | Blogs com destaque forte |
+| `grid` | Grelha uniforme de três colunas, cartões planos com regra fina | Portefólios, catálogos |
+| `gallery` | Duas colunas de imagens grandes com legenda e tema | Fotografia, viagens |
+| `minimal` | Lista sem imagens, muito espaço branco | Ensaios, texto longo |
+| `timeline` | Cronologia por ano, com linha e marcas | Arquivos, diários extensos |
 
 Cada template tem o seu CSS em `styles/templates/` e partilha os mesmos
 componentes (`styles/theme.css`), pelo que melhorias num sítio aplicam-se a
@@ -101,8 +115,8 @@ Tudo o que se segue está em `_data/theme.yml` e é editável no CMS.
 
 | Opção | Valores | Efeito |
 | --- | --- | --- |
-| `template` | `aurora`, `magazine`, `portfolio`, `studio`, `journal` | Estrutura das páginas |
-| `palette` | `oceano`, `floresta`, `ambar`, `violeta`, `grafite`, `rosa` | Cor de destaque |
+| `template` | `aurora`, `magazine`, `portfolio`, `studio`, `journal`, `split`, `grid`, `gallery`, `minimal`, `timeline` | Estrutura das páginas |
+| `palette` | `oceano`, `floresta`, `ambar`, `violeta`, `grafite`, `rosa`, `petroleo`, `indigo`, `naval`, `vinho`, `oliva`, `bronze` | Cor de destaque |
 | `accent` | qualquer hex, ex. `#ff5c35` | Substitui a cor da paleta |
 | `mode` | `auto`, `light`, `dark` | Modo de cor inicial (o visitante pode alternar) |
 | `radius` | `sharp`, `soft`, `round` | Cantos dos cartões e imagens |
@@ -119,6 +133,11 @@ Tudo o que se segue está em `_data/theme.yml` e é editável no CMS.
 | `image_zoom` | `true` / `false` | Ampliar imagens ao clicar |
 | `comments_default` | `true` / `false` | Comentários ligados por omissão |
 
+As seis paletas originais cobrem os casos mais vivos (`rosa`, `ambar`,
+`violeta`); as seis novas são tons mais sóbrios, para uso profissional:
+`petroleo` (verde-azulado), `indigo` (azul-violeta), `naval` (azul profundo),
+`vinho` (bordô), `oliva` (verde terroso) e `bronze` (dourado escuro).
+
 Outros ficheiros de configuração:
 
 - `_data/settings.yml` — nome, descrição, autor, logótipo, favicon, imagem do
@@ -129,10 +148,12 @@ Outros ficheiros de configuração:
 - `styles/theme.css` — tokens e componentes; `styles/templates/*.css` — cada
   template.
 
-Quer um sexto template? Copie `styles/templates/journal.css`, acrescente uma
-opção no CMS (`admin/config.yml`), um `{%- when "o-seu-nome" -%}` em
-`_layouts/blog.html`, um `_includes/home/o-seu-nome.html` e um `when` em
-`_includes/head.html`.
+Quer outro template? Copie `styles/templates/minimal.css`, crie
+`_includes/home/o-seu-nome.html` e acrescente o nome em cinco sítios:
+`admin/config.yml` (opções do CMS), `tools/setup.mjs` (`TEMPLATES`),
+`_includes/head.html` e `_layouts/blog.html` (um `{%- when "o-seu-nome" -%}`
+em cada) e `_data/theme.yml` (comentário). Uma paleta nova é só um `when` em
+`_includes/theme-tokens.html`, a opção no CMS e o nome em `tools/setup.mjs`.
 
 ## Comentários
 
@@ -169,7 +190,38 @@ Também é possível desligar os comentários num artigo específico (campo
 - **Definições** — Geral, Tema e aspeto, Comentários, Redes sociais, Partilha.
 
 O fluxo editorial está ativo: *Save* → *Set status: Ready* → *Publish*. Cada
-publicação faz commit no GitHub e o Netlify reconstrói o site.
+publicação faz commit no GitHub e o Cloudflare Pages reconstrói o site.
+
+### Autenticação (login) no CMS
+
+O `admin/config.yml` usa o backend `github` do Decap: o login é feito com uma
+conta do GitHub e cada publicação é um commit no repositório. O site é
+estático, por isso a troca do código OAuth por um token não pode acontecer no
+Cloudflare Pages — faz-se num **Worker** incluído no projeto, em `cms-oauth/`.
+
+1. Crie uma **GitHub OAuth App** (GitHub → Settings → Developer settings →
+   OAuth Apps → New OAuth App):
+   - *Homepage URL*: `https://vascofiresite.pages.dev`
+   - *Authorization callback URL*: `https://<worker>.<subdominio>.workers.dev/callback`
+     (o endereço que o `wrangler deploy` do passo seguinte mostrar)
+2. Publique o Worker:
+
+   ```bash
+   cd cms-oauth
+   npx wrangler deploy                        # mostra o endereço do Worker
+   npx wrangler secret put GITHUB_CLIENT_SECRET   # client secret da OAuth App
+   ```
+
+   Ponha o *client id* em `cms-oauth/wrangler.toml` (`GITHUB_CLIENT_ID`) e, se
+   o site tiver outro domínio, ajuste `ALLOWED_ORIGINS`.
+3. Em `admin/config.yml`, troque `backend.base_url` pelo endereço do Worker
+   (`https://<worker>.<subdominio>.workers.dev`, sem barra no fim).
+4. Abra `/admin/` → **Login with GitHub**.
+
+Enquanto `base_url` tiver o endereço de exemplo, `/admin/` abre mas o login
+falha com erro de autenticação. Sem esse Worker, pode sempre editar os
+ficheiros Markdown diretamente no GitHub ou correr `npx decap-server`
+localmente.
 
 Para editar localmente sem publicar:
 
@@ -182,6 +234,7 @@ npm run dev          # terminal 2 → http://127.0.0.1:4000/admin/
 
 ```
 admin/                 CMS (Decap) — config.yml e index.html
+cms-oauth/             proxy OAuth do login do CMS (Worker do Cloudflare)
 _data/                 configuração editável (settings, theme, comments, fonts, ui…)
 _includes/             componentes (head, nav, hero, cartões, comentários, home/*)
 _layouts/              default, blog, post, page, home, tags, search, feed
@@ -194,7 +247,8 @@ assets/js/site.js      menu, modo claro/escuro, progresso, lightbox
 assets/js/search.js    pesquisa no navegador (índice em /search.json)
 tools/setup.mjs        configuração guiada
 search.json            índice de pesquisa gerado no build
-netlify.toml           build e cabeçalhos do Netlify
+cloudflare/_headers    cabeçalhos do Cloudflare Pages
+tools/pages-files.mjs  copia cloudflare/* para _site
 ```
 
 ## Comandos
@@ -204,17 +258,19 @@ netlify.toml           build e cabeçalhos do Netlify
 | `npm run setup` | Configuração guiada (site, CMS, tema, comentários) |
 | `npm run dev` | Servidor local com recarregamento em `127.0.0.1:4000` |
 | `npm run build` | Gera o site em `_site/` |
+| `npm run build:cloudflare` | Build + ficheiros do Cloudflare Pages (`_headers`) |
 | `npm run cms` | Servidor local do CMS (usar com `npm run dev`) |
 | `npm run clean` | Limpa `_site/` e caches |
 
 ## Publicar e atualizar
 
-- **Conteúdo**: escreva no CMS; o Netlify publica em poucos minutos.
-- **Código**: `git push` para o ramo configurado.
+- **Conteúdo**: escreva no CMS; o Cloudflare Pages publica em poucos minutos.
+- **Código**: `git push` para o ramo configurado (cada push reconstrói o site).
 - **Tema**: mude no CMS e publique uma alteração qualquer (ou faça commit de
   `_data/theme.yml`).
-- **Domínio próprio**: Netlify → Domain management → Add a domain; atualize
-  depois `url` em `_config.yml` (e `site_url` em `admin/config.yml`).
+- **Domínio próprio**: Workers & Pages → o projeto → *Custom domains*; atualize
+  depois `url` em `_config.yml` e `site_url` em `admin/config.yml` (ou use
+  `npm run setup -- --url https://o-seu-dominio`).
 
 ---
 
@@ -224,7 +280,7 @@ netlify.toml           build e cabeçalhos do Netlify
   ([publisha/blogbldr](https://github.com/publisha/blogbldr)), reorganizada e
   atualizada nesta versão.
 - [Jekyll](https://jekyllrb.com), [Decap CMS](https://decapcms.org),
-  [Netlify](https://www.netlify.com).
+  [Cloudflare Pages](https://pages.cloudflare.com).
 - [Cusdis](https://github.com/djyde/cusdis), de Randy Lu (GPLv3), base do
   servidor de comentários incluído.
 

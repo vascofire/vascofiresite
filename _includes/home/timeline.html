@@ -1,0 +1,32 @@
+{%- assign ui = site.data.ui -%}
+{%- assign posts = paginator.posts | default: site.posts -%}
+
+{%- if posts.size == 0 -%}
+  <p class="empty">{{ ui.empty }}</p>
+{%- else -%}
+  <div class="section-head" id="artigos">
+    <h2>{{ ui.latest }}</h2>
+    <a class="section-head__link" href="{{ '/tags/' | relative_url }}">{{ ui.all_posts }}</a>
+  </div>
+
+  {%- assign years = posts | group_by_exp: "post", "post.date | date: '%Y'" -%}
+  <div class="timeline">
+    {%- for year in years -%}
+    <section class="timeline__year">
+      <h3 class="timeline__label">{{ year.name }}</h3>
+      <ol class="timeline__list">
+        {%- for post in year.items -%}
+        <li class="timeline__item">
+          <span class="timeline__dot" aria-hidden="true"></span>
+          <time class="timeline__date" datetime="{{ post.date | date_to_xmlschema }}">{% include date.html date=post.date %}</time>
+          <a class="timeline__title" href="{{ post.url | relative_url }}">{{ post.title }}</a>
+          {%- if post.tags.size > 0 -%}
+          <span class="timeline__tags">{{ post.tags | join: " · " }}</span>
+          {%- endif -%}
+        </li>
+        {%- endfor -%}
+      </ol>
+    </section>
+    {%- endfor -%}
+  </div>
+{%- endif -%}

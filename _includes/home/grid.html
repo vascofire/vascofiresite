@@ -1,0 +1,17 @@
+{%- assign ui = site.data.ui -%}
+{%- assign posts = paginator.posts | default: site.posts -%}
+
+{%- if posts.size == 0 -%}
+  <p class="empty">{{ ui.empty }}</p>
+{%- else -%}
+  <div class="section-head section-head--rule" id="artigos">
+    <h2>{{ ui.latest }}</h2>
+    <a class="section-head__link" href="{{ '/tags/' | relative_url }}">{{ ui.all_posts }}</a>
+  </div>
+
+  <div class="grid grid--3 grid--cards">
+    {%- for post in posts -%}
+      {%- include card.html post=post variant="compact" -%}
+    {%- endfor -%}
+  </div>
+{%- endif -%}

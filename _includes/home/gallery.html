@@ -1,0 +1,37 @@
+{%- assign t = site.data.theme -%}
+{%- assign ui = site.data.ui -%}
+{%- assign posts = paginator.posts | default: site.posts -%}
+
+{%- if posts.size == 0 -%}
+  <p class="empty">{{ ui.empty }}</p>
+{%- else -%}
+  <div class="section-head" id="artigos">
+    <h2>{{ ui.latest }}</h2>
+    <a class="section-head__link" href="{{ '/tags/' | relative_url }}">{{ ui.all_posts }}</a>
+  </div>
+
+  <div class="gallery">
+    {%- for post in posts -%}
+    <article class="plate">
+      <a class="plate__media" href="{{ post.url | relative_url }}" tabindex="-1" aria-hidden="true">
+        {%- if post.image and post.image != "" -%}
+        <img src="{{ post.image | relative_url }}" alt="{{ post.caption | default: post.title | escape }}" loading="lazy" width="1100" height="820">
+        {%- else -%}
+        <span class="plate__blank" aria-hidden="true"></span>
+        {%- endif -%}
+      </a>
+      <div class="plate__body">
+        <h3 class="plate__title"><a href="{{ post.url | relative_url }}">{{ post.title }}</a></h3>
+        <p class="plate__meta">
+          <time datetime="{{ post.date | date_to_xmlschema }}">{% include date.html date=post.date %}</time>
+          {%- if post.caption and post.caption != "" %} · {{ post.caption }}{% endif -%}
+        </p>
+        <p class="plate__excerpt">{{ post.excerpt | strip_html | normalize_whitespace | truncatewords: 20 }}</p>
+        {%- if t.show_tags and post.tags.size > 0 -%}
+        <p class="plate__tags">{{ post.tags | join: " · " }}</p>
+        {%- endif -%}
+      </div>
+    </article>
+    {%- endfor -%}
+  </div>
+{%- endif -%}

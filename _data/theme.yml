@@ -1,10 +1,14 @@
 # ASPETO DO SITE
 # Estes valores podem ser alterados no CMS: /admin/ -> Settings -> Tema
 
-# Template visual: aurora | magazine | portfolio | studio | journal
+# Template visual:
+#   aurora | magazine | portfolio | studio | journal
+#   split | grid | gallery | minimal | timeline
 template: aurora
 
-# Paleta de cores: oceano | floresta | ambar | violeta | grafite | rosa
+# Paleta de cores:
+#   oceano | floresta | ambar | violeta | grafite | rosa
+#   petroleo | indigo | naval | vinho | oliva | bronze
 palette: oceano
 
 # Modo de cor: auto | light | dark

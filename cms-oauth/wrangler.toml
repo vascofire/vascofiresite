@@ -1,0 +1,18 @@
+# Worker que faz o login do CMS (proxy OAuth para o backend GitHub do Decap).
+#
+#   cd cms-oauth
+#   npx wrangler deploy
+#   npx wrangler secret put GITHUB_CLIENT_SECRET
+#
+# O client secret nunca vai para o repositório: fica como secret do Worker.
+# Depois do deploy, o endereço mostrado é o `backend.base_url` de admin/config.yml.
+
+name = "vascofiresite-oauth"
+main = "worker.mjs"
+compatibility_date = "2025-01-01"
+
+[vars]
+# Client ID da GitHub OAuth App (público).
+GITHUB_CLIENT_ID = "COLOQUE_AQUI_O_CLIENT_ID"
+# Origem que recebe o token. Se o site tiver domínio próprio, troque-o aqui.
+ALLOWED_ORIGINS = "https://vascofiresite.pages.dev"

@@ -2,11 +2,12 @@
   "name": "site-jekyll-templates",
   "version": "2.0.0",
   "private": true,
-  "description": "Site e blog com Jekyll, 5 templates modernos, CMS no navegador e comentários próprios (Cusdis).",
+  "description": "Site e blog com Jekyll, 10 templates, 12 paletas de cor, CMS no navegador e comentários próprios (Cusdis).",
   "scripts": {
     "setup": "node tools/setup.mjs",
     "dev": "bundle exec jekyll serve --livereload --drafts",
     "build": "bundle exec jekyll build",
+    "build:cloudflare": "bundle exec jekyll build && node tools/pages-files.mjs",
     "cms": "npx decap-server",
     "clean": "bundle exec jekyll clean"
   },

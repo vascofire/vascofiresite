@@ -2,20 +2,27 @@
 # Os valores assinalados com "ALTERE" são preenchidos automaticamente por:
 #   npm run setup
 #
-# backend padrão: git-gateway (Netlify Identity + Git Gateway).
-# Se preferir GitHub direto, veja o bloco comentado no fim deste ficheiro.
+# backend: GitHub direto, com o proxy OAuth que está em cms-oauth/. O
+# Cloudflare Pages serve o site, mas não troca o código OAuth por um token: é
+# esse Worker que faz a troca com o GitHub. Publique-o como explica o README
+# em "Gestor de conteúdos" e troque o endereço de base_url.
 
 backend:
-  name: git-gateway
+  name: github
+  repo: vascofire/vascofiresite
   branch: master
+  # ALTERE: endereço do Worker de cms-oauth/ (o `wrangler deploy` mostra-o).
+  # Sem ele o /admin/ abre, mas o login falha.
+  base_url: https://vascofiresite-oauth.SUBDOMINIO.workers.dev
+  auth_endpoint: auth
 
 local_backend: true
 publish_mode: editorial_workflow
 show_preview_links: false
 
-site_url: https://vascofire.netlify.app
-display_url: https://vascofire.netlify.app
-logo_url: https://vascofire.netlify.app/uploads/logo.jpg
+site_url: https://vascofiresite.pages.dev
+display_url: https://vascofiresite.pages.dev
+logo_url: https://vascofiresite.pages.dev/uploads/logo.jpg
 
 media_folder: "uploads"
 public_folder: "/uploads"
@@ -263,6 +270,11 @@ collections:
                 { label: "Portfolio — mosaico de imagens", value: "portfolio" },
                 { label: "Studio — tipografia grande", value: "studio" },
                 { label: "Journal — leitura calma", value: "journal" },
+                { label: "Split — manchete fixa e lista lateral", value: "split" },
+                { label: "Grid — grelha uniforme de três colunas", value: "grid" },
+                { label: "Gallery — duas colunas de imagens", value: "gallery" },
+                { label: "Minimal — lista sem imagens", value: "minimal" },
+                { label: "Timeline — cronologia por ano", value: "timeline" },
               ]
             hint: "Muda a estrutura da página inicial e do artigo. O conteúdo mantém-se."
           - label: "Paleta de cores"
@@ -276,6 +288,12 @@ collections:
                 { label: "Violeta (roxo)", value: "violeta" },
                 { label: "Grafite (neutro)", value: "grafite" },
                 { label: "Rosa (magenta)", value: "rosa" },
+                { label: "Petróleo (verde-azulado)", value: "petroleo" },
+                { label: "Índigo (azul-violeta)", value: "indigo" },
+                { label: "Naval (azul profundo)", value: "naval" },
+                { label: "Vinho (bordô)", value: "vinho" },
+                { label: "Oliva (verde terroso)", value: "oliva" },
+                { label: "Bronze (dourado escuro)", value: "bronze" },
               ]
             default: "oceano"
           - label: "Modo de cor"
@@ -442,15 +460,3 @@ collections:
           - { label: "Pinterest", name: "pinterest", widget: "boolean", default: false }
           - { label: "Tumblr", name: "tumblr", widget: "boolean", default: false }
           - { label: "Email", name: "email", widget: "boolean", default: true }
-
-# ---------------------------------------------------------------- Alternativa: GitHub direto
-# Se preferir autenticação direta com GitHub (sem Netlify Identity), substitua
-# o bloco "backend" no topo por este e configure o OAuth em
-# Netlify -> Site settings -> Access control -> OAuth -> GitHub:
-#
-# backend:
-#   name: github
-#   repo: vascofire/vascofiresite
-#   branch: master
-#   base_url: https://api.netlify.com
-#   auth_endpoint: auth

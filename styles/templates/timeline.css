@@ -1,0 +1,59 @@
+/* =========================================================
+   TIMELINE — cronologia por ano, com linha e marcas
+   ========================================================= */
+
+.tpl-timeline { --wrap: 960px; }
+
+.tpl-timeline .timeline { margin-top: .5rem; }
+.tpl-timeline .timeline__year {
+  display: grid;
+  grid-template-columns: 7rem minmax(0, 1fr);
+  gap: clamp(1rem, 3vw, 2.5rem);
+  padding-bottom: 3rem;
+}
+.tpl-timeline .timeline__label {
+  font-family: var(--font-head);
+  font-size: 1.9rem;
+  font-weight: 500;
+  letter-spacing: -.03em;
+  color: var(--accent);
+  padding-top: .1rem;
+}
+.tpl-timeline .timeline__list {
+  position: relative;
+  border-left: 1px solid var(--border);
+  padding-left: 1.75rem;
+}
+.tpl-timeline .timeline__item {
+  position: relative;
+  display: grid;
+  grid-template-columns: 9.5rem minmax(0, 1fr);
+  gap: .35rem 1.25rem;
+  align-items: baseline;
+  padding: .85rem 0;
+  border-bottom: 1px solid var(--border);
+}
+.tpl-timeline .timeline__item:last-child { border-bottom: 0; }
+.tpl-timeline .timeline__dot {
+  position: absolute;
+  left: calc(-1.75rem - 4px);
+  top: 1.35rem;
+  width: 7px; height: 7px;
+  border-radius: 999px;
+  background: var(--accent);
+}
+.tpl-timeline .timeline__date { font-size: .78rem; color: var(--muted); text-transform: uppercase; letter-spacing: .06em; }
+.tpl-timeline .timeline__title { font-weight: 550; }
+.tpl-timeline .timeline__title:hover { color: var(--accent); }
+.tpl-timeline .timeline__tags { grid-column: 2; font-size: .76rem; color: var(--muted); }
+
+.tpl-timeline .post__head { max-width: 46rem; }
+.tpl-timeline .prose { max-width: 66ch; }
+.tpl-timeline .footer { background: var(--bg); }
+
+@media (max-width: 760px) {
+  .tpl-timeline .timeline__year { grid-template-columns: 1fr; padding-bottom: 2rem; }
+  .tpl-timeline .timeline__label { font-size: 1.4rem; }
+  .tpl-timeline .timeline__item { grid-template-columns: 1fr; }
+  .tpl-timeline .timeline__tags { grid-column: 1; }
+}

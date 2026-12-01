@@ -25,9 +25,34 @@ const FILES = {
   admin: path.join(ROOT, 'admin', 'config.yml'),
 }
 
-const TEMPLATES = ['aurora', 'magazine', 'portfolio', 'studio', 'journal']
-const PALETTES = ['oceano', 'floresta', 'ambar', 'violeta', 'grafite', 'rosa']
-const BACKENDS = ['git-gateway', 'github']
+const TEMPLATES = [
+  'aurora',
+  'magazine',
+  'portfolio',
+  'studio',
+  'journal',
+  'split',
+  'grid',
+  'gallery',
+  'minimal',
+  'timeline',
+]
+const PALETTES = [
+  'oceano',
+  'floresta',
+  'ambar',
+  'violeta',
+  'grafite',
+  'rosa',
+  'petroleo',
+  'indigo',
+  'naval',
+  'vinho',
+  'oliva',
+  'bronze',
+]
+const BACKENDS = ['github', 'git-gateway']
+const DEFAULT_PROXY = 'https://decap-oauth.exemplo.workers.dev'
 
 /* ----------------------------------------------------------- utilidades */
 
@@ -111,9 +136,10 @@ Opções (todas opcionais):
   --url https://site.pt         Endereço final do site
   --repo utilizador/repo        Repositório no GitHub
   --branch main                 Ramo do repositório
-  --backend git-gateway|github  Forma de autenticação do CMS
-  --template aurora|magazine|portfolio|studio|journal
-  --palette oceano|floresta|ambar|violeta|grafite|rosa
+  --backend github|git-gateway  Forma de autenticação do CMS
+  --cms-proxy https://...       Proxy OAuth do backend GitHub (Worker)
+  --template ${TEMPLATES.join('|')}
+  --palette ${PALETTES.join('|')}
   --comments-host https://...   Servidor Cusdis
   --comments-app-id uuid        App ID do Cusdis
   --yes                         Não fazer perguntas (usa valores por omissão)
@@ -152,10 +178,11 @@ Sem argumentos, o programa pergunta cada valor.
     author: args.author || getKey(settingsText, 'author') || 'O meu nome',
     url:
       normaliseUrl(args.url || getKey(configText, 'url') || '') ||
-      `https://${repoName}.netlify.app`,
+      `https://${repoName}.pages.dev`,
     repo: repoDefault,
     branch: args.branch || 'main',
-    backend: args.backend || 'git-gateway',
+    backend: args.backend || 'github',
+    cmsProxy: normaliseUrl(args.cmsProxy || DEFAULT_PROXY),
     template: args.template || getKey(themeText, 'template') || 'aurora',
     palette: args.palette || getKey(themeText, 'palette') || 'oceano',
     commentsHost: normaliseUrl(args.commentsHost || getKey(commentsText, 'host') || ''),
@@ -253,7 +280,7 @@ Sem argumentos, o programa pergunta cada valor.
   let admin = adminText
   const backendBlock =
     values.backend === 'github'
-      ? `backend:\n  name: github\n  repo: ${values.repo}\n  branch: ${values.branch}\n  base_url: https://api.netlify.com\n  auth_endpoint: auth\n`
+      ? `backend:\n  name: github\n  repo: ${values.repo}\n  branch: ${values.branch}\n  base_url: ${values.cmsProxy}\n  auth_endpoint: auth\n`
       : `backend:\n  name: git-gateway\n  branch: ${values.branch}\n`
   admin = admin.replace(/^backend:\n(?:[ \t]+.*\n)*/m, backendBlock)
   admin = setKey(admin, 'site_url', values.url)
@@ -288,11 +315,12 @@ Sem argumentos, o programa pergunta cada valor.
   console.log('  1. npm run dev                → ver em http://127.0.0.1:4000')
   console.log('  2. git add -A && git commit -m "Configuração inicial"')
   console.log(`  3. git remote add origin https://github.com/${values.repo}.git && git push -u origin ${values.branch}`)
-  console.log('  4. netlify.com → Add new site → Import from GitHub')
-  console.log('     · Build: bundle exec jekyll build   · Publish: _site')
-  if (values.backend === 'git-gateway') {
-    console.log('  5. Netlify → Identity → Enable Identity → Enable Git Gateway')
-    console.log('     Depois convide o seu email em Identity → Invite users.')
+  console.log('  4. Cloudflare → Workers & Pages → Create → Pages → Connect to Git')
+  console.log('     · Build: npm run build:cloudflare   · Output: _site')
+  console.log(`  5. Endereço do site: ${values.url}`)
+  if (values.backend === 'github') {
+    console.log('     · CMS: publique o proxy OAuth (Worker) e ponha o endereço')
+    console.log('       em backend.base_url, no admin/config.yml (ver README).')
   }
   console.log('  6. Comentários: siga comments-server/README.md')
   console.log('')

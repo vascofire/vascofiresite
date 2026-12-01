@@ -1,0 +1,22 @@
+{%- assign t = site.data.theme -%}
+{%- assign ui = site.data.ui -%}
+{%- assign posts = paginator.posts | default: site.posts -%}
+
+{%- if posts.size == 0 -%}
+  <p class="empty">{{ ui.empty }}</p>
+{%- else -%}
+  <div class="minimal" id="artigos">
+    {%- for post in posts -%}
+    <article class="minimal__item">
+      <h2 class="minimal__title"><a href="{{ post.url | relative_url }}">{{ post.title }}</a></h2>
+      <p class="minimal__excerpt">{{ post.excerpt | strip_html | normalize_whitespace | truncatewords: 30 }}</p>
+      <p class="meta">
+        <time datetime="{{ post.date | date_to_xmlschema }}">{% include date.html date=post.date %}</time>
+        {%- if t.show_reading_time %} · {% include reading-time.html content=post.content %} {{ ui.read_time }}{% endif -%}
+        {%- if t.show_tags and post.tags.size > 0 %} · {{ post.tags | join: ", " }}{% endif -%}
+      </p>
+    </article>
+    {%- endfor -%}
+  </div>
+  <p class="minimal__more"><a class="btn" href="{{ '/tags/' | relative_url }}">{{ ui.all_posts }}</a></p>
+{%- endif -%}

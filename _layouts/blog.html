@@ -16,6 +16,16 @@ layout: default
       {%- include home/studio.html -%}
     {%- when "journal" -%}
       {%- include home/journal.html -%}
+    {%- when "split" -%}
+      {%- include home/split.html -%}
+    {%- when "grid" -%}
+      {%- include home/grid.html -%}
+    {%- when "gallery" -%}
+      {%- include home/gallery.html -%}
+    {%- when "minimal" -%}
+      {%- include home/minimal.html -%}
+    {%- when "timeline" -%}
+      {%- include home/timeline.html -%}
     {%- else -%}
       {%- include home/aurora.html -%}
   {%- endcase -%}
