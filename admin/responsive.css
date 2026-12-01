@@ -138,3 +138,61 @@ flex: 0 0 auto;
 .css-12vfcwo {
   font-size: 120%;
 }
+
+/* Atalho para a página de ajuda, no canto inferior esquerdo.
+   Discreto, para não competir com a interface do Decap. */
+.cms-help {
+  position: fixed;
+  left: 16px;
+  bottom: 16px;
+  z-index: 2147483000;
+  display: inline-flex;
+  align-items: center;
+  gap: .4em;
+  padding: .45em .85em;
+  border: 1px solid rgba(0, 0, 0, .16);
+  border-radius: 999px;
+  background: rgba(255, 255, 255, .92);
+  color: #2b3440;
+  font: 500 12px/1.2 -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  letter-spacing: .01em;
+  text-decoration: none;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, .12);
+  transition: background .2s ease, color .2s ease, border-color .2s ease;
+}
+
+.cms-help::before {
+  content: "?";
+  display: inline-grid;
+  place-items: center;
+  flex: none;
+  width: 15px;
+  height: 15px;
+  border-radius: 50%;
+  background: #2075d1;
+  color: #fff;
+  font-size: 10px;
+  font-weight: 700;
+}
+
+.cms-help:hover,
+.cms-help:focus-visible {
+  background: #2075d1;
+  border-color: #2075d1;
+  color: #fff;
+}
+
+.cms-help:hover::before,
+.cms-help:focus-visible::before {
+  background: #fff;
+  color: #2075d1;
+}
+
+@media (max-width: 799px) {
+  .cms-help {
+    bottom: 10px;
+    left: 10px;
+    padding: .35em .7em;
+    font-size: 11px;
+  }
+}
