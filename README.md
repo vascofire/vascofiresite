@@ -199,29 +199,13 @@ conta do GitHub e cada publicação é um commit no repositório. O site é
 estático, por isso a troca do código OAuth por um token não pode acontecer no
 Cloudflare Pages — faz-se num **Worker** incluído no projeto, em `cms-oauth/`.
 
-1. Crie uma **GitHub OAuth App** (GitHub → Settings → Developer settings →
-   OAuth Apps → New OAuth App):
-   - *Homepage URL*: `https://vascofiresite.pages.dev`
-   - *Authorization callback URL*: `https://<worker>.<subdominio>.workers.dev/callback`
-     (o endereço que o `wrangler deploy` do passo seguinte mostrar)
-2. Publique o Worker:
-
-   ```bash
-   cd cms-oauth
-   npx wrangler deploy                        # mostra o endereço do Worker
-   npx wrangler secret put GITHUB_CLIENT_SECRET   # client secret da OAuth App
-   ```
-
-   Ponha o *client id* em `cms-oauth/wrangler.toml` (`GITHUB_CLIENT_ID`) e, se
-   o site tiver outro domínio, ajuste `ALLOWED_ORIGINS`.
-3. Em `admin/config.yml`, troque `backend.base_url` pelo endereço do Worker
-   (`https://<worker>.<subdominio>.workers.dev`, sem barra no fim).
-4. Abra `/admin/` → **Login with GitHub**.
+O passo-a-passo completo — GitHub OAuth App com o callback exato, deploy do
+Worker, client id e secret, `npm run setup -- --cms-proxy …` e publicação — está
+em [`cms-oauth/README.md`](cms-oauth/README.md).
 
 Enquanto `base_url` tiver o endereço de exemplo, `/admin/` abre mas o login
-falha com erro de autenticação. Sem esse Worker, pode sempre editar os
-ficheiros Markdown diretamente no GitHub ou correr `npx decap-server`
-localmente.
+falha. Sem esse Worker, pode sempre editar os ficheiros Markdown diretamente no
+GitHub ou correr `npx decap-server` localmente.
 
 Para editar localmente sem publicar:
 
