@@ -1,15 +1,24 @@
 ---
-layout: page
+layout: default
 ---
 {%- assign ui = site.data.ui -%}
 
-<div class="wrap search" data-search data-index="{{ '/search.json' | relative_url }}">
-  <form class="search__form" role="search" onsubmit="return false;">
-    <label class="sr-only" for="q">{{ ui.search }}</label>
-    <input id="q" class="search__input" type="search" placeholder="{{ ui.search_placeholder }}" autocomplete="off" autofocus>
-  </form>
-  <p class="search__hint" data-search-hint>{{ ui.search_hint }}</p>
-  <div class="search__results" data-search-results aria-live="polite"></div>
-</div>
+<article class="page page--search">
+  <header class="page__head wrap">
+    <h1 class="page__title">{{ page.title }}</h1>
+    {%- if page.subtitle and page.subtitle != "" -%}
+    <p class="page__sub">{{ page.subtitle }}</p>
+    {%- endif -%}
+  </header>
+
+  <div class="search" data-search data-index="{{ '/search.json' | relative_url }}">
+    <form class="search__form" role="search" onsubmit="return false;">
+      <label class="sr-only" for="q">{{ ui.search }}</label>
+      <input id="q" class="search__input" type="search" placeholder="{{ ui.search_placeholder }}" autocomplete="off" autofocus>
+    </form>
+    <p class="search__hint" data-search-hint>{{ ui.search_hint }}</p>
+    <div class="search__results" data-search-results aria-live="polite"></div>
+  </div>
+</article>
 
 <script src="{{ '/assets/js/search.js' | relative_url }}" defer></script>

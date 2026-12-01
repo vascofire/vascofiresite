@@ -573,25 +573,52 @@ main { display: block; }
 .comments-off { margin-top: 3rem; font-size: .9rem; color: var(--muted); }
 
 /* ---------- Pesquisa ---------- */
-.search { padding-block: clamp(2rem, 5vw, 3.5rem); }
-.search__form { margin-bottom: 1rem; }
+.search {
+  width: min(100% - 2.5rem, 40rem);
+  margin-inline: auto;
+  padding-block: clamp(2rem, 5vw, 3rem) clamp(3.5rem, 8vw, 5.5rem);
+}
+.search__form { margin-bottom: .85rem; }
 .search__input {
   width: 100%;
   font: inherit;
-  font-size: 1.2rem;
+  font-size: 1.15rem;
   color: var(--text);
   background: var(--surface);
   border: 1px solid var(--border);
   border-radius: var(--radius);
-  padding: 1rem 1.2rem;
+  padding: 1.1rem 1.4rem;
+  transition: border-color .18s ease, box-shadow .18s ease;
 }
-.search__input:focus { outline: 2px solid var(--accent); outline-offset: 1px; }
-.search__hint { color: var(--muted); font-size: .88rem; }
-.search__results { margin-top: 2rem; display: flex; flex-direction: column; gap: .25rem; }
-.search-result { padding: 1.1rem 0; border-bottom: 1px solid var(--border); }
+.search__input::placeholder { color: var(--muted); opacity: .75; }
+.search__input:hover { border-color: color-mix(in srgb, var(--text) 22%, var(--border)); }
+.search__input:focus {
+  outline: none;
+  border-color: var(--accent);
+  box-shadow: 0 0 0 4px color-mix(in srgb, var(--accent) 18%, transparent);
+}
+.search__hint { color: var(--muted); font-size: .88rem; text-align: center; margin-top: .35rem; }
+.search__results { margin-top: 2.5rem; display: flex; flex-direction: column; text-align: left; }
+.search__results .meta {
+  text-align: center;
+  margin-bottom: 1.25rem;
+  font-size: .78rem;
+  letter-spacing: .08em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+.search__results .empty { text-align: center; color: var(--muted); padding-block: 2.5rem; }
+.search-result {
+  display: flex;
+  flex-direction: column;
+  gap: .3rem;
+  padding: 1.15rem 0;
+  border-bottom: 1px solid var(--border);
+}
+.search-result:last-child { border-bottom: 0; }
 .search-result__title { font-size: 1.1rem; font-weight: 600; }
 .search-result:hover .search-result__title { color: var(--accent); }
-.search-result__excerpt { color: var(--muted); font-size: .92rem; margin-top: .3rem; }
+.search-result__excerpt { color: var(--muted); font-size: .92rem; line-height: 1.6; }
 .search-result mark { background: color-mix(in srgb, var(--accent) 18%, transparent); color: inherit; border-radius: 3px; padding: 0 .1em; }
 
 /* ---------- Arquivo de temas ---------- */
