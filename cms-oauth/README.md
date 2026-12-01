@@ -31,23 +31,42 @@ aparece. O site em `vascofiresite.pages.dev` também se reconstrói sozinho.
 
 ## 2. Criar o Worker na Cloudflare
 
-1. Entre em **dash.cloudflare.com** → menu esquerdo **Workers & Pages**.
-2. **Create** (ou *Create application*) → separador **Workers** →
-   **Create Worker**.
-3. Nome: **`vascofiresite-oauth`** (assim o endereço bate com o resto do guia).
-   **Deploy**.
-4. Na página do Worker, **Edit code**. Apague o conteúdo de exemplo
-   (`Ctrl+A`, `Delete`).
-5. Cole o código de `cms-oauth/worker.mjs` — abra
-   `github.com/vascofire/vascofiresite/blob/master/cms-oauth/worker.mjs`,
-   clique **Raw**, `Ctrl+A`, `Ctrl+C`.
-6. **Deploy** (canto superior direito).
-7. Copie o endereço que aparece por baixo do nome, do género
-   `https://vascofiresite-oauth.abc123.workers.dev`. É o que vai usar nos
-   passos 3, 4 e 5. **Sem barra no fim.**
+Use a **mesma conta** que gere o site no Cloudflare Pages. Não é preciso cartão
+nem plano pago.
 
-Ainda não há login: faltam o id e o secret. Abra esse endereço no browser e deve
-ver *"Proxy OAuth do Decap CMS. O login começa em /admin/"*.
+1. Abra **dash.cloudflare.com** e entre. No menu da esquerda escolha
+   **Workers & Pages** (em contas mais recentes aparece dentro de
+   *Compute (Workers)*).
+2. Canto superior direito: **Create** → separador **Workers** →
+   **Start with Hello World!** (a etiqueta pode variar: *Create Worker*).
+3. Nome: **`vascofiresite-oauth`** — minúsculas, sem espaços. É este nome que
+   forma o endereço, e não se muda depois. **Deploy**.
+4. Na página do Worker, clique **Edit code** (`</>`). Abre um editor com um
+   ficheiro `worker.js` e código de exemplo (*"Hello World!"*).
+5. Noutro separador, abra
+   `github.com/vascofire/vascofiresite/blob/master/cms-oauth/worker.mjs`,
+   clique **Raw** (canto superior direito do código) e **`Ctrl+A`**,
+   **`Ctrl+C`**.
+6. Volte ao editor da Cloudflare: **`Ctrl+A`** (seleciona o exemplo) e
+   **`Ctrl+V`**. O código colado começa em `const AUTHORIZE_URL` e acaba na
+   última `}` do ficheiro; se virem dois códigos misturados, apague tudo
+   (`Ctrl+A`, `Delete`) e cole outra vez.
+7. **Deploy** (canto superior direito) e confirme no aviso que aparece.
+8. Copie o endereço do Worker. Está no topo da página do Worker, ou em
+   **Settings → Domains & Routes**, na linha terminada em `workers.dev`. Tem a
+   forma **`https://vascofiresite-oauth.<subdomínio>.workers.dev`**.
+
+   Copie-o da **barra de endereço** do browser quando abre o Worker — é mais
+   seguro do que o escrever à mão, porque este endereço tem de coincidir letra
+   por letra com o *callback* do passo 3. **Sem barra no fim.**
+
+Ainda não há login (faltam o id e o secret, passo 4), mas o Worker já responde:
+abra o endereço copiado e deve ver *"Proxy OAuth do Decap CMS. O login começa
+em /admin/"*. Se vir **"Configuração em falta"**, abriu `/auth`; volte à raiz.
+
+> O nome `vascofiresite-oauth` é só para o endereço bater com o resto do guia.
+> Se a Cloudflare recusar o nome, use outro — mas então use sempre o endereço
+> que ela mostrar, nos passos 3, 4 e 5.
 
 ## 3. Criar a GitHub OAuth App
 
