@@ -199,9 +199,8 @@ conta do GitHub e cada publicação é um commit no repositório. O site é
 estático, por isso a troca do código OAuth por um token não pode acontecer no
 Cloudflare Pages — faz-se num **Worker** incluído no projeto, em `cms-oauth/`.
 
-O passo-a-passo completo — GitHub OAuth App com o callback exato, deploy do
-Worker, client id e secret, `npm run setup -- --cms-proxy …` e publicação — está
-em [`cms-oauth/README.md`](cms-oauth/README.md).
+O passo-a-passo completo — todo pelas páginas do GitHub e da Cloudflare, sem
+terminal — está em [`cms-oauth/README.md`](cms-oauth/README.md).
 
 Enquanto `base_url` tiver o endereço de exemplo, `/admin/` abre mas o login
 falha. Sem esse Worker, pode sempre editar os ficheiros Markdown diretamente no

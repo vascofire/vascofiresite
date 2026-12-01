@@ -1,135 +1,151 @@
-# cms-oauth — login do CMS
+# cms-oauth — pôr o login do CMS a funcionar
 
-Proxy OAuth do `/admin/`. É um **Worker** do Cloudflare: recebe `/auth`, manda o
-pedido ao GitHub, recebe o código em `/callback`, troca-o pelo token com o
-`client secret` e entrega o token à janela do CMS por `postMessage`. O site é
-estático, por isso esta troca não pode acontecer no Cloudflare Pages.
+O `/admin/` fala com um **Worker** da Cloudflare: é ele que troca o código do
+GitHub por um token, porque o site é estático e não pode guardar segredos.
+Tudo o que se segue faz-se nas páginas dos serviços — **não precisa de terminal**.
 
-| Rota | O que faz |
+A ordem não é arbitrária: o endereço do Worker (passo 2) é o *callback* da
+OAuth App (passo 3), e o mesmo endereço vai para o CMS (passo 5).
+
+| # | Onde | O que fica feito | O que precisa de guardar |
+| --- | --- | --- | --- |
+| 1 | GitHub Desktop | o código do projeto fica no GitHub | — |
+| 2 | Cloudflare | Worker publicado | endereço `…workers.dev` |
+| 3 | GitHub | OAuth App criada | Client ID e Client secret |
+| 4 | Cloudflare | Worker com o id e o secret | — |
+| 5 | GitHub | CMS com o endereço do Worker | — |
+| 6 | — | login no `/admin/` | — |
+
+## 1. Publicar o projeto no GitHub
+
+O repositório local tem commits por enviar (o `master` está 14 à frente). Sem
+eles, o `admin/config.yml` e o `cms-oauth/worker.mjs` ainda não existem em
+github.com e não há nada para copiar nos passos seguintes.
+
+- **GitHub Desktop** → escolha o repositório → botão **Push origin** (canto
+  superior direito).
+- **(Ou)** diga-me que quer o push e eu faço, sem mais nada.
+
+Confirme em `github.com/vascofire/vascofiresite` que a pasta `cms-oauth/`
+aparece. O site em `vascofiresite.pages.dev` também se reconstrói sozinho.
+
+## 2. Criar o Worker na Cloudflare
+
+1. Entre em **dash.cloudflare.com** → menu esquerdo **Workers & Pages**.
+2. **Create** (ou *Create application*) → separador **Workers** →
+   **Create Worker**.
+3. Nome: **`vascofiresite-oauth`** (assim o endereço bate com o resto do guia).
+   **Deploy**.
+4. Na página do Worker, **Edit code**. Apague o conteúdo de exemplo
+   (`Ctrl+A`, `Delete`).
+5. Cole o código de `cms-oauth/worker.mjs` — abra
+   `github.com/vascofire/vascofiresite/blob/master/cms-oauth/worker.mjs`,
+   clique **Raw**, `Ctrl+A`, `Ctrl+C`.
+6. **Deploy** (canto superior direito).
+7. Copie o endereço que aparece por baixo do nome, do género
+   `https://vascofiresite-oauth.abc123.workers.dev`. É o que vai usar nos
+   passos 3, 4 e 5. **Sem barra no fim.**
+
+Ainda não há login: faltam o id e o secret. Abra esse endereço no browser e deve
+ver *"Proxy OAuth do Decap CMS. O login começa em /admin/"*.
+
+## 3. Criar a GitHub OAuth App
+
+1. Em github.com, foto do canto superior direito → **Settings**.
+2. Menu esquerdo, no fim: **Developer settings** → **OAuth Apps** →
+   **New OAuth App** (ou *Register a new application*).
+3. Preencha exatamente:
+
+   | Campo | O que escrever |
+   | --- | --- |
+   | Application name | `CMS vascofiresite` |
+   | Homepage URL | `https://vascofiresite.pages.dev` |
+   | Authorization callback URL | o endereço do passo 2 **+ `/callback`** |
+
+   O callback fica assim, com o seu subdomínio no lugar de `SEUSUBDOMINIO`:
+
+   ```text
+   https://vascofiresite-oauth.SEUSUBDOMINIO.workers.dev/callback
+   ```
+
+   Tem de ser igual ao endereço do Worker, com `https`, sem barra no fim e com
+   `/callback` acrescentado. Qualquer diferença dá `redirect_uri_mismatch` no
+   login.
+
+4. **Register application**.
+5. Na página da app: **Client ID** está à vista — copie.
+6. **Generate a new client secret** → copie o valor **agora** (só aparece esta
+   vez; se se perder, gere outro).
+
+## 4. Guardar o id e o secret no Worker
+
+1. Cloudflare → **Workers & Pages** → `vascofiresite-oauth` → **Settings**.
+2. **Variables and Secrets** → **Add** três vezes:
+
+   | Nome | Tipo | Valor |
+   | --- | --- | --- |
+   | `GITHUB_CLIENT_ID` | Text | o Client ID do passo 3 |
+   | `GITHUB_CLIENT_SECRET` | **Secret** | o Client secret do passo 3 |
+   | `ALLOWED_ORIGINS` | Text | `https://vascofiresite.pages.dev` |
+
+3. **Deploy** (a Cloudflare pede para confirmar a nova versão).
+
+`ALLOWED_ORIGINS` é o endereço do site que recebe o token: com domínio próprio,
+ponha esse endereço aqui e nos passos 3 e 5.
+
+## 5. Dizer ao CMS qual é o Worker
+
+No GitHub, sem instalar nada:
+
+1. `github.com/vascofire/vascofiresite` → pasta **admin** → **config.yml**.
+2. Ícone do lápis (**Edit this file**).
+3. Procure a linha `base_url:` (está com um endereço de exemplo). Troque
+   **só a palavra `SUBDOMINIO`** pelo seu subdomínio:
+
+   ```yaml
+   base_url: https://vascofiresite-oauth.abc123.workers.dev
+   ```
+
+   Sem barra no fim. O resto do ficheiro não muda.
+4. **Commit changes** → **Commit changes** (pode deixar a mensagem sugerida).
+
+O Cloudflare Pages reconstrói sozinho (2 a 3 minutos). Acompanhe em
+**Workers & Pages** → o projeto do site → **Deployments**, até aparecer
+*Success*.
+
+## 6. Entrar
+
+1. Abra `https://vascofiresite.pages.dev/admin/config.yml` e confirme que a
+   linha `base_url:` já tem o endereço do Worker (se ainda tiver `SUBDOMINIO`, o
+   Pages não reconstruiu — ver abaixo).
+2. Abra `https://vascofiresite.pages.dev/admin/` → **Login with GitHub**.
+3. Autorize. Qualquer conta GitHub **com permissão de escrita** em
+   `vascofire/vascofiresite` consegue publicar; os commits ficam no nome dela.
+
+## Se algo falhar
+
+| O que vê | Onde está o problema |
 | --- | --- |
-| `GET /auth?provider=github` | redireciona para o GitHub (autorização) |
-| `GET /callback?code=…` | troca o código pelo token e devolve-o ao CMS |
-| `GET /` | página mínima, para confirmar que o Worker está publicado |
+| `redirect_uri_mismatch` no GitHub | o *callback* da OAuth App (passo 3) não é exatamente `<endereço do Worker>/callback` |
+| Página **"Configuração em falta"** no endereço do Worker | falta `GITHUB_CLIENT_ID` no passo 4, ou não fez **Deploy** depois de a adicionar |
+| Popup **"Falha no login"** com erro do GitHub | Client secret errado/expirado, ou o código já foi usado (tente outra vez) |
+| O popup fecha e o CMS continua no login | `ALLOWED_ORIGINS` (passo 4) não é `https://vascofiresite.pages.dev`, ou o `base_url` (passo 5) tem barra no fim |
+| 404 ou "not found" no endereço do Worker | o nome ou o subdomínio no `base_url` está errado |
+| `/admin/config.yml` publicado ainda mostra `SUBDOMINIO` | o Pages não reconstruiu: **Workers & Pages** → projeto do site → **Deployments**. Se não mostrar *Connected to Git*, o projeto foi criado por upload direto e é preciso recriá-lo com **Connect to Git** |
 
-Variáveis: `GITHUB_CLIENT_ID` (público), `GITHUB_CLIENT_SECRET` (secret) e
-`ALLOWED_ORIGINS` (origem do site que recebe o token).
+## Ficheiros e onde entram
 
-## Pôr o login a funcionar
+- `cms-oauth/worker.mjs` — o código colado no Worker (passo 2).
+- `cms-oauth/wrangler.toml` — só para quem publicar por terminal; não é usado
+  pelos passos acima.
+- `admin/config.yml` — `backend.base_url` com o endereço do Worker (passo 5).
+- Client ID — na OAuth App (passo 3) e no Worker (passo 4).
+- Client secret — **só** no Worker (passo 4); nunca no repositório.
 
-A ordem importa num ponto: o **callback URL** da OAuth App é o endereço do
-Worker, que só se conhece depois do primeiro deploy. Por isso o Worker vem
-primeiro.
-
-### 1. Publicar o Worker
-
-```bash
-cd cms-oauth
-npx wrangler login          # só na primeira vez
-npx wrangler deploy
-```
-
-O deploy imprime o endereço, algo como
-`https://vascofiresite-oauth.<subdominio>.workers.dev` — o nome vem de
-`name` no `wrangler.toml` e `<subdominio>` é o da conta Cloudflare. Aponte-o.
-
-Neste passo o client id ainda é o marcador de exemplo: é normal, ainda não há
-OAuth App criada.
-
-### 2. Criar a GitHub OAuth App
-
-GitHub → **Settings → Developer settings → OAuth Apps → New OAuth App**:
-
-| Campo | Valor |
-| --- | --- |
-| Application name | `CMS vascofiresite` |
-| Homepage URL | `https://vascofiresite.pages.dev` |
-| Authorization callback URL | `https://vascofiresite-oauth.<subdominio>.workers.dev/callback` |
-
-O callback tem de ser **exatamente** o endereço que o `wrangler deploy` mostrou,
-mais `/callback` no fim: `https`, sem barra final depois de `callback`, sem
-barra no fim do endereço. É para lá que o GitHub entrega o código; qualquer
-diferença dá `redirect_uri_mismatch`.
-
-Depois de criar a app, o **Client ID** está à vista e o **Client secret** sai de
-*Generate a new client secret* (só aparece uma vez — copie-o logo).
-
-### 3. Pôr o client id e o secret no Worker
+## Testes (opcional, por terminal)
 
 ```bash
-# o client id é público: fica no wrangler.toml, em [vars] GITHUB_CLIENT_ID
-# (substitua COLOQUE_AQUI_O_CLIENT_ID)
-npx wrangler deploy
-
-# o secret nunca vai para o repositório
-npx wrangler secret put GITHUB_CLIENT_SECRET
+npm test
 ```
 
-Ajuste também `ALLOWED_ORIGINS` no `wrangler.toml` se o site tiver domínio
-próprio: é a origem que recebe o token, sem barra no fim.
-
-Confirme que o Worker responde: abra `https://…workers.dev/` e deve ver a página
-que diz que o login começa em `/admin/`.
-
-### 4. Dizer ao CMS qual é o Worker
-
-```bash
-npm run setup -- --cms-proxy https://vascofiresite-oauth.<subdominio>.workers.dev
-```
-
-Escreve `backend.base_url` no `admin/config.yml` (mantém o resto do ficheiro e
-pergunta só o que falta; `--yes` aceita os valores atuais). Confirme que ficou:
-
-```yaml
-backend:
-  name: github
-  repo: vascofire/vascofiresite
-  branch: master
-  base_url: https://vascofiresite-oauth.<subdominio>.workers.dev
-  auth_endpoint: auth
-```
-
-Também pode trocar a linha à mão — o `setup` é só conveniência e validação.
-
-### 5. Publicar o site
-
-```bash
-git add admin/config.yml
-git commit -m "Liga o login do CMS ao Worker"
-git push
-```
-
-O Cloudflare Pages reconstrói e passa a servir `admin/config.yml` com o
-`base_url` novo. O ficheiro é copiado tal como está no repositório, por isso
-`npm run build` antes do push mostra exatamente o que vai ser publicado em
-`_site/admin/config.yml`. Antes deste push, o site publicado continua com o
-`base_url` antigo e não autentica.
-
-### 6. Entrar
-
-`https://vascofiresite.pages.dev/admin/` → **Login with GitHub**.
-
-Qualquer conta GitHub **com permissão de escrita** em
-`vascofire/vascofiresite` consegue publicar: o token é dessa conta e os commits
-ficam no nome dela. O scope pedido é `repo`, necessário para o fluxo editorial
-(ramo + pull request).
-
-## Se o login falhar
-
-| Sintoma | Causa provável |
-| --- | --- |
-| `redirect_uri_mismatch` no GitHub | callback da OAuth App diferente de `<worker>/callback` |
-| `/auth` diz "Configuração em falta" | falta `GITHUB_CLIENT_ID` no Worker (passo 3, com deploy) |
-| "Falha no login" com erro do GitHub | client secret errado/expirado, ou código já usado |
-| O popup fecha e o CMS fica no login | `ALLOWED_ORIGINS` não é a origem do site, ou `base_url` com barra no fim |
-| 404 ou erro de rede no Worker | deploy não correu, ou `base_url` com nome/subdomínio errado |
-
-## Testes
-
-```bash
-npm test                                   # na raiz do projeto
-node --test cms-oauth/worker.test.mjs
-```
-
-Sem rede: o pedido ao GitHub é substituído por um `fetch` falso. Cobrem `/auth`
-(sem e com client id), a troca do código e o `postMessage` entregue à origem do
-site, `/callback` sem código, o erro do GitHub, o GitHub inacessível e o 404.
+Sete casos, sem rede: `/auth`, a troca do código, o erro do GitHub e o 404.

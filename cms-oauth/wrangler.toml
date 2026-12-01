@@ -1,5 +1,8 @@
 # Worker que faz o login do CMS (proxy OAuth para o backend GitHub do Decap).
 #
+# O login configura-se pelas páginas do GitHub e da Cloudflare: ver README.md
+# nesta pasta. Este ficheiro só serve a quem publicar por terminal:
+#
 #   cd cms-oauth
 #   npx wrangler deploy
 #   npx wrangler secret put GITHUB_CLIENT_SECRET
