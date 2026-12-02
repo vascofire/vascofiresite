@@ -1,0 +1,249 @@
+<!doctype html>
+<html lang="pt-PT">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Moderação de comentários</title>
+<style>
+  :root {
+    color-scheme: light dark;
+    --bg: #ffffff; --surface: #f6f7f9; --text: #14161c;
+    --muted: #5c6472; --border: #e3e6ec; --accent: #2563eb;
+    --danger: #dc2626; --ok: #16a34a; --radius: 12px;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root { --bg: #0e1116; --surface: #151a21; --text: #e9ecf2;
+      --muted: #9aa4b3; --border: #242b36; --accent: #6ea8fe;
+      --danger: #f87171; --ok: #4ade80; }
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; padding: 1.25rem; background: var(--bg); color: var(--text);
+    font: 15px/1.5 system-ui, -apple-system, "Segoe UI", sans-serif;
+    -webkit-font-smoothing: antialiased; }
+  main { max-width: 52rem; margin: 0 auto; }
+  h1 { font-size: 1.4rem; margin: 0 0 1rem; }
+  h2 { font-size: 1.1rem; margin: 1.5rem 0 .5rem; }
+  .muted { color: var(--muted); font-size: .9rem; }
+  .card { background: var(--surface); border: 1px solid var(--border);
+    border-radius: var(--radius); padding: 1rem 1.1rem; margin: .75rem 0; }
+  input[type="password"] { width: 100%; padding: .6rem .7rem; border: 1px solid var(--border);
+    border-radius: 8px; background: var(--bg); color: var(--text); font: inherit; }
+  button { cursor: pointer; border: 1px solid var(--border); background: var(--bg);
+    color: var(--text); border-radius: 8px; padding: .45rem .85rem; font: inherit; }
+  button.primary { background: var(--accent); color: #fff; border-color: var(--accent); }
+  button.ok { background: var(--ok); color: #fff; border-color: var(--ok); }
+  button.danger { background: var(--danger); color: #fff; border-color: var(--danger); }
+  button:disabled { opacity: .5; cursor: not-allowed; }
+  .row { display: flex; gap: .5rem; flex-wrap: wrap; align-items: center; }
+  .comment { border: 1px solid var(--border); border-radius: var(--radius);
+    padding: .85rem 1rem; margin: .6rem 0; background: var(--bg); }
+  .comment .meta { font-size: .8rem; color: var(--muted); margin-bottom: .4rem; }
+  .comment .content { white-space: pre-wrap; }
+  .comment .actions { margin-top: .6rem; display: flex; gap: .5rem; }
+  .tabs { display: flex; gap: .5rem; margin: 1rem 0 .5rem; }
+  .tab { padding: .4rem .85rem; border-radius: 8px; }
+  .tab.active { background: var(--accent); color: #fff; border-color: var(--accent); }
+  .hidden { display: none !important; }
+  .status { font-size: .85rem; padding: .2rem .5rem; border-radius: 6px;
+    background: var(--surface); }
+  .status.pending { color: #b45309; }
+  .status.approved { color: var(--ok); }
+  .error { color: var(--danger); }
+  .empty { color: var(--muted); font-style: italic; padding: 1rem 0; }
+  #login { max-width: 28rem; margin: 4rem auto 0; }
+</style>
+</head>
+<body>
+<main>
+  <div id="login">
+    <h1>Moderação de comentários</h1>
+    <p class="muted">Introduza o ADMIN_TOKEN para aceder ao painel.</p>
+    <div class="card">
+      <input type="password" id="tokenInput" placeholder="ADMIN_TOKEN" autocomplete="off">
+      <div class="row" style="margin-top:.75rem">
+        <button class="primary" id="loginBtn">Entrar</button>
+      </div>
+      <p id="loginError" class="error hidden"></p>
+    </div>
+  </div>
+
+  <div id="panel" class="hidden">
+    <div class="row" style="justify-content: space-between; margin-bottom: 1rem;">
+      <h1 style="margin:0">Moderação de comentários</h1>
+      <button id="logoutBtn">Sair</button>
+    </div>
+
+    <div class="tabs">
+      <button class="tab active" data-status="pending">Pendentes</button>
+      <button class="tab" data-status="approved">Aprovados</button>
+      <button class="tab" data-status="all">Todos</button>
+    </div>
+
+    <div class="row" style="margin-bottom:1rem;">
+      <button id="refreshBtn">Actualizar</button>
+      <span id="countLabel" class="muted"></span>
+    </div>
+
+    <div id="list"></div>
+  </div>
+</main>
+
+<script>
+  const HOST = '';
+  let token = sessionStorage.getItem('admin_token') || '';
+
+  const $ = (id) => document.getElementById(id);
+  const login = $('login'), panel = $('panel');
+  const tokenInput = $('tokenInput'), loginBtn = $('loginBtn');
+  const loginError = $('loginError'), listEl = $('list');
+  const countLabel = $('countLabel');
+  let currentStatus = 'pending';
+
+  function headers() {
+    return { 'Authorization': 'Bearer ' + token, 'Content-Type': 'application/json' };
+  }
+
+  async function api(path, opts) {
+    const res = await fetch(HOST + path, Object.assign({ headers: headers() }, opts || {}));
+    const data = await res.json().catch(() => ({}));
+    if (!res.ok) throw new Error(data.error || ('Erro ' + res.status));
+    return data;
+  }
+
+  function showPanel() {
+    login.classList.add('hidden');
+    panel.classList.remove('hidden');
+    load();
+  }
+
+  function showLogin() {
+    panel.classList.add('hidden');
+    login.classList.remove('hidden');
+    tokenInput.value = '';
+    loginError.classList.add('hidden');
+  }
+
+  loginBtn.addEventListener('click', async () => {
+    const t = tokenInput.value.trim();
+    if (!t) return;
+    token = t;
+    try {
+      await api('/api/admin/comments?status=pending');
+      sessionStorage.setItem('admin_token', token);
+      showPanel();
+    } catch (e) {
+      token = '';
+      loginError.textContent = e.message;
+      loginError.classList.remove('hidden');
+    }
+  });
+
+  tokenInput.addEventListener('keydown', (e) => {
+    if (e.key === 'Enter') loginBtn.click();
+  });
+
+  $('logoutBtn').addEventListener('click', () => {
+    sessionStorage.removeItem('admin_token');
+    token = '';
+    showLogin();
+  });
+
+  $('refreshBtn').addEventListener('click', load);
+
+  document.querySelectorAll('.tab').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      document.querySelectorAll('.tab').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      currentStatus = btn.dataset.status;
+      load();
+    });
+  });
+
+  async function load() {
+    listEl.innerHTML = '<p class="muted">A carregar…</p>';
+    try {
+      const data = await api('/api/admin/comments?status=' + currentStatus);
+      const comments = data.comments || [];
+      countLabel.textContent = comments.length + ' comentário(s)';
+      if (!comments.length) {
+        listEl.innerHTML = '<p class="empty">Sem comentários.</p>';
+        return;
+      }
+      listEl.innerHTML = comments.map(renderComment).join('');
+      listEl.querySelectorAll('[data-approve]').forEach(b =>
+        b.addEventListener('click', () => approve(b.dataset.approve)));
+      listEl.querySelectorAll('[data-delete]').forEach(b =>
+        b.addEventListener('click', () => remove(b.dataset.delete)));
+    } catch (e) {
+      listEl.innerHTML = '<p class="error">' + escapeHtml(e.message) + '</p>';
+    }
+  }
+
+  function renderComment(c) {
+    const date = new Date(c.createdAt).toLocaleString('pt-PT');
+    const statusClass = c.status === 'approved' ? 'approved' : 'pending';
+    const actions = [];
+    if (c.status !== 'approved') {
+      actions.push('<button class="ok" data-approve="' + c.id + '">Aprovar</button>');
+    }
+    if (c.status === 'approved') {
+      actions.push('<button data-approve="' + c.id + '" data-status="pending">Esconder</button>');
+    }
+    actions.push('<button class="danger" data-delete="' + c.id + '">Apagar</button>');
+    return '<div class="comment">' +
+      '<div class="meta">' +
+        '<strong>' + escapeHtml(c.nickname) + '</strong> · ' +
+        '<span class="status ' + statusClass + '">' + c.status + '</span> · ' +
+        escapeHtml(date) + ' · página: ' + escapeHtml(c.pageId || '') +
+      '</div>' +
+      '<div class="content">' + escapeHtml(c.content) + '</div>' +
+      '<div class="actions">' + actions.join(' ') + '</div>' +
+    '</div>';
+  }
+
+  async function approve(id) {
+    try {
+      await api('/api/admin/comments/' + id, {
+        method: 'PATCH',
+        body: JSON.stringify({ status: 'approved' })
+      });
+      load();
+    } catch (e) { alert(e.message); }
+  }
+
+  // "Esconder" = voltar a pending
+  document.addEventListener('click', async (e) => {
+    const btn = e.target.closest('button[data-status="pending"]');
+    if (!btn) return;
+    const id = btn.dataset.approve;
+    try {
+      await api('/api/admin/comments/' + id, {
+        method: 'PATCH',
+        body: JSON.stringify({ status: 'pending' })
+      });
+      load();
+    } catch (err) { alert(err.message); }
+  });
+
+  async function remove(id) {
+    if (!confirm('Apagar este comentário e as suas respostas?')) return;
+    try {
+      await api('/api/admin/comments/' + id, { method: 'DELETE' });
+      load();
+    } catch (e) { alert(e.message); }
+  }
+
+  function escapeHtml(s) {
+    return String(s == null ? '' : s)
+      .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+  }
+
+  if (token) {
+    api('/api/admin/comments?status=pending').then(() => showPanel()).catch(() => showLogin());
+  } else {
+    showLogin();
+  }
+</script>
+</body>
+</html>

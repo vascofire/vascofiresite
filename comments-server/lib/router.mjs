@@ -500,6 +500,10 @@ export async function handle(req, res) {
     return serveStatic(res, 'index.html');
   }
 
+  if (route === '/admin' || route === '/admin.html') {
+    return serveStatic(res, 'admin.html');
+  }
+
   if (parts[0] === 'js') {
     if (parts[1] === 'widget' && parts[2] === 'lang' && parts[3]) {
       const lang = parts[3].replace(/\.js$/i, '').toLowerCase();
