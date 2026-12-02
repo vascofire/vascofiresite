@@ -34,11 +34,6 @@ export const ALLOWED_ORIGINS = (process.env.ALLOWED_ORIGINS || '*')
   .map((s) => s.trim().replace(/\/+$/, ''))
   .filter(Boolean);
 
-// Avisos de resposta por email (Resend). Sem estas duas variáveis os
-// comentários funcionam na mesma, só não se envia email a ninguém.
-export const RESEND_API_KEY = (process.env.RESEND_API_KEY || '').trim();
-export const MAIL_FROM = (process.env.MAIL_FROM || '').trim();
-
 // Avisos no Telegram (Bot API). Sem TELEGRAM_BOT_TOKEN e TELEGRAM_CHAT_ID não
 // se envia nada e os comentários funcionam na mesma. Os botões de
 // aprovar/reprovar só existem quando TELEGRAM_WEBHOOK_SECRET está definido.
@@ -64,7 +59,7 @@ export const TELEGRAM_API_BASE = (process.env.TELEGRAM_API_BASE || 'https://api.
   .trim()
   .replace(/\/+$/, '');
 
-// Base do site, para os links dos emails (sem barra no fim).
+// Base do site, para os links dos avisos do Telegram (sem barra no fim).
 export const SITE_URL = (process.env.SITE_URL || 'https://vascofiresite.pages.dev')
   .trim()
   .replace(/\/+$/, '');
@@ -84,7 +79,6 @@ export const SUPABASE_KEY = (
 export const MAX_BODY = 16 * 1024;
 export const MAX_CONTENT = 2000;
 export const MAX_NICKNAME = 40;
-export const MAX_EMAIL = 254;
 export const MAX_PAGE_ID = 500;
 export const RATE_LIMIT = Number(process.env.RATE_LIMIT || 6);
 export const RATE_WINDOW_MS = 10 * 60 * 1000;

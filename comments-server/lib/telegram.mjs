@@ -116,7 +116,7 @@ export function commentMessage(comment, kind = 'new') {
   const lines = [
     heading,
     '',
-    `<b>${escapeHtml(comment.nickname)}</b> · ${escapeHtml(comment.email || 'sem email')}`,
+    `<b>${escapeHtml(comment.nickname)}</b>`,
     `📄 ${escapeHtml(truncate(page, 200))}`,
     `🔗 ${escapeHtml(pageLink(comment.pageUrl || comment.pageId))}`,
   ];

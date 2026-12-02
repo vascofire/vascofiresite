@@ -58,7 +58,7 @@ sem proxy): `TRUST_PROXY=off`.
    - *service_role* (secret) → `SUPABASE_SERVICE_ROLE_KEY`
 
 O `schema.sql` pode ser executado outra vez numa base já existente: as colunas
-`parent_id`, `email`, `token_hash` e `edited_at`, a tabela `telegram_outbox`
+`parent_id`, `token_hash` e `edited_at`, a tabela `telegram_outbox`
 (fila dos avisos) e as suas colunas `attempts`, `first_failed_at` e `last_error`
 só são criados se faltarem.
 
@@ -67,9 +67,9 @@ existe nas variáveis de ambiente da função. A tabela tem RLS ligado e nenhuma
 política, portanto a chave pública (`anon`) não lê nem escreve nada.
 
 Campos guardados: `id`, `page_id`, `page_url`, `page_title`, `nickname`,
-`content`, `email`, `parent_id`, `token_hash`, `edited_at`, `ip_hash`,
-`status` (`pending`/`approved`) e `created_at`. O `email` e o `token_hash`
-nunca saem na API pública.
+`content`, `parent_id`, `token_hash`, `edited_at`, `ip_hash`,
+`status` (`pending`/`approved`) e `created_at`. O `token_hash` nunca sai na API
+pública.
 
 Os avisos do Telegram que ainda não foram enviados vivem em
 `public.telegram_outbox` (uma linha por chat, apagada depois do envio): é essa
@@ -89,9 +89,7 @@ o entregar.
 | `RATE_LIMIT` | não | comentários por IP em 10 minutos (por omissão 6) |
 | `IP_HASH_SECRET` | não | sal do hash dos IPs; por omissão usa o `ADMIN_TOKEN`. Mudá-lo reinicia as contagens |
 | `TRUST_PROXY` | não | `on` (por omissão): lê o IP de `x-forwarded-for`. `off` usa só o socket |
-| `RESEND_API_KEY` | não | chave do [Resend](https://resend.com) para avisar por email quem é respondido |
-| `MAIL_FROM` | não | remetente dos avisos, p. ex. `Comentários <comentarios@vascofire.com>` (domínio verificado no Resend) |
-| `SITE_URL` | não | base dos links nos emails e nos avisos do Telegram; por omissão `https://vascofiresite.pages.dev` |
+| `SITE_URL` | não | base dos links nos avisos do Telegram; por omissão `https://vascofiresite.pages.dev` |
 | `TELEGRAM_BOT_TOKEN` | não | token do bot (BotFather) que envia o aviso de cada comentário |
 | `TELEGRAM_CHAT_ID` | não | chat ou grupo que recebe os avisos; vários separados por vírgula. Em grupos o id é negativo |
 | `TELEGRAM_WEBHOOK_SECRET` | não | segredo combinado no `setWebhook`; sem ele não há botões de aprovar/reprovar (o webhook responde 503) |
@@ -132,9 +130,8 @@ Para testar com a base de dados real, acrescente `SUPABASE_URL` e
    `/health` encaminhado para a função.
 4. **Environment Variables** (Production e Preview): `SUPABASE_URL`,
    `SUPABASE_SERVICE_ROLE_KEY`, `APP_ID`, `ADMIN_TOKEN`, `MODERATION=on`,
-   `ALLOWED_ORIGINS=https://vascofiresite.pages.dev`. Opcional, para os avisos de
-   resposta por email: `RESEND_API_KEY`, `MAIL_FROM` e `SITE_URL`; para os
-   avisos no Telegram: `TELEGRAM_BOT_TOKEN`, `TELEGRAM_CHAT_ID`,
+   `ALLOWED_ORIGINS=https://vascofiresite.pages.dev`. Opcional, para os avisos
+   no Telegram: `TELEGRAM_BOT_TOKEN`, `TELEGRAM_CHAT_ID`,
    `TELEGRAM_WEBHOOK_SECRET` e `CRON_SECRET` (o cron de `vercel.json` esvazia a
    fila de avisos uma vez por dia; o `CRON_SECRET` tem de ser o mesmo da Vercel).
 5. **Deploy**. O domínio `https://<projeto>.vercel.app` é o `host` a usar no
@@ -207,24 +204,11 @@ porta 8787, com `proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;`
    verifique `ALLOWED_ORIGINS` (tem de incluir o domínio exato do site, com
    `https://` e sem barra final), o `app_id` e os logs da função na Vercel.
 
-## Respostas, edição e email
+## Respostas e edição
 
 Qualquer visitante pode **responder** a um comentário: o botão *Responder* abre
-um formulário com nome, email e texto. As respostas aparecem encadeadas debaixo
-do comentário a que respondem, e o total inclui-as.
-
-O **email é obrigatório** e nunca é publicado: serve só para avisar, por email,
-quem escreveu o comentário respondido. O aviso é enviado quando a resposta é
-publicada (na hora, com `MODERATION=off`, ou quando é aprovada). Para o envio,
-defina `RESEND_API_KEY` e `MAIL_FROM`; sem eles tudo funciona, apenas não há
-email. Se quem responde usa o mesmo endereço do autor, não se envia nada.
-
-O email sai **depois** de a resposta ao visitante seguir, por isso um serviço de
-email lento não atrasa a publicação do comentário.
-
-Com `MODERATION=off`, qualquer visitante pode originar um email para o autor de
-um comentário; se o site receber tráfego desconhecido, mantenha a moderação
-ligada — os avisos só saem depois de aprovar.
+um formulário com nome e texto. As respostas aparecem encadeadas debaixo do
+comentário a que respondem, e o total inclui-as.
 
 Quem escreveu um comentário pode **editá-lo ou eliminá-lo**: no momento da
 publicação o servidor devolve um `token` aleatório, o widget guarda-o no
@@ -270,7 +254,7 @@ uma palavra-passe e não o coloque no repositório.
 ## Avisos e moderação pelo Telegram
 
 Com `TELEGRAM_BOT_TOKEN` e `TELEGRAM_CHAT_ID` definidos, cada comentário novo
-origina um aviso no Telegram com o nome, o email, a página, a data e o texto — e
+origina um aviso no Telegram com o nome, a página, a data e o texto — e
 com botões para **aprovar** ou **reprovar** sem abrir o terminal. *Reprovar*
 **apaga** o comentário (e as respostas, como na API). Com `MODERATION=off`, o
 aviso chega na mesma altura em que o comentário é publicado e traz apenas o
@@ -332,8 +316,7 @@ descarte fica nos logs com o motivo (`[telegram] aviso … descartado após N
 tentativa(s) em M min: …`), o que identifica logo o `TELEGRAM_CHAT_ID` errado.
 
 Aprovar pelo Telegram faz o mesmo que aprovar pela API: o comentário aparece no
-site e, se for uma resposta, o autor do comentário respondido recebe o email.
-Depois do clique, os botões desaparecem e o aviso passa a mostrar *Aprovado* ou
+site. Depois do clique, os botões desaparecem e o aviso passa a mostrar *Aprovado* ou
 *Reprovado e eliminado*.
 
 Quando uma edição volta a pôr um comentário pendente (`MODERATION=on`), chega
@@ -412,7 +395,7 @@ npm test
 - `pageId` tem de bater com o `page.url | absolute_url` do artigo; mudar o URL de
   um artigo (ou `url` no `_config.yml`) faz os comentários antigos deixarem de
   aparecer — o `pageId` muda.
-- Máximo 40 caracteres de nome, 254 de email e 2000 de comentário.
+- Máximo 40 caracteres de nome e 2000 de comentário.
 - A conversa de cada página é servida até 500 comentários (incluindo respostas);
   o `total` devolvido pode ser maior.
 - Máximo `RATE_LIMIT` envios (comentários e respostas) por IP em 10 minutos (429
@@ -421,8 +404,7 @@ npm test
   recebem 403.
 - O texto é guardado tal como escrito e desenhado com `textContent`: HTML não é
   interpretado, portanto `<b>ola</b>` aparece literalmente.
-- O email do autor é guardado (privado, fora da API pública) para os avisos de
-  resposta; do IP só se guarda um HMAC. Não há cookies nem login de leitores.
+- Do IP só se guarda um HMAC. Não há cookies nem login de leitores.
 - O serviço não faz TLS. Use o certificado do alojamento (a Vercel já o faz).
 
 ## Estrutura
@@ -434,7 +416,6 @@ comments-server/
 │   ├── config.mjs       variáveis de ambiente
 │   ├── http.mjs         CORS, JSON, IP real e hash do IP
 │   ├── background.mjs   trabalho fora do caminho da resposta (waitUntil)
-│   ├── mail.mjs         avisos de resposta por email (Resend)
 │   ├── outbox.mjs       fila durável dos avisos do Telegram
 │   ├── telegram.mjs     avisos e botões de moderação no Telegram
 │   ├── router.mjs       rotas da API e ficheiros estáticos

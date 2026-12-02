@@ -1,5 +1,5 @@
-// Trabalho que não deve atrasar a resposta ao visitante (avisos de Telegram e
-// email, por exemplo).
+// Trabalho que não deve atrasar a resposta ao visitante (os avisos do
+// Telegram, por exemplo).
 //
 // Responder primeiro e avisar depois exige que o alojamento deixe a função
 // viva depois de a resposta sair. Na Vercel isso faz-se com o `waitUntil` do

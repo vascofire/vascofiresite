@@ -11,9 +11,6 @@ create table if not exists public.comments (
   content    text not null,
   -- Resposta a outro comentário (null = comentário de topo).
   parent_id  uuid references public.comments (id) on delete cascade,
-  -- Email do autor: privado, nunca sai na API pública. Serve para avisar
-  -- quando alguém responde ao comentário.
-  email      text,
   -- SHA-256 do token devolvido ao autor; permite editar e apagar.
   token_hash text,
   -- HMAC do IP do visitante: só serve para o limite de envios.
@@ -25,7 +22,6 @@ create table if not exists public.comments (
 
 -- Bases criadas antes das respostas: acrescenta as colunas em falta.
 alter table public.comments add column if not exists parent_id uuid references public.comments (id) on delete cascade;
-alter table public.comments add column if not exists email text;
 alter table public.comments add column if not exists token_hash text;
 alter table public.comments add column if not exists edited_at timestamptz;
 

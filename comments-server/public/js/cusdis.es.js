@@ -6,7 +6,7 @@
 // O aspeto segue os tokens do tema (--surface, --border, --radius, --accent…),
 // para a secção de comentários ficar igual aos templates do site.
 //
-// Qualquer visitante pode responder a um comentário (nome, email e texto).
+// Qualquer visitante pode responder a um comentário (nome e texto).
 // Quem escreveu um comentário pode editá-lo ou eliminá-lo: o servidor devolve
 // um token no momento da publicação e o widget guarda-o no localStorage deste
 // browser, por página.
@@ -35,9 +35,6 @@
       countMany: '{n} comentários',
       nameLabel: 'O seu nome',
       namePlaceholder: 'Como quer aparecer',
-      emailLabel: 'O seu email',
-      emailPlaceholder: 'nome@exemplo.pt',
-      emailHint: 'Não é publicado. Serve só para o avisar quando houver respostas.',
       contentLabel: 'Comentário',
       contentPlaceholder: 'Escreva o seu comentário…',
       submit: 'Publicar comentário',
@@ -46,7 +43,6 @@
       published: 'Comentário publicado.',
       failed: 'Não foi possível enviar o comentário.',
       required: 'Preencha o nome e o comentário.',
-      emailInvalid: 'Indique um email válido.',
       note: 'O comentário só aparece depois de aprovado.',
       reply: 'Responder',
       replyTo: 'Responder a {name}',
@@ -66,8 +62,6 @@
     },
     window.CUSDIS_LOCALE || {}
   );
-
-  var EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
 
   // Tokens de edição dos comentários deste browser.
   var TOKEN_KEY = 'cu-own:' + (APP_ID || 'app') + '|' + PAGE_ID;
@@ -551,24 +545,6 @@
     nameField.appendChild(nameLabel);
     nameField.appendChild(nameInput);
 
-    var emailId = 'cu-email-' + uid();
-    var emailLabel = el('label', 'cu-label', LOCALE.emailLabel);
-    emailLabel.setAttribute('for', emailId);
-    var emailInput = el('input', 'cu-input');
-    emailInput.id = emailId;
-    emailInput.name = 'email';
-    emailInput.type = 'email';
-    emailInput.inputMode = 'email';
-    emailInput.autocomplete = 'email';
-    emailInput.maxLength = 254;
-    emailInput.placeholder = LOCALE.emailPlaceholder;
-    emailInput.required = true;
-    var emailHint = el('p', 'cu-hint', LOCALE.emailHint);
-    var emailField = el('div', 'cu-field');
-    emailField.appendChild(emailLabel);
-    emailField.appendChild(emailInput);
-    emailField.appendChild(emailHint);
-
     var contentId = 'cu-content-' + uid();
     var contentLabel = el('label', 'cu-label', LOCALE.contentLabel);
     contentLabel.setAttribute('for', contentId);
@@ -584,7 +560,6 @@
     contentField.appendChild(contentInput);
 
     fields.appendChild(nameField);
-    fields.appendChild(emailField);
     fields.appendChild(contentField);
 
     // Campo armadilha para bots.
@@ -635,18 +610,12 @@
     form.addEventListener('submit', function (event) {
       event.preventDefault();
       var nickname = nameInput.value.trim();
-      var email = emailInput.value.trim();
       var content = contentInput.value.trim();
 
       if (!nickname || !content) {
         fail(LOCALE.required, nickname ? contentInput : nameInput);
         return;
       }
-      if (!EMAIL_RE.test(email)) {
-        fail(LOCALE.emailInvalid, emailInput);
-        return;
-      }
-
       message.hidden = true;
       button.disabled = true;
       button.textContent = LOCALE.sending;
@@ -661,7 +630,6 @@
           pageTitle: PAGE_TITLE,
           parentId: isReply ? config.parent.id : null,
           nickname: nickname,
-          email: email,
           content: content,
           website: trapInput.value,
         }),

@@ -12,7 +12,6 @@ import {
   APP_ID,
   CRON_SECRET,
   MAX_CONTENT,
-  MAX_EMAIL,
   MAX_NICKNAME,
   MAX_PAGE_ID,
   MODERATION,
@@ -46,7 +45,6 @@ import {
   stats,
   updateCommentContent,
 } from './store.mjs';
-import { mailEnabled, notifyReply } from './mail.mjs';
 import { answerCallback, settleMessage, telegramEnabled } from './telegram.mjs';
 import { flushTelegramQueue, queueCommentNotice } from './outbox.mjs';
 import { background } from './background.mjs';
@@ -102,13 +100,6 @@ function requireAdmin(req) {
 
 // ---------------------------------------------------------------- validação
 
-const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
-
-function validEmail(value) {
-  const email = text(value, MAX_EMAIL).toLowerCase();
-  return EMAIL_RE.test(email) ? email : '';
-}
-
 function hashToken(token) {
   return crypto.createHash('sha256').update(String(token || '')).digest('hex');
 }
@@ -121,18 +112,6 @@ function safeEqual(a, b) {
   const left = Buffer.from(String(a || ''));
   const right = Buffer.from(String(b || ''));
   return left.length > 0 && left.length === right.length && crypto.timingSafeEqual(left, right);
-}
-
-// Avisa por email quem escreveu o comentário respondido. Uma falha de email
-// nunca impede a publicação.
-async function notifyParentReply(reply) {
-  if (!reply.parentId || !mailEnabled) return;
-  try {
-    const parent = await getComment(reply.parentId);
-    await notifyReply({ parent, reply });
-  } catch (err) {
-    console.error(`[mail] falha ao avisar a resposta: ${err.message}`);
-  }
 }
 
 // A fila de avisos pode ser esvaziada por um cron: aceita o ADMIN_TOKEN ou o
@@ -205,8 +184,6 @@ async function handleTelegramUpdate(update) {
       await answerCallback(query.id, 'Este comentário já não existe.');
       return;
     }
-    // Como na aprovação pela API, avisa-se por email quem foi respondido.
-    await notifyParentReply(approved);
     await answerCallback(query.id, 'Comentário aprovado.');
     await settleMessage(message, `✅ Aprovado${who}.`);
     return;
@@ -292,13 +269,11 @@ export async function handle(req, res) {
 
       const pageId = text(body.pageId, MAX_PAGE_ID);
       const nickname = text(body.nickname, MAX_NICKNAME);
-      const email = validEmail(body.email);
       const content = textMultiline(body.content, MAX_CONTENT);
       const parentId = text(body.parentId, 80);
 
       if (!pageId) throw fail(400, 'Falta o identificador da página.');
       if (!nickname) throw fail(400, 'Indique um nome.');
-      if (!email) throw fail(400, 'Indique um email válido (não é publicado).');
       if (!content) throw fail(400, 'Escreva um comentário.');
 
       let parent = null;
@@ -331,7 +306,6 @@ export async function handle(req, res) {
         pageUrl: text(body.pageUrl, 1000),
         pageTitle: text(body.pageTitle, 300),
         nickname,
-        email,
         parentId: parent ? parent.id : null,
         content,
         createdAt: new Date().toISOString(),
@@ -342,10 +316,9 @@ export async function handle(req, res) {
       };
       const saved = await insertComment(comment);
 
-      // Os avisos ficam fora do caminho da resposta: um Telegram (ou um Resend)
-      // lento não pode atrasar o envio do comentário. O aviso do Telegram é
-      // primeiro gravado na fila, para não se perder.
-      if (saved.status === 'approved') background(() => notifyParentReply(saved));
+      // O aviso fica fora do caminho da resposta: um Telegram lento não pode
+      // atrasar o envio do comentário. É primeiro gravado na fila, para não se
+      // perder.
       await queueNotice(saved, saved.parentId ? 'reply' : 'new');
 
       if (MODERATION) {
@@ -411,15 +384,8 @@ export async function handle(req, res) {
       if (!['approved', 'pending'].includes(status)) {
         throw fail(400, 'status tem de ser "approved" ou "pending".');
       }
-      const before = await getComment(parts[3]);
       const comment = await setStatus(parts[3], status);
       if (!comment) throw fail(404, 'Comentário não encontrado.');
-      // Ao aprovar uma resposta, avisa-se o autor do comentário respondido —
-      // mas só na primeira aprovação, para esconder/aprovar de novo não
-      // reenviar o mesmo email.
-      if (status === 'approved' && (!before || before.status !== 'approved')) {
-        await notifyParentReply(comment);
-      }
       return sendJson(res, 200, { ok: true, comment: adminComment(comment) }, cors);
     }
 
@@ -484,7 +450,6 @@ export async function handle(req, res) {
       comments: counts.comments,
       approving: MODERATION,
       moderation: MODERATION,
-      mail: mailEnabled,
       telegram: telegramEnabled,
       telegramLastError,
       appIdConfigured: Boolean(APP_ID),
