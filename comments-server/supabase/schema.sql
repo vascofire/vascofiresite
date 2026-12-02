@@ -49,6 +49,10 @@ create index if not exists comments_rate_idx
 -- pública (anon) não consegue ler nem escrever comentários.
 alter table public.comments enable row level security;
 
+-- Em projectos Supabase recentes, o service_role não recebe privilégios
+-- automaticamente sobre tabelas criadas manualmente. Concede-os explicitamente.
+grant select, insert, update, delete on public.comments to service_role;
+
 -- Fila dos avisos do Telegram: uma linha por chat, apagada depois do envio.
 -- É gravada antes de a resposta ao visitante sair, por isso um aviso não se
 -- perde se a função for congelada logo a seguir; sai no próximo flush.
@@ -80,6 +84,9 @@ create index if not exists telegram_outbox_attempts_idx
   on public.telegram_outbox (attempts, created_at);
 
 alter table public.telegram_outbox enable row level security;
+
+-- Ver comentário acima sobre privilégios do service_role.
+grant select, insert, update, delete on public.telegram_outbox to service_role;
 
 -- Opcional: leitura pública apenas dos aprovados, caso queira consultar a
 -- tabela diretamente com a chave anon.

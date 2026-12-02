@@ -6,10 +6,10 @@
 enabled: true
 
 # Ex.: https://vascofire-comentarios.vercel.app (sem barra no fim)
-host: ""
+host: "https://vascofiresite.vercel.app"
 
 # O mesmo valor de APP_ID nas variáveis de ambiente do servidor
-app_id: ""
+app_id: "0458c302-a5b0-4507-87d9-a89b7d0ac7e4"
 
 # Idioma do widget: pt-pt (por omissão), pt-br, en, es, fr
 lang: pt-pt
