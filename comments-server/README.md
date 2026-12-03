@@ -26,6 +26,7 @@ e as credenciais do Supabase.
 | `/api/admin/comments?status=…` | GET | moderação: `pending`, `approved` ou `all` |
 | `/api/admin/comments/<id>` | PATCH | `{"status":"approved"}` ou `{"status":"pending"}` |
 | `/api/admin/comments/<id>` | DELETE | apagar |
+| `/api/admin/telegram` | GET | diagnóstico do Telegram: valida o token do bot (`getMe`) e cada chat configurado (`getChat`), e mostra o último erro da fila |
 | `/health` | GET | estado, contagem, motor de armazenamento |
 | `/` | GET | página mínima para confirmar que o deploy responde |
 
@@ -59,8 +60,8 @@ sem proxy): `TRUST_PROXY=off`.
 
 O `schema.sql` pode ser executado outra vez numa base já existente: as colunas
 `parent_id`, `token_hash` e `edited_at`, a tabela `telegram_outbox`
-(fila dos avisos) e as suas colunas `attempts`, `first_failed_at` e `last_error`
-só são criados se faltarem.
+(fila dos avisos) e as suas colunas `attempts`, `first_failed_at`, `last_error`
+e `dropped_at` só são criados se faltarem.
 
 A `service_role` ignora as políticas de RLS e nunca pode ir para o browser: só
 existe nas variáveis de ambiente da função. A tabela tem RLS ligado e nenhuma
@@ -287,8 +288,8 @@ sobrou do lote. É esse orçamento, junto com `maxDuration: 30` no `vercel.json`
 Enquanto um aviso que falhou estiver na fila, o `/health` mostra o último erro
 em `telegramLastError` (`error`, `attempts` e `since`, o início da série de
 falhas). Não inclui o chat porque a rota é pública — para o ver, consulte a
-`telegram_outbox`. Depois de a linha ser entregue ou descartada, o erro
-desaparece.
+`telegram_outbox`. Depois de a linha ser entregue, o erro desaparece; as descartadas
+mantêm o erro gravado (rasto consultável em `telegram_outbox` e em `/health`).
 
 Um aviso que falha sempre — chat com o id errado, bot removido do grupo, ou,
 com menos frequência, um erro repetido do Telegram — não pode ficar a bloquear

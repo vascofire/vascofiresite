@@ -363,12 +363,12 @@ export async function enqueueTelegramMessages(rows) {
 export async function countTelegramMessages() {
   await initStore();
   if (driver === 'supabase') {
-    const { headers } = await supabaseRequest(`${OUTBOX}?select=id&limit=1`, {
+    const { headers } = await supabaseRequest(`${OUTBOX}?select=id&dropped_at=is.null&limit=1`, {
       headers: { prefer: 'count=exact' },
     });
     return totalFrom(headers);
   }
-  return notifications.length;
+  return notifications.filter((row) => !row.droppedAt).length;
 }
 
 // Último erro registado na fila, para o /health mostrar porque é que os avisos
@@ -403,7 +403,7 @@ export async function pendingTelegramMessages(limit = 20) {
   if (driver === 'supabase') {
     const { data } = await supabaseRequest(
       `${OUTBOX}?select=id,chat_id,message,keyboard,attempts,first_failed_at` +
-        `&order=attempts.asc,created_at.asc&limit=${limit}`
+        `&dropped_at=is.null&order=attempts.asc,created_at.asc&limit=${limit}`
     );
     return (data || []).map((row) => ({
       id: row.id,
@@ -415,6 +415,7 @@ export async function pendingTelegramMessages(limit = 20) {
     }));
   }
   return notifications
+    .filter((row) => !row.droppedAt)
     .map((row, index) => ({ row, index }))
     .sort((a, b) => (a.row.attempts || 0) - (b.row.attempts || 0) || a.index - b.index)
     .slice(0, limit)
@@ -440,6 +441,35 @@ export async function recordTelegramFailure(id, attempts, error, firstFailedAt) 
   row.attempts = attempts;
   row.lastError = lastError;
   row.firstFailedAt = since;
+  await saveFileStore();
+}
+
+// Marca um aviso como descartado (erro permanente ou série esgotada) em vez de
+// o apagar, para o erro ficar consultável (na tabela e em /health). A linha
+// deixa de contar como pendente e não é reenviada.
+export async function dropTelegramMessage(id, attempts, error, firstFailedAt) {
+  await initStore();
+  const lastError = String(error || '').slice(0, 300);
+  const since = firstFailedAt || new Date().toISOString();
+  const droppedAt = new Date().toISOString();
+  if (driver === 'supabase') {
+    await supabaseRequest(`${OUTBOX}?id=eq.${enc(id)}&select=id`, {
+      method: 'PATCH',
+      body: JSON.stringify({
+        attempts,
+        last_error: lastError,
+        first_failed_at: since,
+        dropped_at: droppedAt,
+      }),
+    });
+    return;
+  }
+  const row = notifications.find((r) => r.id === id);
+  if (!row) return;
+  row.attempts = attempts;
+  row.lastError = lastError;
+  row.firstFailedAt = since;
+  row.droppedAt = droppedAt;
   await saveFileStore();
 }
 

@@ -11,6 +11,7 @@ import { TELEGRAM_CHAT_IDS, TELEGRAM_RETRY_WINDOW_MS } from './config.mjs';
 import { commentMessage, sendTelegramMessage, telegramEnabled } from './telegram.mjs';
 import {
   countTelegramMessages,
+  dropTelegramMessage,
   enqueueTelegramMessages,
   pendingTelegramMessages,
   recordTelegramFailure,
@@ -104,7 +105,10 @@ async function runFlush({ limit, budgetMs, count }) {
       const drop = delivery.permanent || (attempts >= MAX_ATTEMPTS && outOfTime);
       try {
         if (drop) {
-          await removeTelegramMessage(row.id);
+          // Mantém a linha na base de dados, marcada como descartada, para o
+          // erro ficar consultável (em /health e em telegram_outbox) em vez de
+          // desaparecer.
+          await dropTelegramMessage(row.id, attempts, delivery.error, firstFailedAt);
           result.dropped++;
           const minutes = Math.round((Date.now() - Date.parse(firstFailedAt)) / 60000);
           console.warn(

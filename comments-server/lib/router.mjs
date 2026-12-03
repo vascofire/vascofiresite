@@ -45,7 +45,7 @@ import {
   stats,
   updateCommentContent,
 } from './store.mjs';
-import { answerCallback, settleMessage, telegramEnabled } from './telegram.mjs';
+import { answerCallback, getTelegramChat, getTelegramMe, settleMessage, telegramEnabled } from './telegram.mjs';
 import { flushTelegramQueue, queueCommentNotice } from './outbox.mjs';
 import { background } from './background.mjs';
 
@@ -396,6 +396,28 @@ export async function handle(req, res) {
     }
 
     throw fail(405, 'Método não permitido.');
+  }
+
+  // ---------------------------------------------------------- administração Telegram
+  // Verifica a configuração do Telegram sem expor segredos: valida o token do
+  // bot (getMe) e cada chat configurado (getChat). Serve para confirmar que o
+  // TELEGRAM_CHAT_ID está certo antes de publicar um comentário.
+  if (parts[0] === 'api' && parts[1] === 'admin' && parts[2] === 'telegram') {
+    requireAdmin(req);
+    if (method !== 'GET') throw fail(405, 'Método não permitido.');
+    const bot = await getTelegramMe();
+    const chats = [];
+    for (const chatId of TELEGRAM_CHAT_IDS) {
+      const info = await getTelegramChat(chatId);
+      chats.push({ chatId, ...info });
+    }
+    let lastError = null;
+    try {
+      lastError = await lastTelegramError();
+    } catch (err) {
+      console.error(`[telegram] não foi possível ler o último erro: ${err.message}`);
+    }
+    return sendJson(res, 200, { ok: true, telegram: telegramEnabled, bot, chats, lastError }, cors);
   }
 
   // ---------------------------------------------------------- Telegram

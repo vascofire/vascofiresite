@@ -76,8 +76,17 @@ export async function telegramRequest(method, payload) {
       body: JSON.stringify(payload),
       signal: AbortSignal.timeout(TIMEOUT_MS),
     });
-    if (res.ok) return { ok: true, permanent: false, error: '' };
-    const detail = await res.text().catch(() => '');
+    const raw = await res.text().catch(() => '');
+    if (res.ok) {
+      let result = null;
+      try {
+        result = raw ? JSON.parse(raw).result : null;
+      } catch {
+        result = null;
+      }
+      return { ok: true, permanent: false, error: '', result };
+    }
+    const detail = raw;
     const error = `${res.status} ${detail.slice(0, 200)}`.trim();
     console.error(`[telegram] ${method}: ${error}`);
     // 4xx é o próprio pedido que está mal (400 chat não encontrado, 403 bot
@@ -175,4 +184,35 @@ export async function settleMessage(message, footer) {
     message_id: message.message_id,
     reply_markup: { inline_keyboard: [] },
   });
+}
+
+// Confirma, pela Bot API, que um chat existe e que o bot pode lá escrever.
+// Serve para diagnosticar um TELEGRAM_CHAT_ID trocado: se devolver ok:false com
+// 400, o id não é válido ou o bot não está no chat.
+export async function getTelegramChat(chatId) {
+  if (!telegramEnabled) {
+    return { ok: false, error: 'Telegram não configurado.' };
+  }
+  if (!chatId) return { ok: false, error: 'Chat de destino em falta.' };
+  const res = await telegramRequest('getChat', { chat_id: chatId });
+  if (!res.ok) return { ok: false, error: res.error };
+  const chat = res.result || {};
+  return {
+    ok: true,
+    id: chat.id ?? chatId,
+    type: chat.type || '',
+    title: chat.title || chat.first_name || '',
+    username: chat.username || null,
+  };
+}
+
+// Valida o token do bot (getMe). Útil para confirmar que o token está certo.
+export async function getTelegramMe() {
+  if (!TELEGRAM_BOT_TOKEN) {
+    return { ok: false, error: 'Token do bot em falta.' };
+  }
+  const res = await telegramRequest('getMe', {});
+  if (!res.ok) return { ok: false, error: res.error };
+  const me = res.result || {};
+  return { ok: true, id: me.id, username: me.username || null, firstName: me.first_name || '' };
 }

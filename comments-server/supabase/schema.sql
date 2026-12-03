@@ -64,6 +64,9 @@ create table if not exists public.telegram_outbox (
   -- apagão curto do Telegram não apagar avisos.
   first_failed_at timestamptz,
   last_error      text,
+  -- Quando preenchido, o aviso foi descartado (erro permanente ou série
+  -- esgotada) mas a linha e o erro ficam para consulta; não é reenviado.
+  dropped_at      timestamptz,
   created_at      timestamptz not null default now()
 );
 
@@ -71,6 +74,7 @@ create table if not exists public.telegram_outbox (
 alter table public.telegram_outbox add column if not exists attempts int not null default 0;
 alter table public.telegram_outbox add column if not exists first_failed_at timestamptz;
 alter table public.telegram_outbox add column if not exists last_error text;
+alter table public.telegram_outbox add column if not exists dropped_at timestamptz;
 
 create index if not exists telegram_outbox_created_idx
   on public.telegram_outbox (created_at);

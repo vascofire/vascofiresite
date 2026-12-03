@@ -15,6 +15,7 @@ let api;
 let dataDir;
 let store;
 let outbox;
+let telegram;
 
 function row(chatId) {
   return { id: crypto.randomUUID(), chatId, text: `aviso para ${chatId}`, keyboard: null };
@@ -32,10 +33,20 @@ before(async () => {
     for await (const chunk of req) body += chunk;
     const payload = JSON.parse(body || '{}');
     const chat = String(payload.chat_id);
+    const methodName = (req.url || '').split('/').pop().split('?')[0];
     const reply = (status, extra) => {
       res.writeHead(status, { 'content-type': 'application/json' });
       res.end(JSON.stringify({ ok: status === 200, ...extra }));
     };
+    if (methodName === 'getChat') {
+      if (chat === 'wrong' || chat === 'blocked') {
+        return reply(400, { description: 'Bad Request: chat not found' });
+      }
+      return reply(200, { result: { id: chat, type: 'supergroup', title: 'Grupo de Teste' } });
+    }
+    if (methodName === 'getMe') {
+      return reply(200, { result: { id: 123, username: 'test_bot', first_name: 'TestBot' } });
+    }
     if (chat === 'slow') return setTimeout(() => reply(200, { result: { message_id: 1 } }), 400);
     if (chat === 'wrong') return reply(400, { description: 'Bad Request: chat not found' });
     if (chat === 'blocked') return reply(403, { description: 'Forbidden: bot was blocked' });
@@ -52,6 +63,7 @@ before(async () => {
   process.env.TELEGRAM_API_BASE = `http://127.0.0.1:${api.address().port}`;
   store = await import('../lib/store.mjs');
   outbox = await import('../lib/outbox.mjs');
+  telegram = await import('../lib/telegram.mjs');
 });
 
 // Cada teste começa com a fila vazia: as linhas que falham são dadas como
@@ -88,7 +100,10 @@ test('um erro definitivo é descartado à primeira', async () => {
   assert.equal(await queued(wrong.id), false);
   assert.equal(await queued(blocked.id), false);
   assert.equal(await queued(ok.id), false);
-  assert.equal(await store.lastTelegramError(), null, 'sem nada na fila não há erro');
+  // O erro permanente fica consultável (rasto), em vez de desaparecer.
+  const lastError = await store.lastTelegramError();
+  assert.ok(lastError, 'o erro descartado deixa rasto consultável');
+  assert.match(String(lastError.error), /40[03]/);
 });
 
 test('conta as tentativas e mantém o aviso dentro da janela', async () => {
@@ -168,4 +183,18 @@ test('o orçamento de tempo pára entre avisos', async () => {
   assert.equal(await queued(slow[0].id), false);
   assert.equal(await queued(slow[1].id), true);
   assert.equal(await queued(slow[2].id), true);
+});
+
+test('getChat confirma um chat válido e falha num inválido', async () => {
+  const okChat = await telegram.getTelegramChat('ok');
+  assert.equal(okChat.ok, true);
+  assert.equal(okChat.title, 'Grupo de Teste');
+
+  const badChat = await telegram.getTelegramChat('wrong');
+  assert.equal(badChat.ok, false);
+  assert.match(badChat.error, /400/);
+
+  const me = await telegram.getTelegramMe();
+  assert.equal(me.ok, true);
+  assert.equal(me.username, 'test_bot');
 });
