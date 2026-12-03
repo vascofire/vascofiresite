@@ -3,7 +3,7 @@ title: Paletas de cores
 subtitle: O fundo principal, as superfícies e os destaques de cada paleta, lado a lado no modo claro e no modo escuro.
 permalink: /paletas/
 layout: page
-show: true
+show: false
 ---
 
 Cada amostra mostra o fundo da página, uma superfície, uma etiqueta e o botão de

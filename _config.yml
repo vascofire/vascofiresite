@@ -71,6 +71,8 @@ defaults:
     values:
       layout: page
       include: paletas.html
+      sitemap: false
+      noindex: true
   - scope:
       path: "pages/pre-visualizacao.md"
     values:
