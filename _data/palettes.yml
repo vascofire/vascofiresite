@@ -321,6 +321,9 @@ bronze:
     accent_strong: "#facc15"
     accent_on: "#171204"
 
+# Branco e Preto são as duas paletas monocromáticas: o fundo não troca de
+# claro para escuro com o modo, para que continuem a ser reconhecidamente
+# branca e preta. O modo só ajusta ligeiramente os tons.
 branco:
   label: "Branco"
   swatch: "⬜"
@@ -336,31 +339,31 @@ branco:
     accent_strong: "#000000"
     accent_on: "#ffffff"
   dark:
-    bg: "#0a0a0b"
-    surface: "#121214"
-    surface_2: "#1b1b1f"
-    text: "#f4f4f5"
-    muted: "#a3a5ab"
-    border: "#242428"
-    code_bg: "#0e0e10"
-    accent: "#f5f5f5"
-    accent_strong: "#ffffff"
-    accent_on: "#0a0a0b"
+    bg: "#f4f4f5"
+    surface: "#ececee"
+    surface_2: "#e2e2e6"
+    text: "#101113"
+    muted: "#55585e"
+    border: "#d9d9de"
+    code_bg: "#efeff2"
+    accent: "#111214"
+    accent_strong: "#000000"
+    accent_on: "#ffffff"
 
 preto:
   label: "Preto"
   swatch: "◼️"
   light:
-    bg: "#f6f6f4"
-    surface: "#efefec"
-    surface_2: "#e5e5e1"
-    text: "#141413"
-    muted: "#5d5d59"
-    border: "#deded9"
-    code_bg: "#f0f0ed"
-    accent: "#18181b"
-    accent_strong: "#000000"
-    accent_on: "#ffffff"
+    bg: "#111113"
+    surface: "#19191c"
+    surface_2: "#212125"
+    text: "#f5f5f6"
+    muted: "#a0a0a8"
+    border: "#2c2c31"
+    code_bg: "#151518"
+    accent: "#ffffff"
+    accent_strong: "#e4e4e7"
+    accent_on: "#0b0b0c"
   dark:
     bg: "#000000"
     surface: "#0a0a0a"

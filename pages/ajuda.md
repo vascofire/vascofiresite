@@ -126,12 +126,47 @@ novas.
 Alterar o **Permalink** de uma página muda o endereço e quebra as ligações
 antigas; faça-o só quando for mesmo preciso.
 
+### Blocos do corpo
+
+O corpo de uma página é Markdown, como o de um artigo, e o editor oferece os
+mesmos blocos nos dois casos. Os mais usados:
+
+| Bloco | Como se insere | Resultado |
+| --- | --- | --- |
+| **Título de secção** | **+ → Título** (ou `##` no Markdown) | Cria uma secção no índice da página e no estilo do template. |
+| **Lista** | **+ → Lista** | Lista com marcas ou numerada. |
+| **Citação** | **+ → Citação** (ou `>`) | Bloco destacado, com barra lateral. |
+| **Imagem** | **+ → Imagem** | Abre a biblioteca de multimédia e devolve `/uploads/…`. |
+| **Código** | **+ → Código** | Bloco monoespaçado, com fundo próprio. |
+| **Tabela** | **+ → Tabela** | Tabela com cabeçalho; em ecrãs pequenos ganha deslocamento horizontal. |
+| **Vídeo do YouTube** | **+ → Vídeo do YouTube** | Basta o ID do vídeo (o fim de `https://youtu.be/dQw4w9WgXcQ`). |
+| **Separador** | `---` no Markdown | Linha de separação entre assuntos. |
+
+Um bloco mal formado estraga a página até ser corrigido, por isso convém abrir a
+pré-visualização do editor depois de colar texto de outro sítio.
+
 ## Blocos da página inicial
 
-Coleção com os cartões que aparecem na página alternativa `/inicio/`. Cada bloco
-tem **Título**, **Data**, **Imagem** e **Texto**. Não é possível criar ou apagar
-blocos no gestor (`create: false`, `delete: false`): a lista é fixa e o que se faz
-é editar o conteúdo de cada um.
+Coleção com os cartões que aparecem na página alternativa `/inicio/`. Não é
+possível criar ou apagar blocos no gestor (`create: false`, `delete: false`): a
+lista é fixa e o que se faz é editar o conteúdo de cada um.
+
+| Campo | Para que serve |
+| --- | --- |
+| **Título** | Cabeçalho do cartão. É também o texto alternativo da imagem. |
+| **Data** | Data guardada com o bloco; não controla a ordem em que aparece. |
+| **Imagem** | Fotografia do topo do cartão, com proporção 16:9. Vazia, o cartão fica só com texto. |
+| **Texto** | Resumo mostrado no cartão. O cartão corta-o às primeiras 26 palavras, por isso o essencial deve estar no início. |
+
+Os blocos aparecem pela ordem definida no campo `order` de cada ficheiro em
+`_homepageitems/` (`order: 1`, `order: 2`, …), e não pela data. Esse campo não
+existe no gestor: para reordenar, é preciso editar os ficheiros no GitHub. O
+aspeto dos cartões — suave, plano ou com contorno — vem de **Definições › Tema e
+aspeto › Estilo dos cartões**.
+
+A coleção só aparece na página `/inicio/`, que está despublicada por omissão. O
+passo a passo para a tornar a página inicial está na própria página, em
+`pages/home.md`.
 
 ## Definições › Geral
 
@@ -211,6 +246,30 @@ Interruptores, todos ligados por omissão:
 | **Ampliar imagens (lightbox)** | Clique na imagem abre-a em grande. |
 | **Comentários ligados por omissão** | Valor inicial do campo **Comentários** de cada artigo novo. |
 
+## Pré-visualizar templates e paletas
+
+Antes de gravar uma escolha em **Definições › Tema e aspeto**, vale a pena ver os
+dez templates com as catorze paletas. Para isso existe a ferramenta
+`/pre-visualizacao/`, que não aparece no menu, não entra no sitemap e pede aos
+motores de busca para não a indexar.
+
+- A barra do topo escolhe a **paleta** e o **modo** (claro ou escuro). A escolha
+  é imediata e aplica-se às dez amostras ao mesmo tempo.
+- Cada amostra mostra a página inicial do template seguida de um artigo de
+  exemplo, com o título, o subtítulo, a data e a largura de leitura reais.
+- **Abrir em nova janela** abre o template a ocupar o ecrã inteiro, com a barra de
+  navegação, o cabeçalho, a lista de artigos e o rodapé verdadeiros. Lá dentro, o
+  seletor de template, o de paleta e os botões de modo funcionam como na lista,
+  e o endereço fica com `?t=`, `palette=` e `mode=`, o que permite guardar ou
+  partilhar uma combinação.
+- Os links de dentro das amostras estão desligados: levariam às páginas reais,
+  que usam a paleta do site e não a que está a ser experimentada. Só os
+  controlos abrem alguma coisa.
+
+Nada do que se escolhe ali fica guardado — é só uma simulação. O valor definitivo
+continua a gravar-se em **Definições › Tema e aspeto**, e a página `/paletas/`
+mostra as paletas com os valores em hexadecimal.
+
 ## Definições › Comentários
 
 | Campo | Utilidade |
@@ -254,6 +313,10 @@ Algumas coisas vivem no código, não em `/admin/`:
   através do índice gerado em `/search.json`. Não precisa de configuração.
 - **Página de temas** — `/tags/` agrupa os artigos por tema, a partir do campo
   **Temas**.
+- **Paletas** — `/paletas/` compara as catorze paletas com os valores em
+  hexadecimal, e assinala a que está ativa.
+- **Pré-visualização** — `/pre-visualizacao/` experimenta os dez templates com
+  qualquer paleta e modo, sem gravar nada no site.
 - **Página inicial alternativa** — `/inicio/` mostra os blocos da coleção
   **Blocos da página inicial**.
 - **Estilo e layout** — `styles/theme.css` e `_layouts/`. Só é preciso mexer aqui

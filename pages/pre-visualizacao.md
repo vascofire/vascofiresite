@@ -5,6 +5,8 @@ permalink: /pre-visualizacao/
 layout: page
 show: false
 noindex: true
+body_class: "tpl-preview"
+hide_theme_toggle: true
 sitemap: false
 ---
 

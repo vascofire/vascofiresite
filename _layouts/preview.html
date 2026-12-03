@@ -1,0 +1,21 @@
+<!DOCTYPE html>
+<html lang="{{ site.lang | default: 'pt-PT' }}" data-mode="{{ site.data.theme.mode | default: 'auto' }}">
+  {%- include head.html -%}
+  <body class="layout-preview" data-zoom="false" data-preview-static>
+    <script>
+      document.body.classList.add('tpl-' + window.PreviewTheme.templateKey('{{ site.data.theme.template | default: 'aurora' }}'));
+    </script>
+    <a class="skip-link" href="#main" data-preview-live>Saltar para o conteúdo</a>
+
+    {%- include navbar.html -%}
+
+    {{ content }}
+
+    {%- if page.include and page.include != "" -%}
+      {%- include {{ page.include }} -%}
+    {%- endif -%}
+
+    {%- include footer.html -%}
+    {%- include scripts.html -%}
+  </body>
+</html>

@@ -4,11 +4,7 @@
   var root = document.documentElement;
 
   /* ---------- modo claro / escuro ---------- */
-  try {
-    var saved = localStorage.getItem('site-mode');
-    if (saved === 'light' || saved === 'dark') root.dataset.mode = saved;
-  } catch (e) { /* ignora */ }
-
+  /* O modo guardado é aplicado no <head>; aqui só se alterna. */
   var darkQuery = window.matchMedia('(prefers-color-scheme: dark)');
 
   function isDark() {

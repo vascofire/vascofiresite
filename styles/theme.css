@@ -715,7 +715,7 @@ main { display: block; }
 }
 
 /* ---------- Pré-visualização dos templates (/pre-visualizacao/) ---------- */
-.prev { padding-bottom: 4rem; }
+.prev { padding-bottom: 4rem; background: var(--bg); color: var(--text); }
 .prev__bar {
   position: sticky;
   top: var(--nav-h, 64px);
@@ -806,6 +806,63 @@ main { display: block; }
 .prev__frame .section-head { margin-top: 2.5rem; }
 .prev__frame .footer { margin-top: 0; }
 .prev__frame .post { padding-bottom: 2.5rem; }
+/* Amostras: os links estão desligados (ver preview-theme.js). */
+[data-preview-static] a:not([data-preview-live]) { cursor: default; }
+
+.prev__open {
+  display: inline-flex;
+  align-items: center;
+  gap: .35rem;
+  margin-left: .75rem;
+  padding: .3rem .65rem;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  color: var(--muted);
+  font-size: .7rem;
+  white-space: nowrap;
+  transition: color .2s var(--ease), border-color .2s var(--ease), background .2s var(--ease);
+}
+.prev__open:hover { color: var(--accent); border-color: var(--accent); background: color-mix(in srgb, var(--accent) 7%, transparent); }
+
+/* janela de pré-visualização de um só template */
+.prev__window { padding-bottom: 0; }
+.prev__window-bar {
+  position: sticky;
+  top: 0;
+  z-index: 70;
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: .45rem .9rem;
+  padding: .45rem 1rem;
+  border-bottom: 1px solid var(--border);
+  background: color-mix(in srgb, var(--bg) 94%, transparent);
+  backdrop-filter: blur(10px);
+}
+.prev__window-bar label {
+  font-size: .62rem;
+  letter-spacing: .1em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+.prev__window-bar select {
+  font: inherit;
+  font-size: .72rem;
+  padding: .22rem .4rem;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  background: var(--bg);
+  color: var(--text);
+}
+.prev__window-bar .prev__modes button { padding: .22rem .6rem; }
+.prev__window-back { margin-left: auto; }
+.prev__window [hidden] { display: none !important; }
+.layout-preview .nav { position: relative; }
+
+@media (max-width: 560px) {
+  .prev__window-bar { gap: .35rem .5rem; padding: .4rem .75rem; }
+  .prev__window-bar label { display: none; }
+}
 
 @media (max-width: 760px) {
   .prev__bar { position: static; }

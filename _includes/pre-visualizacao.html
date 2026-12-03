@@ -1,8 +1,7 @@
-{%- assign site_theme = site.data.theme -%}
 {%- assign templates = "aurora|Aurora — editorial minimal;magazine|Magazine — revista com grelha;portfolio|Portfolio — mosaico de imagens;studio|Studio — tipografia grande;journal|Journal — leitura calma;split|Split — manchete e lista;grid|Grid — grelha uniforme;gallery|Gallery — duas colunas de imagens;minimal|Minimal — lista sem imagens;timeline|Timeline — cronologia por ano" | split: ";" -%}
 {%- assign sample = site.posts | first -%}
 
-<div class="prev" id="prev-root" data-palette="{{ site_theme.palette | default: 'oceano' }}" data-mode="{{ site_theme.mode | default: 'auto' }}">
+<div class="prev" id="prev-root">
   <div class="prev__bar">
     <p class="prev__label">Paleta</p>
     <div class="prev__palettes">
@@ -29,9 +28,10 @@
       <div class="prev__head">
         <h2 class="prev__title">{{ label }}</h2>
         <code class="prev__key">{{ key }}</code>
+        <a class="prev__open" href="{{ '/pre-visualizacao/template/' | relative_url }}?t={{ key }}" data-preview-open="{{ key }}" data-preview-href="{{ '/pre-visualizacao/template/' | relative_url }}" target="_blank" rel="noopener">Abrir em nova janela <span aria-hidden="true">↗</span></a>
       </div>
 
-      <div class="prev__frame">
+      <div class="prev__frame" data-preview-static>
         <div class="wrap listing">
           {%- case key -%}
             {%- when "aurora" -%}{%- include home/aurora.html -%}
@@ -49,7 +49,7 @@
         {%- include footer.html -%}
       </div>
 
-      <div class="prev__frame prev__frame--post">
+      <div class="prev__frame prev__frame--post" data-preview-static>
         <article class="post">
           <header class="post__head">
             <p class="eyebrow">Exemplo de artigo</p>
@@ -76,6 +76,5 @@
     {%- endfor -%}
   </div>
 
-  <script type="application/json" id="preview-palettes">{{ site.data.palettes | jsonify }}</script>
   <script src="{{ '/assets/js/preview.js' | relative_url }}" defer></script>
 </div>

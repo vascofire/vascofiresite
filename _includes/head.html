@@ -2,6 +2,17 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
 
+  <script>
+    /* Aplica o modo guardado antes da primeira pintura, para a página não
+       aparecer no modo do sistema e só depois mudar. */
+    try {
+      var savedMode = localStorage.getItem('site-mode');
+      if (savedMode === 'light' || savedMode === 'dark') {
+        document.documentElement.dataset.mode = savedMode;
+      }
+    } catch (error) { /* ignora */ }
+  </script>
+
   {%- assign t = site.data.theme -%}
   {%- assign s = site.data.settings -%}
   {%- assign bf = site.data.fonts.fonts[t.font_body] | default: site.data.fonts.fonts.inter -%}
@@ -51,6 +62,18 @@
     {%- else -%}
   <link rel="stylesheet" href="{{ '/styles/templates/aurora.css' | relative_url }}">
   {%- endcase -%}
+
+  {%- if page.include == "pre-visualizacao.html" or page.layout == "preview" -%}
+  {%- assign preview_templates = "aurora,magazine,portfolio,studio,journal,split,grid,gallery,minimal,timeline" | split: "," -%}
+  {%- for preview_template in preview_templates -%}
+  <link rel="stylesheet" href="{{ '/styles/templates/' | append: preview_template | append: '.css' | relative_url }}">
+  {%- endfor -%}
+  <script type="application/json" id="preview-palettes" data-palette="{{ site.data.theme.palette | default: 'oceano' }}" data-mode="{{ site.data.theme.mode | default: 'auto' }}">{{ site.data.palettes | jsonify }}</script>
+  {%- comment -%}
+    Sem `defer`: aplica a paleta e o modo do endereço antes da primeira pintura.
+  {%- endcomment -%}
+  <script src="{{ '/assets/js/preview-theme.js' | relative_url }}"></script>
+  {%- endif -%}
 
   {%- include theme-tokens.html -%}
 

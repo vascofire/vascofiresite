@@ -1,55 +1,50 @@
 /* =========================================================
    preview.js — troca imediata de paleta e de modo na página
-   /pre-visualizacao/. Lê o catálogo de _data/palettes.yml, que
-   o Liquid entrega em #preview-palettes.
+   /pre-visualizacao/. As paletas e os valores por omissão vêm de
+   #preview-palettes, que o Liquid preenche a partir de
+   _data/palettes.yml.
+
+   Os tokens são aplicados ao <html>, e não só a #prev-root: é
+   isso que faz o fundo da página e a cor herdada do texto
+   acompanharem a escolha (antes o texto ficava com a cor do
+   modo do sistema e o fundo mudava, ou o contrário).
    ========================================================= */
 (function () {
   'use strict'
 
-  var dataEl = document.getElementById('preview-palettes')
   var root = document.getElementById('prev-root')
-  if (!dataEl || !root) return
+  if (!root) return
 
-  var palettes
-  try {
-    palettes = JSON.parse(dataEl.textContent)
-  } catch (error) {
-    return
-  }
+  var catalog = window.PreviewTheme.load()
+  if (!catalog) return
 
+  var palettes = catalog.palettes
   var paletteButtons = Array.prototype.slice.call(root.querySelectorAll('[data-preview-palette]'))
   var modeButtons = Array.prototype.slice.call(root.querySelectorAll('[data-preview-mode]'))
+  var openLinks = Array.prototype.slice.call(root.querySelectorAll('[data-preview-open]'))
   var currentLabel = root.querySelector('[data-preview-current]')
 
-  var tokens = {
-    bg: '--bg',
-    surface: '--surface',
-    surface_2: '--surface-2',
-    text: '--text',
-    muted: '--muted',
-    border: '--border',
-    code_bg: '--code-bg',
-    accent: '--accent',
-    accent_strong: '--accent-strong',
-    accent_on: '--accent-on'
-  }
+  var key = catalog.palette
+  var mode = window.PreviewTheme.resolveMode(catalog.mode)
 
-  var key = root.getAttribute('data-palette') || 'oceano'
-  var mode = root.getAttribute('data-mode') === 'dark' ? 'dark' : 'light'
-  if (root.getAttribute('data-mode') === 'auto' && window.matchMedia) {
-    if (window.matchMedia('(prefers-color-scheme: dark)').matches) mode = 'dark'
+  function updateOpenLinks() {
+    openLinks.forEach(function (link) {
+      var base = link.getAttribute('data-preview-href')
+      var template = link.getAttribute('data-preview-open')
+      if (!base || !template) return
+      link.href = base + '?t=' + encodeURIComponent(template) +
+        '&palette=' + encodeURIComponent(key) +
+        '&mode=' + encodeURIComponent(mode)
+    })
   }
 
   function paint() {
-    var pal = palettes[key]
-    if (!pal) return
-    var colors = pal[mode]
-    if (!colors) return
+    var choice = window.PreviewTheme.resolve(palettes, key, mode)
+    if (!choice) return
+    key = choice.key
+    mode = choice.mode
 
-    Object.keys(tokens).forEach(function (token) {
-      if (colors[token]) root.style.setProperty(tokens[token], colors[token])
-    })
-    root.style.colorScheme = mode
+    window.PreviewTheme.apply(choice.colors, mode)
 
     paletteButtons.forEach(function (button) {
       button.setAttribute('aria-pressed', String(button.getAttribute('data-preview-palette') === key))
@@ -57,7 +52,9 @@
     modeButtons.forEach(function (button) {
       button.setAttribute('aria-pressed', String(button.getAttribute('data-preview-mode') === mode))
     })
-    if (currentLabel) currentLabel.textContent = pal.label + ' · ' + (mode === 'dark' ? 'escuro' : 'claro')
+    if (currentLabel) currentLabel.textContent = palettes[key].label + ' · ' + (mode === 'dark' ? 'escuro' : 'claro')
+
+    updateOpenLinks()
   }
 
   paletteButtons.forEach(function (button) {

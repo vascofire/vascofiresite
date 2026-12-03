@@ -1,0 +1,65 @@
+{%- assign templates = "aurora|Aurora — editorial minimal;magazine|Magazine — revista com grelha;portfolio|Portfolio — mosaico de imagens;studio|Studio — tipografia grande;journal|Journal — leitura calma;split|Split — manchete e lista;grid|Grid — grelha uniforme;gallery|Gallery — duas colunas de imagens;minimal|Minimal — lista sem imagens;timeline|Timeline — cronologia por ano" | split: ";" -%}
+{%- assign sample = site.posts | first -%}
+
+<div class="prev prev__window" id="prev-window">
+  <div class="prev__window-bar">
+    <label for="prev-window-template">Template</label>
+    <select id="prev-window-template" data-preview-window-template aria-label="Template">
+      {%- for item in templates -%}
+        {%- assign parts = item | split: "|" -%}
+      <option value="{{ parts[0] }}">{{ parts[1] }}</option>
+      {%- endfor -%}
+    </select>
+
+    <label for="prev-window-palette">Paleta</label>
+    <select id="prev-window-palette" data-preview-window-palette aria-label="Paleta">
+      {%- for pair in site.data.palettes -%}
+      <option value="{{ pair[0] }}">{{ pair[1].label }}</option>
+      {%- endfor -%}
+    </select>
+
+    <div class="prev__modes" role="group" aria-label="Modo de cor">
+      <button type="button" data-preview-window-mode="light">Claro</button>
+      <button type="button" data-preview-window-mode="dark">Escuro</button>
+    </div>
+
+    <a class="prev__open prev__window-back" href="{{ '/pre-visualizacao/' | relative_url }}" data-preview-live>← Voltar à lista</a>
+  </div>
+
+  {%- include hero.html -%}
+
+  <main id="main" class="wrap listing">
+    {%- for item in templates -%}
+      {%- assign parts = item | split: "|" -%}
+      {%- assign key = parts[0] -%}
+    <div class="prev__window-sample" data-preview-window-sample="{{ key }}" hidden>
+      {%- capture home_include %}home/{{ key }}.html{% endcapture -%}
+      {%- include {{ home_include }} -%}
+    </div>
+    {%- endfor -%}
+  </main>
+
+  <article class="post">
+    <header class="post__head">
+      <p class="eyebrow">Exemplo de artigo</p>
+      <h1 class="post__title">Um título de exemplo, com o tamanho real</h1>
+      <p class="post__sub">Um subtítulo curto, para comparar com o título.</p>
+      <div class="post-info meta">
+        <time datetime="2026-12-03">3 de dezembro de 2026</time> · <span>3 min de leitura</span>
+      </div>
+    </header>
+    {%- if sample and sample.image and sample.image != "" -%}
+    <figure class="post__hero">
+      <img src="{{ sample.image | relative_url }}" alt="" width="1400" height="900" loading="lazy">
+    </figure>
+    {%- endif -%}
+    <div class="wrap post__layout">
+      <div class="prose">
+        <p>Este parágrafo mostra a largura de leitura do template: nem um texto encostado ao canto, nem uma linha demasiado comprida.</p>
+        <p>A imagem, o título, os temas e os comentários seguem esta mesma coluna, pelo que nada fica desalinhado.</p>
+      </div>
+    </div>
+  </article>
+
+  <script src="{{ '/assets/js/preview-window.js' | relative_url }}" defer></script>
+</div>
