@@ -2,7 +2,7 @@
    MAGAZINE — denso, com destaque em overlay e grelha de 3 colunas
    ========================================================= */
 
-.tpl-magazine { --wrap: 1200px; }
+.tpl-magazine { --wrap: 1200px; --measure: 46rem; --measure-hero: 66rem; }
 
 .tpl-magazine .nav { border-bottom: 2px solid var(--text); }
 .tpl-magazine .nav__link {
@@ -61,10 +61,8 @@
 
 .tpl-magazine .section-head h2 { font-size: .95rem; letter-spacing: .16em; }
 
-.tpl-magazine .post__head { max-width: 52rem; }
 .tpl-magazine .post__title { font-size: clamp(2.1rem, 1.6rem + 2.4vw, 3.4rem); line-height: 1.02; }
 .tpl-magazine .post__hero img { border-radius: 0; }
-.tpl-magazine .prose { max-width: 68ch; }
 .tpl-magazine .prose h2 { border-top: 2px solid var(--text); padding-top: .8rem; }
 
 .tpl-magazine .footer { background: var(--bg); border-top: 2px solid var(--text); }

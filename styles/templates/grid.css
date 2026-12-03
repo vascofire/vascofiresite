@@ -2,7 +2,7 @@
    GRID — grelha uniforme, cartões planos e regras finas
    ========================================================= */
 
-.tpl-grid { --wrap: 1200px; }
+.tpl-grid { --wrap: 1200px; --measure: 44rem; --measure-hero: 64rem; }
 
 .tpl-grid .section-head { margin-top: 2.5rem; margin-bottom: 2.25rem; }
 .tpl-grid .section-head h2 { font-size: 1rem; letter-spacing: .12em; }
@@ -23,7 +23,6 @@
 .tpl-grid .card__title a:hover { color: var(--accent); }
 .tpl-grid .card .meta { font-size: .76rem; }
 
-.tpl-grid .post__head { max-width: 54rem; }
 .tpl-grid .post__hero img { border-radius: 0; }
 .tpl-grid .author, .tpl-grid .related .card { border-radius: 0; }
 

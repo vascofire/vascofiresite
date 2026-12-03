@@ -179,15 +179,18 @@ Muda a estrutura e o estilo sem tocar no conteúdo.
 | Minimal | Lista sem imagens, só títulos. |
 | Timeline | Cronologia organizada por ano. |
 
-**Paleta de cores** — Oceano (azul), Floresta (verde), Âmbar (laranja), Violeta
-(roxo), Grafite (neutro), Rosa (magenta), Petróleo (verde-azulado), Índigo
-(azul-violeta), Naval (azul profundo), Vinho (bordô), Oliva (verde terroso) e
-Bronze (dourado escuro).
+**Paleta de cores** — cada paleta define o **fundo principal** do site e os
+**destaques que combinam com ele**, no modo claro e no modo escuro: Oceano
+(azul), Floresta (verde), Âmbar (creme quente), Violeta (lilás), Grafite
+(neutro), Rosa (rosa-pálido), Petróleo (verde-água), Índigo (azul-lavanda),
+Naval (azul-gelo), Vinho (rosado), Oliva (verde-azeitona) e Bronze
+(dourado-pálido), Branco (branco-puro) e Preto (preto-puro). No CMS, o quadrado colorido antes do nome é a amostra da
+paleta.
 
 | Campo | Utilidade |
 | --- | --- |
 | **Modo de cor** | Automático (segue o sistema), Claro ou Escuro. O visitante pode sempre alternar no ícone da lua. |
-| **Cor de destaque personalizada** | Substitui a cor principal da paleta. Vazio significa “usar a paleta”. |
+| **Cor de destaque personalizada** | Substitui a cor de destaque da paleta (o fundo mantém-se). Vazio significa “usar a paleta”. |
 | **Cantos** | Retos, Suaves ou Arredondados, em cartões, imagens e botões. |
 | **Largura do conteúdo** | Estreita, Normal ou Larga — afeta artigos e páginas. |
 | **Tipo de letra do texto** | Inter, DM Sans, Work Sans, Space Grotesk, Fraunces, Newsreader, Lora, Playfair Display, IBM Plex Sans ou fonte do sistema. |

@@ -2,7 +2,7 @@
    GALLERY — duas colunas de imagens grandes com legendas
    ========================================================= */
 
-.tpl-gallery { --wrap: 1180px; }
+.tpl-gallery { --wrap: 1180px; --measure: 48rem; --measure-hero: 68rem; }
 
 .tpl-gallery .gallery {
   display: grid;
@@ -25,7 +25,6 @@
 .tpl-gallery .plate__excerpt { color: var(--muted); font-size: .93rem; }
 .tpl-gallery .plate__tags { font-size: .76rem; color: var(--accent); letter-spacing: .06em; text-transform: uppercase; }
 
-.tpl-gallery .post__hero { max-width: 60rem; }
 .tpl-gallery .post__hero img { border-radius: 0; }
 .tpl-gallery .prose img { border-radius: 0; }
 .tpl-gallery .nav { border-bottom: 0; }

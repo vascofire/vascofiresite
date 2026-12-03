@@ -2,7 +2,7 @@
    SPLIT — manchete fixa à esquerda, lista de leitura à direita
    ========================================================= */
 
-.tpl-split { --wrap: 1160px; }
+.tpl-split { --wrap: 1160px; --measure: 42rem; --measure-hero: 52rem; }
 
 .tpl-split .split {
   display: grid;

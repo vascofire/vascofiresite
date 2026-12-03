@@ -7,6 +7,10 @@
   {%- assign bf = site.data.fonts.fonts[t.font_body] | default: site.data.fonts.fonts.inter -%}
   {%- assign hf = site.data.fonts.fonts[t.font_headings] | default: bf -%}
 
+  {%- if page.noindex -%}
+  <meta name="robots" content="noindex, nofollow">
+  {%- endif -%}
+
   <meta name="description" content="{{ page.description | default: page.excerpt | strip_html | normalize_whitespace | truncate: 160 | default: s.description | escape }}">
 
   <link rel="shortcut icon" href="{{ s.favicon | relative_url }}" type="image/x-icon">
@@ -22,8 +26,6 @@
   {%- else -%}
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family={{ bf.family }}&amp;family={{ hf.family }}&amp;display=swap">
   {%- endif -%}
-
-  {%- include theme-tokens.html -%}
 
   <link rel="stylesheet" href="{{ '/assets/css/fontawsome.css' | relative_url }}">
   <link rel="stylesheet" href="{{ '/styles/theme.css' | relative_url }}">
@@ -49,6 +51,8 @@
     {%- else -%}
   <link rel="stylesheet" href="{{ '/styles/templates/aurora.css' | relative_url }}">
   {%- endcase -%}
+
+  {%- include theme-tokens.html -%}
 
   {%- include metadata.html -%}
 

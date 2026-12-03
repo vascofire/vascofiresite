@@ -50,6 +50,8 @@ const PALETTES = [
   'vinho',
   'oliva',
   'bronze',
+  'branco',
+  'preto',
 ]
 /* ----------------------------------------------------------- utilidades */
 

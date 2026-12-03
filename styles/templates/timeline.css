@@ -2,7 +2,7 @@
    TIMELINE — cronologia por ano, com linha e marcas
    ========================================================= */
 
-.tpl-timeline { --wrap: 960px; }
+.tpl-timeline { --wrap: 960px; --measure: 42rem; --measure-hero: 52rem; }
 
 .tpl-timeline .timeline { margin-top: .5rem; }
 .tpl-timeline .timeline__year {
@@ -47,8 +47,6 @@
 .tpl-timeline .timeline__title:hover { color: var(--accent); }
 .tpl-timeline .timeline__tags { grid-column: 2; font-size: .76rem; color: var(--muted); }
 
-.tpl-timeline .post__head { max-width: 46rem; }
-.tpl-timeline .prose { max-width: 66ch; }
 .tpl-timeline .footer { background: var(--bg); }
 
 @media (max-width: 760px) {

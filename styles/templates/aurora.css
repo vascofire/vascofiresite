@@ -2,6 +2,8 @@
    AURORA — minimal editorial, hero amplo e destaque em duas colunas
    ========================================================= */
 
+.tpl-aurora { --measure: 44rem; --measure-hero: 60rem; }
+
 .tpl-aurora .nav__inner { min-height: calc(var(--nav-h, 64px) + 6px); }
 .tpl-aurora .hero__inner { max-width: 54rem; }
 .tpl-aurora .hero__title { font-weight: 600; letter-spacing: -.035em; }
@@ -22,9 +24,8 @@
 .tpl-aurora .card__media img { aspect-ratio: 3 / 2; border-radius: var(--radius); }
 .tpl-aurora .card__title { font-size: 1.28rem; }
 
-.tpl-aurora .post__head { max-width: 44rem; margin-inline: auto; text-align: center; }
+.tpl-aurora .post__head { text-align: center; }
 .tpl-aurora .post__head .post-info { justify-content: center; }
-.tpl-aurora .post__hero { max-width: 62rem; }
 .tpl-aurora .post__title { font-size: clamp(2rem, 1.5rem + 2.4vw, 3.2rem); }
 
 .tpl-aurora .page__head { margin-inline: auto; text-align: center; }

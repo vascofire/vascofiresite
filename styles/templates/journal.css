@@ -2,7 +2,7 @@
    JOURNAL — leitura calma, coluna estreita e datas à margem
    ========================================================= */
 
-.tpl-journal { --wrap: 900px; }
+.tpl-journal { --wrap: 900px; --measure: 40rem; --measure-hero: 52rem; }
 
 .tpl-journal .nav { background: var(--bg); backdrop-filter: none; border-bottom: 1px solid var(--border); }
 .tpl-journal .nav__menu { gap: 1.2rem; }
@@ -40,14 +40,12 @@
 .tpl-journal .entry__thumb img { width: 100%; aspect-ratio: 4 / 3; object-fit: cover; transition: transform .6s var(--ease); }
 .tpl-journal .entry__thumb:hover img { transform: scale(1.04); }
 
-.tpl-journal .post__head { text-align: center; margin-inline: auto; max-width: 40rem; }
+.tpl-journal .post__head { text-align: center; }
 .tpl-journal .post__head .post-info { justify-content: center; }
 .tpl-journal .post__title { font-size: clamp(1.9rem, 1.5rem + 1.8vw, 2.9rem); letter-spacing: -.025em; }
-.tpl-journal .post__hero { max-width: 54rem; }
 .tpl-journal .post__hero img { border-radius: var(--radius); }
-.tpl-journal .prose { max-width: 64ch; font-size: 1.06rem; }
+.tpl-journal .prose { font-size: 1.06rem; }
 .tpl-journal .prose h2, .tpl-journal .prose h3 { text-align: center; }
-.tpl-journal .share, .tpl-journal .tag-list, .tpl-journal .author, .tpl-journal .related, .tpl-journal .post-nav { max-width: 64ch; }
 .tpl-journal .share { justify-content: center; }
 .tpl-journal .tag-list { justify-content: center; }
 .tpl-journal .footer { background: var(--bg); }

@@ -1,0 +1,52 @@
+{%- assign palettes = site.data.palettes -%}
+{%- assign current = site.data.theme.palette | default: "oceano" -%}
+{%- assign custom_accent = site.data.theme.accent -%}
+{%- assign modes = "light,dark" | split: "," -%}
+
+<div class="paletas">
+  <div class="paletas__grid">
+    {%- for pair in palettes -%}
+      {%- assign key = pair[0] -%}
+      {%- assign pal = pair[1] -%}
+    <article class="paleta" id="{{ key }}">
+      <header class="paleta__head">
+        <span class="paleta__swatch" aria-hidden="true">{{ pal.swatch }}</span>
+        <h2 class="paleta__title">{{ pal.label }}</h2>
+        {%- if key == current -%}
+        <span class="paleta__badge">Atual</span>
+        {%- endif -%}
+        <code class="paleta__key">{{ key }}</code>
+      </header>
+      <div class="paleta__samples">
+        {%- for mode in modes -%}
+          {%- assign c = pal[mode] -%}
+        <div class="paleta__sample">
+          <p class="paleta__mode">{% if mode == "light" %}Claro{% else %}Escuro{% endif %}</p>
+          <div class="paleta__canvas" style="--s-bg: {{ c.bg }}; --s-surface: {{ c.surface }}; --s-surface-2: {{ c.surface_2 }}; --s-border: {{ c.border }}; --s-text: {{ c.text }}; --s-muted: {{ c.muted }}; --s-accent: {{ c.accent }}; --s-accent-on: {{ c.accent_on }};">
+            <p class="paleta__mini-title">Título de exemplo</p>
+            <div class="paleta__mini-card">
+              <p class="paleta__mini-text">Superfície com texto secundário.</p>
+            </div>
+            <span class="paleta__mini-tag">Etiqueta</span>
+            <span class="paleta__mini-btn">Ler artigo</span>
+          </div>
+          <ul class="paleta__chips">
+            <li><span class="paleta__chip" style="background: {{ c.bg }}"></span>{{ c.bg }}</li>
+            <li><span class="paleta__chip" style="background: {{ c.surface_2 }}"></span>{{ c.surface_2 }}</li>
+            <li><span class="paleta__chip" style="background: {{ c.accent }}"></span>{{ c.accent }}</li>
+            <li><span class="paleta__chip" style="background: {{ c.text }}"></span>{{ c.text }}</li>
+          </ul>
+        </div>
+        {%- endfor -%}
+      </div>
+    </article>
+    {%- endfor -%}
+  </div>
+
+  <p class="paletas__note">
+    A paleta escolhida aplica-se ao site inteiro, em modo claro e em modo escuro.
+    {%- if custom_accent and custom_accent != "" %} Com a cor de destaque personalizada
+    ({{ custom_accent }}), só o destaque muda — o fundo e as superfícies mantêm-se da paleta.
+    {%- endif -%}
+  </p>
+</div>

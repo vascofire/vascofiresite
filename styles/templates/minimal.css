@@ -2,7 +2,7 @@
    MINIMAL — lista sem imagens, muito espaço branco
    ========================================================= */
 
-.tpl-minimal { --wrap: 780px; }
+.tpl-minimal { --wrap: 780px; --measure: 40rem; --measure-hero: 44rem; }
 
 .tpl-minimal .hero--plain .hero__inner { padding-block: 4rem 2rem; }
 .tpl-minimal .hero__title { font-size: clamp(2rem, 1.6rem + 1.8vw, 3rem); }
@@ -26,7 +26,6 @@
 .tpl-minimal .minimal__more { margin-top: 2.5rem; }
 
 .tpl-minimal .post__head { padding-top: clamp(3rem, 7vw, 5rem); }
-.tpl-minimal .prose { max-width: 68ch; }
 .tpl-minimal .author, .tpl-minimal .related { display: none; }
 .tpl-minimal .footer { background: var(--bg); }
 

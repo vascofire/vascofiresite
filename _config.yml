@@ -62,6 +62,23 @@ plugins:
   - jekyll-seo-tag
   - jekyll-sitemap
 
+# VALORES POR OMISSÃO
+# Aplicam-se sempre, mesmo que o gestor de conteúdos reescreva o front matter
+# da página: o bloco das amostras não se perde e o layout mantém-se.
+defaults:
+  - scope:
+      path: "pages/paletas.md"
+    values:
+      layout: page
+      include: paletas.html
+  - scope:
+      path: "pages/pre-visualizacao.md"
+    values:
+      layout: page
+      include: pre-visualizacao.html
+      sitemap: false
+      noindex: true
+
 exclude:
   - .jekyll-cache
   - Gemfile

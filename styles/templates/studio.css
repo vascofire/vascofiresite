@@ -2,7 +2,7 @@
    STUDIO — tipografia grande, faixa de destaque e índice numerado
    ========================================================= */
 
-.tpl-studio { --radius: 4px; --radius-lg: 6px; }
+.tpl-studio { --radius: 4px; --radius-lg: 6px; --measure: 46rem; --measure-hero: 64rem; }
 
 .tpl-studio .nav { border-bottom: 0; background: var(--bg); }
 .tpl-studio .nav__inner { min-height: calc(var(--nav-h, 64px) + 10px); }
@@ -28,6 +28,14 @@
   gap: 1rem;
   padding: clamp(2.5rem, 5vw, 4rem) 0 2rem;
   border-top: 3px solid var(--text);
+}
+@media (min-width: 760px) {
+  .tpl-studio .studio-intro {
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: end;
+    column-gap: 2rem;
+  }
+  .tpl-studio .studio-intro__count { grid-column: 2; grid-row: 1 / span 2; align-self: end; text-align: right; }
 }
 .tpl-studio .studio-intro__title {
   font-size: clamp(1.6rem, 1.2rem + 2vw, 2.6rem);
@@ -85,7 +93,6 @@
 .tpl-studio .index-row:hover .index-row__thumb { opacity: 1; transform: translateY(-50%) rotate(0) scale(1); }
 .tpl-studio .index-row__thumb img { width: 100%; height: 100%; object-fit: cover; }
 
-.tpl-studio .post__head { max-width: 56rem; }
 .tpl-studio .post__title { font-size: clamp(2.2rem, 1.7rem + 3vw, 4rem); letter-spacing: -.04em; line-height: 1; }
 .tpl-studio .post__hero img { border-radius: 4px; }
 .tpl-studio .post__head .eyebrow { color: var(--accent); }

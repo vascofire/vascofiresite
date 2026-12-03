@@ -2,7 +2,7 @@
    PORTFOLIO — mosaico de imagens, legendas em overlay
    ========================================================= */
 
-.tpl-portfolio { --wrap: 1240px; }
+.tpl-portfolio { --wrap: 1240px; --measure: 46rem; --measure-hero: 68rem; }
 
 .tpl-portfolio .nav { background: var(--bg); backdrop-filter: none; }
 .tpl-portfolio .nav__inner { justify-content: space-between; }
@@ -72,9 +72,8 @@
 .tpl-portfolio .tile--photo .tile__meta { color: rgba(255, 255, 255, .75); }
 
 .tpl-portfolio .section-head { margin-top: 3rem; }
-.tpl-portfolio .post__head { text-align: center; margin-inline: auto; max-width: 50rem; }
+.tpl-portfolio .post__head { text-align: center; }
 .tpl-portfolio .post__head .post-info { justify-content: center; }
-.tpl-portfolio .post__hero { max-width: none; }
 .tpl-portfolio .post__hero img { border-radius: 0; max-height: 82vh; }
 .tpl-portfolio .post__title { font-size: clamp(2.2rem, 1.7rem + 2.6vw, 3.6rem); letter-spacing: -.03em; }
 .tpl-portfolio .footer { background: var(--bg); }

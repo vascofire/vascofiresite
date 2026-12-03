@@ -282,20 +282,23 @@ collections:
             widget: "select"
             options:
               [
-                { label: "Oceano (azul)", value: "oceano" },
-                { label: "Floresta (verde)", value: "floresta" },
-                { label: "Âmbar (laranja)", value: "ambar" },
-                { label: "Violeta (roxo)", value: "violeta" },
-                { label: "Grafite (neutro)", value: "grafite" },
-                { label: "Rosa (magenta)", value: "rosa" },
-                { label: "Petróleo (verde-azulado)", value: "petroleo" },
-                { label: "Índigo (azul-violeta)", value: "indigo" },
-                { label: "Naval (azul profundo)", value: "naval" },
-                { label: "Vinho (bordô)", value: "vinho" },
-                { label: "Oliva (verde terroso)", value: "oliva" },
-                { label: "Bronze (dourado escuro)", value: "bronze" },
+                { label: "🟦 Oceano — fundo azul-claro", value: "oceano" },
+                { label: "🟩 Floresta — fundo verde-claro", value: "floresta" },
+                { label: "🟧 Âmbar — fundo creme quente", value: "ambar" },
+                { label: "🟪 Violeta — fundo lilás", value: "violeta" },
+                { label: "⬛ Grafite — fundo neutro", value: "grafite" },
+                { label: "🩷 Rosa — fundo rosa-pálido", value: "rosa" },
+                { label: "🩵 Petróleo — fundo verde-água", value: "petroleo" },
+                { label: "🔷 Índigo — fundo azul-lavanda", value: "indigo" },
+                { label: "🔵 Naval — fundo azul-gelo", value: "naval" },
+                { label: "🍷 Vinho — fundo rosado", value: "vinho" },
+                { label: "🫒 Oliva — fundo verde-azeitona", value: "oliva" },
+                { label: "🟨 Bronze — fundo dourado-pálido", value: "bronze" },
+                { label: "⬜ Branco — fundo branco-puro, destaques pretos", value: "branco" },
+                { label: "◼️ Preto — fundo preto-puro, destaques brancos", value: "preto" },
               ]
             default: "oceano"
+            hint: "Cada paleta define o fundo principal e os destaques que combinam com ele, em modo claro e escuro. O quadrado colorido é a amostra."
           - label: "Modo de cor"
             name: "mode"
             widget: "select"

@@ -7,7 +7,7 @@ sem servidor de aplicação e sem mensalidades obrigatórias:
 - **Decap CMS** permite escrever e configurar tudo pelo navegador, com login
   pelo GitHub.
 - **Cloudflare Pages** constrói e publica o site a cada `git push`.
-- **10 templates modernos** e **12 paletas de cor** escolhidos no CMS.
+- **10 templates modernos** e **14 paletas de cor** escolhidos no CMS.
 - **Comentários próprios** (Cusdis auto-hospedado): os dados ficam consigo.
 - **Configuração guiada** com um único comando.
 
@@ -116,7 +116,7 @@ Tudo o que se segue está em `_data/theme.yml` e é editável no CMS.
 | Opção | Valores | Efeito |
 | --- | --- | --- |
 | `template` | `aurora`, `magazine`, `portfolio`, `studio`, `journal`, `split`, `grid`, `gallery`, `minimal`, `timeline` | Estrutura das páginas |
-| `palette` | `oceano`, `floresta`, `ambar`, `violeta`, `grafite`, `rosa`, `petroleo`, `indigo`, `naval`, `vinho`, `oliva`, `bronze` | Cor de destaque |
+| `palette` | `oceano`, `floresta`, `ambar`, `violeta`, `grafite`, `rosa`, `petroleo`, `indigo`, `naval`, `vinho`, `oliva`, `bronze`, `branco`, `preto` | Fundo principal e destaques que combinam com ele (claro e escuro) |
 | `accent` | qualquer hex, ex. `#ff5c35` | Substitui a cor da paleta |
 | `mode` | `auto`, `light`, `dark` | Modo de cor inicial (o visitante pode alternar) |
 | `radius` | `sharp`, `soft`, `round` | Cantos dos cartões e imagens |
@@ -133,10 +133,27 @@ Tudo o que se segue está em `_data/theme.yml` e é editável no CMS.
 | `image_zoom` | `true` / `false` | Ampliar imagens ao clicar |
 | `comments_default` | `true` / `false` | Comentários ligados por omissão |
 
+Duas páginas ajudam a escolher: **`/paletas/`** mostra cada paleta com amostras
+reais (fundo, superfície, etiqueta e destaque, com os valores em hexadecimal);
+**`/pre-visualizacao/`** mostra os dez templates e deixa trocar de paleta e de
+modo imediatamente, sem publicar nada. A segunda fica fora do menu, fora do
+sitemap e com `noindex`, e chega-se a ela pelo gestor de conteúdos. O bloco das
+amostras entra por omissão definida em `_config.yml` (chave `include`), por isso
+guardar a página no CMS nunca lho tira nem lhe muda o layout.
+
+As paletas deixam de ser só uma cor de destaque sobre branco ou preto: cada
+uma tem o seu **fundo principal**, superfícies, texto e **destaques que
+combinam com esse fundo**, tanto no modo claro como no escuro. O catálogo
+completo está em `_data/palettes.yml`; no CMS cada paleta mostra um quadrado
+colorido (a amostra) antes do nome.
+
 As seis paletas originais cobrem os casos mais vivos (`rosa`, `ambar`,
-`violeta`); as seis novas são tons mais sóbrios, para uso profissional:
+`violeta`); as seis seguintes são tons mais sóbrios, para uso profissional:
 `petroleo` (verde-azulado), `indigo` (azul-violeta), `naval` (azul profundo),
-`vinho` (bordô), `oliva` (verde terroso) e `bronze` (dourado escuro).
+`vinho` (bordô), `oliva` (verde terroso) e `bronze` (dourado escuro). Duas são
+a preto e branco: `branco` (fundo branco-puro com destaques pretos) e `preto`
+(fundo preto-puro com destaques brancos), cada uma com as versões clara e
+escura.
 
 Outros ficheiros de configuração:
 
@@ -152,8 +169,9 @@ Quer outro template? Copie `styles/templates/minimal.css`, crie
 `_includes/home/o-seu-nome.html` e acrescente o nome em cinco sítios:
 `admin/config.yml` (opções do CMS), `tools/setup.mjs` (`TEMPLATES`),
 `_includes/head.html` e `_layouts/blog.html` (um `{%- when "o-seu-nome" -%}`
-em cada) e `_data/theme.yml` (comentário). Uma paleta nova é só um `when` em
-`_includes/theme-tokens.html`, a opção no CMS e o nome em `tools/setup.mjs`.
+em cada) e `_data/theme.yml` (comentário). Uma paleta nova é um bloco em `_data/palettes.yml`, a opção no CMS e o nome
+em `tools/setup.mjs`. O `_includes/theme-tokens.html` lê o catálogo e injeta
+os tokens; não é preciso mexer em CSS.
 
 ## Comentários
 

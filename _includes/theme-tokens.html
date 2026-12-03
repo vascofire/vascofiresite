@@ -1,48 +1,18 @@
 {%- assign t = site.data.theme -%}
-{%- assign pal = t.palette | default: "oceano" -%}
+{%- assign pal_key = t.palette | default: "oceano" -%}
+{%- assign pal = site.data.palettes[pal_key] | default: site.data.palettes.oceano -%}
+{%- assign light = pal.light -%}
+{%- assign dark = pal.dark -%}
 
-{%- case pal -%}
-  {%- when "floresta" -%}
-    {%- assign accent = "#15803d" -%}
-    {%- assign accent_strong = "#166534" -%}
-  {%- when "ambar" -%}
-    {%- assign accent = "#d97706" -%}
-    {%- assign accent_strong = "#b45309" -%}
-  {%- when "violeta" -%}
-    {%- assign accent = "#7c3aed" -%}
-    {%- assign accent_strong = "#6d28d9" -%}
-  {%- when "grafite" -%}
-    {%- assign accent = "#334155" -%}
-    {%- assign accent_strong = "#1e293b" -%}
-  {%- when "rosa" -%}
-    {%- assign accent = "#db2777" -%}
-    {%- assign accent_strong = "#be185d" -%}
-  {%- when "petroleo" -%}
-    {%- assign accent = "#0f766e" -%}
-    {%- assign accent_strong = "#115e59" -%}
-  {%- when "indigo" -%}
-    {%- assign accent = "#4f46e5" -%}
-    {%- assign accent_strong = "#4338ca" -%}
-  {%- when "naval" -%}
-    {%- assign accent = "#1e3a8a" -%}
-    {%- assign accent_strong = "#1e40af" -%}
-  {%- when "vinho" -%}
-    {%- assign accent = "#9f1239" -%}
-    {%- assign accent_strong = "#881337" -%}
-  {%- when "oliva" -%}
-    {%- assign accent = "#4d7c0f" -%}
-    {%- assign accent_strong = "#3f6212" -%}
-  {%- when "bronze" -%}
-    {%- assign accent = "#a16207" -%}
-    {%- assign accent_strong = "#854d0e" -%}
-  {%- else -%}
-    {%- assign accent = "#2563eb" -%}
-    {%- assign accent_strong = "#1d4ed8" -%}
-{%- endcase -%}
-
+{%- assign accent_light = light.accent -%}
+{%- assign accent_light_strong = light.accent_strong -%}
+{%- assign accent_dark = dark.accent -%}
+{%- assign accent_dark_strong = dark.accent_strong -%}
 {%- if t.accent and t.accent != "" -%}
-  {%- assign accent = t.accent -%}
-  {%- assign accent_strong = t.accent -%}
+  {%- assign accent_light = t.accent -%}
+  {%- assign accent_light_strong = t.accent -%}
+  {%- assign accent_dark = t.accent -%}
+  {%- assign accent_dark_strong = t.accent -%}
 {%- endif -%}
 
 {%- case t.radius -%}
@@ -64,8 +34,16 @@
 
 <style>
   :root {
-    --accent: {{ accent }};
-    --accent-strong: {{ accent_strong }};
+    --bg: {{ light.bg }};
+    --surface: {{ light.surface }};
+    --surface-2: {{ light.surface_2 }};
+    --text: {{ light.text }};
+    --muted: {{ light.muted }};
+    --border: {{ light.border }};
+    --code-bg: {{ light.code_bg }};
+    --accent: {{ accent_light }};
+    --accent-strong: {{ accent_light_strong }};
+    --accent-on: {{ light.accent_on }};
     --font-body: {{ bf.stack }};
     --font-head: {{ hf.stack }};
     --radius: {{ radius }};
@@ -73,5 +51,35 @@
     --wrap: {{ wrap }};
     --hero-h: {{ hero_h }};
     --nav-h: {{ nav_h }};
+  }
+
+  html[data-mode="dark"] {
+    color-scheme: dark;
+    --bg: {{ dark.bg }};
+    --surface: {{ dark.surface }};
+    --surface-2: {{ dark.surface_2 }};
+    --text: {{ dark.text }};
+    --muted: {{ dark.muted }};
+    --border: {{ dark.border }};
+    --code-bg: {{ dark.code_bg }};
+    --accent: {{ accent_dark }};
+    --accent-strong: {{ accent_dark_strong }};
+    --accent-on: {{ dark.accent_on }};
+  }
+
+  @media (prefers-color-scheme: dark) {
+    html[data-mode="auto"] {
+      color-scheme: dark;
+      --bg: {{ dark.bg }};
+      --surface: {{ dark.surface }};
+      --surface-2: {{ dark.surface_2 }};
+      --text: {{ dark.text }};
+      --muted: {{ dark.muted }};
+      --border: {{ dark.border }};
+      --code-bg: {{ dark.code_bg }};
+      --accent: {{ accent_dark }};
+      --accent-strong: {{ accent_dark_strong }};
+      --accent-on: {{ dark.accent_on }};
+    }
   }
 </style>
