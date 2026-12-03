@@ -17,6 +17,7 @@
       <button type="button" data-preview-mode="dark">Escuro</button>
     </div>
     <p class="prev__current">A ver: <strong data-preview-current>—</strong></p>
+    <p class="prev__note">Os links das amostras estão desativados.</p>
   </div>
 
   <div class="prev__list">
@@ -28,7 +29,7 @@
       <div class="prev__head">
         <h2 class="prev__title">{{ label }}</h2>
         <code class="prev__key">{{ key }}</code>
-        <a class="prev__open" href="{{ '/pre-visualizacao/template/' | relative_url }}?t={{ key }}" data-preview-open="{{ key }}" data-preview-href="{{ '/pre-visualizacao/template/' | relative_url }}" target="_blank" rel="noopener">Abrir em nova janela <span aria-hidden="true">↗</span></a>
+        <a class="prev__open" href="{{ '/pre-visualizacao/template/' | relative_url }}?t={{ key }}" data-preview-open="{{ key }}" data-preview-href="{{ '/pre-visualizacao/template/' | relative_url }}" target="_blank" rel="noopener" data-preview-live>Abrir em nova janela <span aria-hidden="true">↗</span></a>
       </div>
 
       <div class="prev__frame" data-preview-static>

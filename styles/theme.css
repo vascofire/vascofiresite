@@ -770,6 +770,7 @@ main { display: block; }
 .prev__modes button[aria-pressed="true"] { background: var(--surface-2); color: var(--text); }
 .prev__current { margin-left: auto; font-size: .72rem; color: var(--muted); }
 .prev__current strong { color: var(--text); font-weight: 600; }
+.prev__note { font-size: .64rem; color: var(--muted); }
 
 .prev__list {
   display: flex;

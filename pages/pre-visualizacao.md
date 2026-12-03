@@ -7,6 +7,7 @@ show: false
 noindex: true
 body_class: "tpl-preview"
 hide_theme_toggle: true
+preview_static: true
 sitemap: false
 ---
 
