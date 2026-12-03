@@ -857,6 +857,8 @@ main { display: block; }
 }
 .prev__window-bar .prev__modes button { padding: .22rem .6rem; }
 .prev__window-back { margin-left: auto; }
+/* nota da barra da janela: passa a ter linha própria quando não cabe */
+.prev__note--window { flex: 0 1 auto; max-width: 100%; }
 .prev__window [hidden] { display: none !important; }
 .layout-preview .nav { position: relative; }
 
