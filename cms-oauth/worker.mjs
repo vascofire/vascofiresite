@@ -99,7 +99,7 @@ async function finishAuth(url, env) {
     provider: "github",
   })}`;
 
-  return new Response(messagePage(message, allowedOrigins(env)[0] || "*"), {
+  return new Response(messagePage(message, allowedOrigins(env)), {
     headers: {
       "content-type": "text/html; charset=utf-8",
       "cache-control": "no-store",
@@ -107,25 +107,38 @@ async function finishAuth(url, env) {
   });
 }
 
-function messagePage(message, target) {
+function messagePage(message, origins) {
   const payload = JSON.stringify(message).replace(/</g, "\\u003c");
+  const allowed = JSON.stringify(origins);
 
   // O Decap CMS só começa a aceitar o token depois de a janela do CMS lhe
   // responder ao handshake "authorizing:github". Sem esse primeiro recado o
   // pop-up diz "Sessão iniciada" mas a janela do CMS fica no botão de login.
+  // Aceitamos qualquer origem configurada em ALLOWED_ORIGINS (ex.: o domínio
+  // principal e o domínio *.pages.dev) para o login funcionar em ambos.
   return `<!doctype html>
 <html lang="pt">
 <head><meta charset="utf-8"><title>Sessão iniciada</title></head>
 <body>
 <p>Sessão iniciada no GitHub. Pode fechar esta janela.</p>
 <script>
-  function send() {
-    if (!window.opener) return;
-    window.opener.postMessage("authorizing:github", ${JSON.stringify(target)});
-    window.opener.postMessage(${payload}, ${JSON.stringify(target)});
-  }
-  window.addEventListener("message", send);
-  send();
+  (function () {
+    var allowed = ${allowed};
+    function isAllowed(origin) {
+      return allowed.length === 0 || allowed.indexOf(origin) !== -1;
+    }
+    function receiveMessage(message) {
+      if (!window.opener) return;
+      if (!isAllowed(message.origin)) return;
+      if (message.data !== "authorizing:github") return;
+      window.removeEventListener("message", receiveMessage, false);
+      window.opener.postMessage(${payload}, message.origin);
+    }
+    window.addEventListener("message", receiveMessage, false);
+    if (window.opener) {
+      window.opener.postMessage("authorizing:github", "*");
+    }
+  })();
 </script>
 </body>
 </html>`;
