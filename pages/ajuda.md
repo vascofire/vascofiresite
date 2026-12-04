@@ -191,6 +191,8 @@ Identidade do site e cabeçalho. É o grupo com mais impacto visual.
 | **Altura da barra de navegação** | Compacta (56px), Normal (64px) ou Ampla (76px). |
 | **Tipo de barra de navegação** | Barra completa, flutuante, minimal (sem fundo) ou cápsula (links com fundo). |
 | **Cor da barra de navegação** | Padrão da paleta, cor única ou degradê de duas cores. |
+| **Arredondamento da barra** | Padrão, sem arredondamento, 10px, 18px, 26px ou cápsula. Nota-se mais na barra flutuante. |
+| **Sombra da barra** | Padrão (só a flutuante), sem sombra, suave, média ou forte. |
 | **Cor da barra / Segunda cor do degradê** | Cores usadas por cor única ou degradê. |
 | **Cor do texto na barra** | Opcional; vazio mantém a cor da paleta. |
 | **Fixe a navegação no topo?** | Se ligado, o menu acompanha a leitura. |

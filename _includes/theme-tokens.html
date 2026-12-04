@@ -45,6 +45,23 @@
 {%- endif -%}
 {%- assign nav_text = s.navbar_text | default: "" -%}
 
+{%- assign nav_radius = "" -%}
+{%- case s.navbar_radius -%}
+  {%- when "sharp" -%}{%- assign nav_radius = "0px" -%}
+  {%- when "small" -%}{%- assign nav_radius = "10px" -%}
+  {%- when "medium" -%}{%- assign nav_radius = "18px" -%}
+  {%- when "large" -%}{%- assign nav_radius = "26px" -%}
+  {%- when "pill" -%}{%- assign nav_radius = "999px" -%}
+{%- endcase -%}
+
+{%- assign nav_shadow = "" -%}
+{%- case s.navbar_shadow -%}
+  {%- when "none" -%}{%- assign nav_shadow = "none" -%}
+  {%- when "soft" -%}{%- assign nav_shadow = "0 6px 18px color-mix(in srgb, #000 12%, transparent)" -%}
+  {%- when "medium" -%}{%- assign nav_shadow = "0 10px 30px color-mix(in srgb, #000 20%, transparent)" -%}
+  {%- when "strong" -%}{%- assign nav_shadow = "0 18px 46px color-mix(in srgb, #000 32%, transparent)" -%}
+{%- endcase -%}
+
 <style>
   :root {
     --bg: {{ light.bg }};
@@ -70,6 +87,12 @@
     --nav-muted: color-mix(in srgb, {{ nav_text }} 76%, transparent);
     --nav-hover-bg: color-mix(in srgb, {{ nav_text }} 14%, transparent);
     --nav-accent: {{ nav_text }};
+    {%- endif %}
+    {%- if nav_radius != "" %}
+    --nav-radius: {{ nav_radius }};
+    {%- endif %}
+    {%- if nav_shadow != "" %}
+    --nav-shadow: {{ nav_shadow }};
     {%- endif %}
   }
 

@@ -83,12 +83,53 @@
     html.style.colorScheme = mode
   }
 
+  /* A barra de menus também se pode experimentar sem guardar nada: o gestor
+     de conteúdos abre esta página com ?nav=floating&navmode=gradient&... e
+     nós aplicamos essas escolhas só aqui (ver admin/preview.js). */
+  var NAV_LAYOUTS = ['bar', 'floating', 'minimal', 'pill']
+
+  function applyNavOverrides() {
+    var layout = param('nav')
+    var nav = document.querySelector('.nav')
+    if (nav && NAV_LAYOUTS.indexOf(layout) !== -1) {
+      NAV_LAYOUTS.forEach(function (name) { nav.classList.remove('nav--' + name) })
+      nav.classList.add('nav--' + layout)
+    }
+
+    var html = document.documentElement
+    var mode = param('navmode')
+    var from = param('navc1')
+    var to = param('navc2')
+    var navText = param('navtext')
+    var radius = param('navr')
+    var shadow = param('navs')
+
+    if (mode === 'solid' && from) {
+      html.style.setProperty('--nav-bg', from)
+    } else if (mode === 'gradient' && (from || to)) {
+      html.style.setProperty('--nav-bg', 'linear-gradient(90deg, ' + (from || to) + ', ' + (to || from) + ')')
+    } else if (mode === 'palette') {
+      html.style.removeProperty('--nav-bg')
+    }
+
+    if (navText) {
+      html.style.setProperty('--nav-text', navText)
+      html.style.setProperty('--nav-muted', 'color-mix(in srgb, ' + navText + ' 76%, transparent)')
+      html.style.setProperty('--nav-hover-bg', 'color-mix(in srgb, ' + navText + ' 14%, transparent)')
+      html.style.setProperty('--nav-accent', navText)
+    }
+
+    if (radius) html.style.setProperty('--nav-radius', radius)
+    if (shadow) html.style.setProperty('--nav-shadow', shadow)
+  }
+
   window.PreviewTheme = {
     load: load,
     resolve: resolve,
     resolveMode: resolveMode,
     apply: apply,
-    templateKey: templateKey
+    templateKey: templateKey,
+    applyNavOverrides: applyNavOverrides
   }
 
   /* Primeira pintura: a paleta e o modo do endereço, ou os do site. */
@@ -111,4 +152,10 @@
 
   document.addEventListener('click', blockSampleNavigation)
   document.addEventListener('auxclick', blockSampleNavigation)
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', applyNavOverrides)
+  } else {
+    applyNavOverrides()
+  }
 })()

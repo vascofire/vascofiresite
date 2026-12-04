@@ -19,6 +19,8 @@ navbar_color_mode: palette
 navbar_color: ""
 navbar_color_to: ""
 navbar_text: ""
+navbar_radius: default
+navbar_shadow: default
 fixednavbar: true
 upzoom: true
 cta_label: Ler os artigos

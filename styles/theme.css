@@ -171,6 +171,7 @@ main { display: block; }
   color: var(--nav-text, var(--text));
   backdrop-filter: blur(12px);
   border-bottom: 1px solid var(--border);
+  box-shadow: var(--nav-shadow, none);
 }
 .nav--fixed { position: sticky; top: 0; }
 
@@ -179,10 +180,12 @@ main { display: block; }
 .nav--floating {
   width: calc(100% - 2rem);
   max-width: calc(var(--wrap, 1080px) + 3rem);
-  margin: .75rem auto 0;
+  /* margem inferior: a barra flutuante deixa de tocar na imagem ou no
+     cabeçalho que vem logo a seguir */
+  margin: .75rem auto 1.25rem;
   border-bottom: 0;
-  border-radius: var(--radius-lg, 20px);
-  box-shadow: 0 10px 30px color-mix(in srgb, #000 18%, transparent);
+  border-radius: var(--nav-radius, var(--radius-lg, 20px));
+  box-shadow: var(--nav-shadow, 0 10px 30px color-mix(in srgb, #000 18%, transparent));
 }
 .nav--minimal {
   background: transparent;

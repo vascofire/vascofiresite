@@ -27,7 +27,15 @@
     ? Array.prototype.map.call(templateSelect.options, function (option) { return option.value })
     : []
 
-  var key = window.PreviewTheme.templateKey(templateKeys[0])
+  /* Sem ?t no endereço, a janela abre com o template do site (a classe
+     tpl-* que o layout já pôs no <body>), e não com o primeiro da lista. */
+  var siteTemplate = ''
+  Array.prototype.slice.call(document.body.classList).forEach(function (cls) {
+    if (cls.indexOf('tpl-') === 0) siteTemplate = cls.slice(4)
+  })
+  var key = window.PreviewTheme.templateKey(
+    templateKeys.indexOf(siteTemplate) !== -1 ? siteTemplate : templateKeys[0]
+  )
   if (templateKeys.indexOf(key) === -1) key = templateKeys[0]
 
   var palKey = params.get('palette') || catalog.palette

@@ -135,7 +135,9 @@ collections:
     name: "settings"
     description: "Definições globais do site: identidade, aspeto visual, comentários e redes sociais. Altere aqui o template, a paleta de cores, o tipo de letra e outros detalhes do visual."
     editor:
-      preview: false
+      # a pré-visualização é substituída por uma janela com o site real
+      # (ver admin/preview.js)
+      preview: true
     files:
       # ------------------------------------------------------------ Geral
       - label: "Geral"
@@ -265,6 +267,33 @@ collections:
             widget: "color"
             required: false
             hint: "Opcional. Vazio mantém a cor do texto da paleta."
+          - label: "Arredondamento da barra"
+            name: "navbar_radius"
+            widget: "select"
+            options:
+              [
+                { label: "Padrão (segue o tema)", value: "default" },
+                { label: "Sem arredondamento", value: "sharp" },
+                { label: "Pequeno (10px)", value: "small" },
+                { label: "Médio (18px)", value: "medium" },
+                { label: "Grande (26px)", value: "large" },
+                { label: "Cápsula", value: "pill" },
+              ]
+            default: "default"
+            hint: "Nota-se sobretudo na barra flutuante; use o ícone do olho para ver o resultado sem guardar."
+          - label: "Sombra da barra"
+            name: "navbar_shadow"
+            widget: "select"
+            options:
+              [
+                { label: "Padrão (só a barra flutuante)", value: "default" },
+                { label: "Sem sombra", value: "none" },
+                { label: "Suave", value: "soft" },
+                { label: "Média", value: "medium" },
+                { label: "Forte", value: "strong" },
+              ]
+            default: "default"
+            hint: "Uma sombra suave separa a barra do conteúdo quando ela é fixa."
           - label: "Fixe a navegação no topo?"
             name: "fixednavbar"
             widget: "boolean"
