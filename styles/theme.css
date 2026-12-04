@@ -167,11 +167,35 @@ main { display: block; }
 .nav {
   position: relative;
   z-index: 50;
-  background: color-mix(in srgb, var(--bg) 88%, transparent);
+  background: var(--nav-bg, color-mix(in srgb, var(--bg) 88%, transparent));
+  color: var(--nav-text, var(--text));
   backdrop-filter: blur(12px);
   border-bottom: 1px solid var(--border);
 }
 .nav--fixed { position: sticky; top: 0; }
+
+/* Tipos de barra: flutuante, minimal e cápsula. A barra completa (bar) é
+   o desenho de base. */
+.nav--floating {
+  width: calc(100% - 2rem);
+  max-width: calc(var(--wrap, 1080px) + 3rem);
+  margin: .75rem auto 0;
+  border-bottom: 0;
+  border-radius: var(--radius-lg, 20px);
+  box-shadow: 0 10px 30px color-mix(in srgb, #000 18%, transparent);
+}
+.nav--minimal {
+  background: transparent;
+  backdrop-filter: none;
+  border-bottom: 0;
+}
+.nav--pill .nav__link { padding: .4rem .85rem; border-radius: 999px; }
+.nav--pill .nav__link::after { display: none; }
+.nav--pill .nav__link:hover,
+.nav--pill .nav__link.is-active {
+  background: var(--nav-hover-bg, var(--surface-2));
+  color: var(--nav-text, var(--text));
+}
 
 .nav__inner {
   min-height: var(--nav-h, 64px);
@@ -200,7 +224,7 @@ main { display: block; }
 }
 .nav__link {
   font-size: .88rem;
-  color: var(--muted);
+  color: var(--nav-muted, var(--muted));
   position: relative;
   padding: .35rem 0;
   white-space: nowrap;
@@ -209,12 +233,12 @@ main { display: block; }
 .nav__link::after {
   content: "";
   position: absolute; left: 0; bottom: 0; height: 1px; width: 0;
-  background: var(--accent);
+  background: var(--nav-accent, var(--accent));
   transition: width .25s var(--ease);
 }
-.nav__link:hover, .nav__link.is-active { color: var(--text); }
+.nav__link:hover, .nav__link.is-active { color: var(--nav-text, var(--text)); }
 .nav__link:hover::after, .nav__link.is-active::after { width: 100%; }
-.nav__link--muted { color: var(--muted); opacity: .8; }
+.nav__link--muted { color: var(--nav-muted, var(--muted)); opacity: .8; }
 
 .nav__actions { display: flex; align-items: center; gap: .25rem; margin-left: 1rem; }
 
@@ -225,11 +249,11 @@ main { display: block; }
   border: 0;
   border-radius: 999px;
   background: transparent;
-  color: var(--muted);
+  color: var(--nav-muted, var(--muted));
   cursor: pointer;
   transition: background .2s var(--ease), color .2s var(--ease);
 }
-.icon-btn:hover { background: var(--surface-2); color: var(--text); }
+.icon-btn:hover { background: var(--nav-hover-bg, var(--surface-2)); color: var(--nav-text, var(--text)); }
 .nav__toggle { display: none; }
 
 /* ---------- Hero ---------- */

@@ -189,6 +189,10 @@ Identidade do site e cabeçalho. É o grupo com mais impacto visual.
 | **Cor do texto sobre a imagem** | Cor do título e da frase do cabeçalho; ajuste ao fundo da fotografia. |
 | **Altura do cabeçalho** | Baixo (40vh), Médio (52vh), Alto (70vh) ou ecrã inteiro (100vh). |
 | **Altura da barra de navegação** | Compacta (56px), Normal (64px) ou Ampla (76px). |
+| **Tipo de barra de navegação** | Barra completa, flutuante, minimal (sem fundo) ou cápsula (links com fundo). |
+| **Cor da barra de navegação** | Padrão da paleta, cor única ou degradê de duas cores. |
+| **Cor da barra / Segunda cor do degradê** | Cores usadas por cor única ou degradê. |
+| **Cor do texto na barra** | Opcional; vazio mantém a cor da paleta. |
 | **Fixe a navegação no topo?** | Se ligado, o menu acompanha a leitura. |
 | **Ampliar imagens ao clicar?** | Abre as imagens numa camada maior (*lightbox*). |
 | **Botão do cabeçalho** | Texto do botão sobre o cabeçalho. Vazio esconde o botão. |

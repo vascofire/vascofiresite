@@ -6,9 +6,9 @@
   {%- if item.siteurl -%}{%- assign menu_urls = menu_urls | append: item.siteurl | append: "|" -%}{%- endif -%}
 {%- endfor -%}
 
-<header class="nav{% if s.fixednavbar %} nav--fixed{% endif %}">
+<header class="nav nav--{{ s.navbar_layout | default: 'bar' }}{% if s.fixednavbar %} nav--fixed{% endif %}">
   <div class="wrap nav__inner">
-    <a class="brand" href="{{ '/' | relative_url }}" aria-label="{{ s.title }}">
+    <a class="brand" href="{{ '/' | relative_url }}" aria-label="{{ s.title }}" data-preview-live>
       {%- if s.logo and s.logo != "" -%}
       <img class="brand__logo" src="{{ s.logo | relative_url }}" alt="" width="34" height="34">
       {%- endif -%}
@@ -16,7 +16,7 @@
     </a>
 
     <nav class="nav__menu" id="site-menu" aria-label="{{ ui.menu | default: 'Menu' }}">
-      <a class="nav__link{% if page.url == '/' %} is-active{% endif %}" href="{{ '/' | relative_url }}">{{ ui.home }}</a>
+      <a class="nav__link{% if page.url == '/' %} is-active{% endif %}" href="{{ '/' | relative_url }}" data-preview-live>{{ ui.home }}</a>
 
       {%- for item in s.items -%}
         {%- if item.name and item.siteurl -%}

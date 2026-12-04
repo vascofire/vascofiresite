@@ -29,8 +29,21 @@
 
 {%- assign bf = site.data.fonts.fonts[t.font_body] | default: site.data.fonts.fonts.inter -%}
 {%- assign hf = site.data.fonts.fonts[t.font_headings] | default: bf -%}
-{%- assign hero_h = site.data.settings.bannerheight | default: "52vh" -%}
-{%- assign nav_h = site.data.settings.navbarheight | default: "64px" -%}
+{%- assign s = site.data.settings -%}
+{%- assign hero_h = s.bannerheight | default: "52vh" -%}
+{%- assign nav_h = s.navbarheight | default: "64px" -%}
+
+{%- assign nav_mode = s.navbar_color_mode | default: "palette" -%}
+{%- assign nav_bg = "color-mix(in srgb, var(--bg) 88%, transparent)" -%}
+{%- if nav_mode == "solid" and s.navbar_color and s.navbar_color != "" -%}
+  {%- assign nav_bg = s.navbar_color -%}
+{%- endif -%}
+{%- if nav_mode == "gradient" -%}
+  {%- assign nav_from = s.navbar_color | default: accent_light -%}
+  {%- assign nav_to = s.navbar_color_to | default: accent_light_strong -%}
+  {%- assign nav_bg = "linear-gradient(90deg, " | append: nav_from | append: ", " | append: nav_to | append: ")" -%}
+{%- endif -%}
+{%- assign nav_text = s.navbar_text | default: "" -%}
 
 <style>
   :root {
@@ -51,6 +64,13 @@
     --wrap: {{ wrap }};
     --hero-h: {{ hero_h }};
     --nav-h: {{ nav_h }};
+    --nav-bg: {{ nav_bg }};
+    {%- if nav_text != "" %}
+    --nav-text: {{ nav_text }};
+    --nav-muted: color-mix(in srgb, {{ nav_text }} 76%, transparent);
+    --nav-hover-bg: color-mix(in srgb, {{ nav_text }} 14%, transparent);
+    --nav-accent: {{ nav_text }};
+    {%- endif %}
   }
 
   html[data-mode="dark"] {

@@ -227,6 +227,44 @@ collections:
                 { label: "Ampla (76px)", value: "76px" },
               ]
             default: "64px"
+          - label: "Tipo de barra de navegação"
+            name: "navbar_layout"
+            widget: "select"
+            options:
+              [
+                { label: "Barra completa", value: "bar" },
+                { label: "Flutuante (arredondada com sombra)", value: "floating" },
+                { label: "Minimal (sem fundo)", value: "minimal" },
+                { label: "Cápsula (links com fundo)", value: "pill" },
+              ]
+            default: "bar"
+            hint: "Muda o desenho da barra; o conteúdo do menu é o mesmo."
+          - label: "Cor da barra de navegação"
+            name: "navbar_color_mode"
+            widget: "select"
+            options:
+              [
+                { label: "Padrão da paleta", value: "palette" },
+                { label: "Cor única", value: "solid" },
+                { label: "Degradê de duas cores", value: "gradient" },
+              ]
+            default: "palette"
+            hint: "O padrão segue a paleta. Escolha cor única ou degradê para usar as cores abaixo."
+          - label: "Cor da barra"
+            name: "navbar_color"
+            widget: "color"
+            required: false
+            hint: "Usada em cor única e como primeira cor do degradê."
+          - label: "Segunda cor do degradê"
+            name: "navbar_color_to"
+            widget: "color"
+            required: false
+            hint: "Só se aplica ao degradê de duas cores."
+          - label: "Cor do texto na barra"
+            name: "navbar_text"
+            widget: "color"
+            required: false
+            hint: "Opcional. Vazio mantém a cor do texto da paleta."
           - label: "Fixe a navegação no topo?"
             name: "fixednavbar"
             widget: "boolean"
