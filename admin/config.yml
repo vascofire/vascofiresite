@@ -41,7 +41,7 @@ collections:
     sortable_fields: ["date", "title"]
     fields:
       - { label: "Layout", name: "layout", widget: "hidden", default: "post" }
-      - { label: "Título", name: "title", widget: "string" }
+      - { label: "Título", name: "title", widget: "string", hint: "Título do artigo, aparece no topo e nas listagens." }
       - {
           label: "Subtítulo",
           name: "subtitle",
@@ -49,7 +49,7 @@ collections:
           required: false,
           hint: "Uma linha de apoio que aparece por baixo do título, mais pequena e em itálico.",
         }
-      - { label: "Data de publicação", name: "date", widget: "datetime" }
+      - { label: "Data de publicação", name: "date", widget: "datetime", hint: "Data em que o artigo é publicado." }
       - {
           label: "Imagem de destaque",
           name: "image",
@@ -100,17 +100,17 @@ collections:
     slug: "{{slug}}"
     description: "Páginas fixas do site, como Sobre, Contactos ou outras que não são artigos. Crie ou edite o conteúdo de cada página."
     fields:
-      - { label: "Título", name: "title", widget: "string" }
-      - { label: "Subtítulo", name: "subtitle", widget: "string", required: false }
+      - { label: "Título", name: "title", widget: "string", hint: "Título da página, aparece no topo e no menu." }
+      - { label: "Subtítulo", name: "subtitle", widget: "string", required: false, hint: "Uma linha de apoio que aparece por baixo do título." }
       - { label: "Permalink", name: "permalink", widget: "string", hint: "Endereço da página no site. Ex.: /about/ (com barras no início e no fim)." }
       - { label: "Data", name: "date", widget: "datetime", required: false }
-      - { label: "Imagem de topo", name: "image", widget: "image", required: false }
+      - { label: "Imagem de topo", name: "image", widget: "image", required: false, hint: "Imagem que aparece no topo da página." }
       - {
           label: "Mostrar no menu?",
           name: "show",
           widget: "boolean",
           default: false,
-          hint: "Se ligado, o link aparece no menu do topo.",
+          hint: "Se ligado, o link aparece no menu do topo da página.",
         }
       - { label: "Corpo", name: "body", widget: "markdown" }
       - { label: "Layout", name: "layout", widget: "hidden", default: "page" }
@@ -150,6 +150,7 @@ collections:
             name: "tagline"
             widget: "string"
             required: false
+            hint: "Frase curta que aparece por baixo do nome do site."
           - label: "Descrição"
             name: "description"
             widget: "text"
@@ -159,6 +160,7 @@ collections:
             name: "author"
             widget: "string"
             required: false
+            hint: "Nome do autor do site, usado nos artigos e metadados."
           - label: "Biografia do autor"
             name: "author_bio"
             widget: "text"
@@ -168,6 +170,7 @@ collections:
             name: "author_image"
             widget: "image"
             required: false
+            hint: "Fotografia do autor, aparece nos artigos e na página Sobre."
           - label: "Texto do rodapé"
             name: "footer_text"
             widget: "string"
@@ -176,6 +179,7 @@ collections:
             name: "logo"
             widget: "image"
             required: false
+            hint: "Imagem do logótipo do site, aparece no topo da página."
           - label: "Favicon"
             name: "favicon"
             widget: "image"
@@ -190,15 +194,18 @@ collections:
             name: "header_text"
             widget: "string"
             required: false
+            hint: "Título grande que aparece sobre a imagem do cabeçalho."
           - label: "Frase por baixo do título"
             name: "header_sub"
             widget: "string"
             required: false
+            hint: "Subtítulo que aparece por baixo do título do cabeçalho."
           - label: "Cor do texto sobre a imagem"
             name: "header_text_color"
             widget: "color"
             default: "#ffffff"
             required: false
+            hint: "Cor do texto que aparece sobre a imagem do cabeçalho."
           - label: "Altura do cabeçalho"
             name: "bannerheight"
             widget: "select"
@@ -245,8 +252,8 @@ collections:
             required: false
             hint: "Até 5 ligações. As páginas com 'Mostrar no menu' ligado aparecem a seguir."
             fields:
-              - { label: "Nome", name: "name", widget: "string" }
-              - { label: "Ligação", name: "siteurl", widget: "string" }
+              - { label: "Nome", name: "name", widget: "string", hint: "Nome que aparece no menu." }
+              - { label: "Ligação", name: "siteurl", widget: "string", hint: "Endereço da página ou link externo." }
               - {
                   label: "Abrir noutro separador?",
                   name: "tab",
@@ -390,26 +397,21 @@ collections:
                 { label: "Com contorno", value: "bordered" },
               ]
             default: "soft"
-          - { label: "Mostrar tempo de leitura", name: "show_reading_time", widget: "boolean", default: true }
-          - { label: "Mostrar autor", name: "show_author", widget: "boolean", default: true }
-          - { label: "Mostrar temas", name: "show_tags", widget: "boolean", default: true }
-          - { label: "Mostrar botões de partilha", name: "show_share", widget: "boolean", default: true }
-          - { label: "Mostrar artigos relacionados", name: "show_related", widget: "boolean", default: true }
-          - { label: "Barra de progresso de leitura", name: "show_progress", widget: "boolean", default: true }
-          - { label: "Ampliar imagens (lightbox)", name: "image_zoom", widget: "boolean", default: true }
-          - {
-              label: "Comentários ligados por omissão",
-              name: "comments_default",
-              widget: "boolean",
-              default: true,
-            }
+          - { label: "Mostrar tempo de leitura", name: "show_reading_time", widget: "boolean", default: true, hint: "Mostra o tempo estimado de leitura nos artigos." }
+          - { label: "Mostrar autor", name: "show_author", widget: "boolean", default: true, hint: "Mostra o nome e a fotografia do autor nos artigos." }
+          - { label: "Mostrar temas", name: "show_tags", widget: "boolean", default: true, hint: "Mostra os temas (tags) associados aos artigos." }
+          - { label: "Mostrar botões de partilha", name: "show_share", widget: "boolean", default: true, hint: "Mostra botões para partilhar os artigos nas redes sociais." }
+          - { label: "Mostrar artigos relacionados", name: "show_related", widget: "boolean", default: true, hint: "Mostra artigos relacionados no fim de cada artigo." }
+          - { label: "Barra de progresso de leitura", name: "show_progress", widget: "boolean", default: true, hint: "Mostra uma barra de progresso ao ler artigos longos." }
+          - { label: "Ampliar imagens (lightbox)", name: "image_zoom", widget: "boolean", default: true, hint: "Permite ampliar as imagens dos artigos ao clicar." }
+                    - { label: "Comentários ligados por omissão", name: "comments_default", widget: "boolean", default: true, hint: "Define se os novos artigos têm comentários ligados por padrão." }
 
       # ------------------------------------------------------------ Comentários
       - label: "Comentários"
         name: "comments"
         file: "_data/comments.yml"
         fields:
-          - { label: "Ativar comentários", name: "enabled", widget: "boolean", default: true }
+          - { label: "Ativar comentários", name: "enabled", widget: "boolean", default: true, hint: "Ligue ou desligue os comentários em todo o site." }
           - label: "Servidor de comentários"
             name: "host"
             widget: "string"
@@ -439,16 +441,16 @@ collections:
         file: "_data/social.yml"
         fields:
           - { label: "Twitter / X", name: "twitter", widget: "string", required: false, hint: "Sem o @" }
-          - { label: "Instagram", name: "instagram", widget: "string", required: false }
-          - { label: "Facebook", name: "facebook", widget: "string", required: false }
-          - { label: "YouTube", name: "youtube", widget: "string", required: false }
-          - { label: "LinkedIn", name: "linkedin", widget: "string", required: false }
+          - { label: "Instagram", name: "instagram", widget: "string", required: false, hint: "Nome de utilizador (sem o @)." }
+          - { label: "Facebook", name: "facebook", widget: "string", required: false, hint: "Endereço da página do Facebook." }
+          - { label: "YouTube", name: "youtube", widget: "string", required: false, hint: "Endereço do canal do YouTube." }
+          - { label: "LinkedIn", name: "linkedin", widget: "string", required: false, hint: "Endereço do perfil do LinkedIn." }
           - { label: "GitHub", name: "github", widget: "string", required: false, hint: "utilizador/repositorio" }
-          - { label: "Pinterest", name: "pinterest", widget: "string", required: false }
-          - { label: "Tumblr", name: "tumblr", widget: "string", required: false }
-          - { label: "Flickr", name: "flickr", widget: "string", required: false }
-          - { label: "SoundCloud", name: "soundcloud", widget: "string", required: false }
-          - { label: "Email", name: "email_address", widget: "string", required: false }
+          - { label: "Pinterest", name: "pinterest", widget: "string", required: false, hint: "Endereço do perfil do Pinterest." }
+          - { label: "Tumblr", name: "tumblr", widget: "string", required: false, hint: "Endereço do blog do Tumblr." }
+          - { label: "Flickr", name: "flickr", widget: "string", required: false, hint: "Endereço do perfil do Flickr." }
+          - { label: "SoundCloud", name: "soundcloud", widget: "string", required: false, hint: "Endereço do perfil do SoundCloud." }
+          - { label: "Email", name: "email_address", widget: "string", required: false, hint: "Endereço de email para contacto." }
 
       # ------------------------------------------------------------ Partilha
       - label: "Botões de partilha"
