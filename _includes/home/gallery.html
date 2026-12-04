@@ -7,7 +7,7 @@
 {%- else -%}
   <div class="section-head" id="artigos">
     <h2>{{ ui.latest }}</h2>
-    <a class="section-head__link" href="{{ '/tags/' | relative_url }}">{{ ui.all_posts }}</a>
+    <a class="section-head__link" href="{{ '/tags/' | relative_url }}">{{ ui.all_posts }} <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
   </div>
 
   <div class="gallery">
@@ -28,7 +28,7 @@
         </p>
         <p class="plate__excerpt">{{ post.excerpt | strip_html | normalize_whitespace | truncatewords: 20 }}</p>
         {%- if t.show_tags and post.tags.size > 0 -%}
-        <p class="plate__tags">{{ post.tags | join: " · " }}</p>
+        <p class="plate__tags"><span class="plate__tags-mark" aria-hidden="true"><svg class="icon icon--sm" viewBox="0 0 24 24"><path d="M20.59 13.41l-7.17 7.17a2 2 0 0 1-2.83 0L2 12V2h10l8.59 8.59a2 2 0 0 1 0 2.82Z"/><path d="M7 7h.01"/></svg></span>{{ post.tags | join: " · " }}</p>
         {%- endif -%}
       </div>
     </article>

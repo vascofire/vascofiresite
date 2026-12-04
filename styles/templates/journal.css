@@ -30,7 +30,9 @@
   padding-top: .2rem;
 }
 .tpl-journal .entry__day { font-family: var(--font-head); font-size: 1.45rem; color: var(--text); }
-.tpl-journal .entry__month { font-size: .74rem; text-transform: uppercase; letter-spacing: .1em; margin-top: .15rem; }
+.tpl-journal .entry__month { font-size: .74rem; text-transform: uppercase; letter-spacing: .1em; margin-top: .15rem; color: var(--accent-2); }
+.tpl-journal .journal__mark { margin: 1.5rem 0 0; height: 1.5rem; }
+.tpl-journal .journal__mark svg { width: 100%; height: 100%; display: block; }
 .tpl-journal .entry__year { font-size: .7rem; opacity: .7; }
 .tpl-journal .entry__title { font-size: clamp(1.25rem, 1.1rem + .7vw, 1.6rem); letter-spacing: -.02em; }
 .tpl-journal .entry__title a:hover { color: var(--accent); }

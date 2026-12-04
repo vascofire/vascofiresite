@@ -40,7 +40,7 @@
   top: 1.35rem;
   width: 7px; height: 7px;
   border-radius: 999px;
-  background: var(--accent);
+  background: var(--accent-2);
 }
 .tpl-timeline .timeline__date { font-size: .78rem; color: var(--muted); text-transform: uppercase; letter-spacing: .06em; }
 .tpl-timeline .timeline__title { font-weight: 550; }

@@ -30,7 +30,7 @@
   {%- endif -%}
 
   <div class="section-head section-head--rule" id="artigos">
-    <h2>{{ ui.latest }}</h2>
+    <h2><span class="magazine__mark" aria-hidden="true"><svg class="icon icon--sm" viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h16"/></svg></span>{{ ui.latest }}</h2>
     <span class="section-head__meta">{{ ui.page }} {{ paginator.page | default: 1 }}</span>
   </div>
 

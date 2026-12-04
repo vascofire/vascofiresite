@@ -64,7 +64,7 @@
   font-size: .68rem;
   text-transform: uppercase;
   letter-spacing: .14em;
-  color: var(--accent);
+  color: var(--accent-2);
 }
 .tpl-portfolio .tile--photo .tile__cat { color: rgba(255, 255, 255, .8); }
 .tpl-portfolio .tile__title { font-family: var(--font-head); font-size: 1.12rem; line-height: 1.25; }

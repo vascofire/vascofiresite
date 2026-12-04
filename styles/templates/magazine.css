@@ -59,7 +59,9 @@
 .tpl-magazine .card__title a:hover { color: var(--accent); }
 .tpl-magazine .card__excerpt { font-size: .9rem; }
 
-.tpl-magazine .section-head h2 { font-size: .95rem; letter-spacing: .16em; }
+.tpl-magazine .section-head h2 { font-size: .95rem; letter-spacing: .16em; display: inline-flex; align-items: center; gap: .4rem; }
+.tpl-magazine .magazine__mark { display: inline-flex; color: var(--accent-2); }
+.tpl-magazine .magazine__mark .icon { width: .9em; height: .9em; }
 
 .tpl-magazine .post__title { font-size: clamp(2.1rem, 1.6rem + 2.4vw, 3.4rem); line-height: 1.02; }
 .tpl-magazine .post__hero img { border-radius: 0; }
