@@ -8,6 +8,9 @@
     {%- for pair in palettes -%}
       {%- assign key = pair[0] -%}
       {%- assign pal = pair[1] -%}
+      {%- comment -%} A paleta Personalizar não tem cores fixas: as cores são as
+          do gestor, por isso não entra nesta comparação. {%- endcomment -%}
+      {%- if key == "personalizar" -%}{%- continue -%}{%- endif -%}
     <article class="paleta" id="{{ key }}">
       <header class="paleta__head">
         <span class="paleta__swatch" aria-hidden="true">{{ pal.swatch }}</span>

@@ -76,7 +76,7 @@
 .tpl-portfolio .post__head .post-info { justify-content: center; }
 .tpl-portfolio .post__hero img { border-radius: 0; max-height: 82vh; }
 .tpl-portfolio .post__title { font-size: clamp(2.2rem, 1.7rem + 2.6vw, 3.6rem); letter-spacing: -.03em; }
-.tpl-portfolio .footer { background: var(--bg); }
+.tpl-portfolio .footer { background: var(--footer-bg, var(--bg)); }
 .tpl-portfolio .footer__inner { grid-template-columns: 1fr auto auto; }
 
 @media (max-width: 760px) {

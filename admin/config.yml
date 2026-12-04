@@ -77,6 +77,18 @@ collections:
               "Pessoal",
               "Ciência",
               "Música",
+              "Entretenimento",
+              "Jogos",
+              "Aplicativos",
+              "Programação",
+              "Educação",
+              "Sociedade",
+              "Desporto",
+              "Tecnologia",
+              "Saúde",
+              "Negócios",
+              "Política",
+              "Opinião",
             ],
           hint: "Os temas alimentam a página /tags/ e os artigos relacionados.",
         }
@@ -114,6 +126,98 @@ collections:
         }
       - { label: "Corpo", name: "body", widget: "markdown" }
       - { label: "Layout", name: "layout", widget: "hidden", default: "page" }
+
+  # ---------------------------------------------------------------- Aplicações e jogos
+  - name: "apps"
+    label: "Aplicações e jogos"
+    label_singular: "Aplicação ou jogo"
+    folder: "_apps/"
+    create: true
+    description: "Os apps e jogos que aparecem na galeria /apps/. Cada cartão aponta para um jogo em HTML (jogável no navegador) ou para um ficheiro .exe/.apk publicado num Release do GitHub. O ficheiro do jogo carrega-se no GitHub, em apps/<endereço>/; aqui só se preenche o cartão."
+    summary: "{{title}} — {{tipo}}"
+    sortable_fields: ["date", "title"]
+    fields:
+      - { label: "Título", name: "title", widget: "string", hint: "Nome do app ou jogo, aparece no cartão e na aba do navegador." }
+      - { label: "Subtítulo", name: "subtitle", widget: "string", required: false, hint: "Uma linha de apoio por baixo do título." }
+      - { label: "Data", name: "date", widget: "datetime", hint: "Data de publicação do cartão na galeria." }
+      - { label: "Miniatura", name: "image", widget: "image", required: false, hint: "Imagem do cartão, proporção 16:9 (cerca de 1200×675 px)." }
+      - label: "Tipo"
+        name: "tipo"
+        widget: "select"
+        options:
+          [
+            { label: "Jogável no browser (HTML)", value: "web" },
+            { label: "Transferível (.exe/.apk)", value: "download" },
+          ]
+        default: "web"
+        hint: "Jogável no browser mostra «Iniciar»; transferível mostra «Transferir» e abre o ficheiro num novo separador."
+      - label: "Categoria"
+        name: "categoria"
+        widget: "select"
+        options: [Jogos, Aplicativos, Ferramentas, Educação, Utilidades, Experiências]
+        hint: "Organiza a galeria em filtros."
+      - { label: "Temas", name: "tags", widget: "select", multiple: true, max: 4, required: false, options: [Design, Fotografia, Cultura, Viagens, Código, Livros, Cozinha, Pessoal, Ciência, Música, Entretenimento, Jogos, Aplicativos, Programação, Educação, Sociedade, Desporto, Tecnologia, Saúde, Negócios, Política, Opinião], hint: "Etiquetas opcionais; usam o mesmo vocabulário dos artigos." }
+      - { label: "Ligação", name: "url", widget: "string", hint: "Jogável: /apps/<endereço>/ (com barras). Transferível: link do ficheiro num Release do GitHub." }
+      - label: "Plataforma"
+        name: "plataforma"
+        widget: "select"
+        options: [Windows, Android, macOS, Linux, Multi]
+        required: false
+        hint: "Só para transferíveis; aparece por baixo do botão."
+      - { label: "Tamanho", name: "tamanho", widget: "string", required: false, hint: "Só para transferíveis, ex.: 48 MB." }
+      - { label: "Versão", name: "versao", widget: "string", required: false, hint: "Opcional, ex.: 1.2." }
+      - { label: "Em destaque", name: "featured", widget: "boolean", default: false, required: false, hint: "Os destaques aparecem primeiro na galeria." }
+      - label: "Ordem"
+        name: "order"
+        widget: "number"
+        value_type: "int"
+        required: false
+        hint: "Menor aparece primeiro. Vazio usa a data."
+      - label: "Estado"
+        name: "status"
+        widget: "select"
+        options:
+          [
+            { label: "Publicado", value: "publicado" },
+            { label: "Em construção", value: "em construção" },
+          ]
+        default: "publicado"
+        hint: "«Em construção» mostra um selo no cartão."
+      - { label: "Descrição", name: "body", widget: "markdown", required: false, hint: "Texto do cartão e da página do item." }
+
+  # ---------------------------------------------------------------- Documentos
+  - name: "docs"
+    label: "Documentos"
+    label_singular: "Documento"
+    folder: "_docs/"
+    create: true
+    description: "Documentos publicados na galeria, em /apps/#documentos. O ficheiro (PDF, EPUB ou Markdown) vive em documentos/ ou num Release/R2; aqui só se preenche o cartão."
+    summary: "{{title}} — {{formato}}"
+    sortable_fields: ["date", "title"]
+    fields:
+      - { label: "Título", name: "title", widget: "string" }
+      - { label: "Subtítulo", name: "subtitle", widget: "string", required: false }
+      - { label: "Data", name: "date", widget: "datetime" }
+      - { label: "Capa", name: "image", widget: "image", required: false, hint: "Capa do documento, 3:4 ou 16:9." }
+      - label: "Categoria"
+        name: "categoria"
+        widget: "select"
+        options: [Guias, Apontamentos, Manuais, Relatórios]
+      - { label: "Ficheiro", name: "ficheiro", widget: "string", hint: "Caminho do ficheiro: /documentos/<nome>.pdf (até 25 MiB) ou link de um Release/R2." }
+      - label: "Formato"
+        name: "formato"
+        widget: "select"
+        options: [PDF, EPUB, Markdown]
+        default: "PDF"
+      - { label: "Tamanho", name: "tamanho", widget: "string", required: false, hint: "Ex.: 2 MB." }
+      - { label: "Em destaque", name: "featured", widget: "boolean", default: false, required: false, hint: "Os destaques aparecem primeiro." }
+      - label: "Ordem"
+        name: "order"
+        widget: "number"
+        value_type: "int"
+        required: false
+        hint: "Menor aparece primeiro. Vazio usa a data."
+      - { label: "Resumo", name: "body", widget: "markdown", required: false, hint: "Texto mostrado no cartão." }
 
   # ---------------------------------------------------------------- Blocos da página inicial
   - name: "homepageitems"
@@ -210,6 +314,7 @@ collections:
             hint: "Cor do texto que aparece sobre a imagem do cabeçalho."
           - label: "Altura do cabeçalho"
             name: "bannerheight"
+            hint: "Altura da imagem grande do cabeçalho (o *hero*), de 40vh a 100vh. Não é a altura do menu do topo: essa define-se em Tema e aspeto, em Altura da barra de navegação."
             widget: "select"
             options:
               [
@@ -290,9 +395,39 @@ collections:
                 { label: "🟨 Bronze — fundo dourado-pálido", value: "bronze" },
                 { label: "⬜ Branco — fundo branco-puro, destaques pretos", value: "branco" },
                 { label: "◼️ Preto — fundo preto-puro, destaques brancos", value: "preto" },
+                { label: "🎨 Personalizar — fundo, texto e destaques à escolha", value: "personalizar" },
               ]
             default: "oceano"
-            hint: "Cada paleta define o fundo principal e os destaques que combinam com ele, em modo claro e escuro. O quadrado colorido é a amostra."
+            hint: "Cada paleta define o fundo principal e os destaques que combinam com ele, em modo claro e escuro. O quadrado colorido é a amostra. Personalizar usa as cores escolhidas abaixo no modo claro; o modo escuro nasce delas, numa escala equilibrada de preto e cinza."
+          # Personalizar: só aparece quando a paleta "Personalizar" está
+          # escolhida; o admin/preview.js esconde estas opções nas outras
+          # paletas. As superfícies, o texto suave e as bordas derivam-se
+          # destas cores (ver _includes/theme-tokens.html).
+          - label: "Fundo da página"
+            name: "custom_bg"
+            widget: "color"
+            required: false
+            hint: "O fundo do modo claro. O modo escuro tem uma escala própria de preto e cinza. Vazio usa a reserva da paleta Personalizar."
+          - label: "Cor das superfícies"
+            name: "custom_surface"
+            widget: "color"
+            required: false
+            hint: "Cartões, blocos e faixas do modo claro. Vazio deriva do fundo e do texto."
+          - label: "Cor do texto"
+            name: "custom_text"
+            widget: "color"
+            required: false
+            hint: "Títulos e corpo do texto, no modo claro. Vazio usa um tom escuro sobre o fundo."
+          - label: "Cor de destaque"
+            name: "custom_accent"
+            widget: "color"
+            required: false
+            hint: "Ligações, botões e etiquetas nos dois modos; o modo escuro usa o mesmo destaque. Vazio usa a reserva da paleta."
+          - label: "Texto sobre o destaque"
+            name: "custom_accent_on"
+            widget: "color"
+            required: false
+            hint: "Cor do texto por cima dos botões e das etiquetas nos dois modos. Vazio usa branco no claro e preto no escuro."
           - label: "Modo de cor"
             name: "mode"
             widget: "select"
@@ -308,7 +443,7 @@ collections:
             name: "accent"
             widget: "color"
             required: false
-            hint: "Opcional. Substitui a cor principal da paleta."
+            hint: "Opcional. Substitui a cor principal da paleta. Fica escondida na paleta Personalizar, que tem o seu próprio destaque."
           - label: "Cantos"
             name: "radius"
             widget: "select"
@@ -365,6 +500,7 @@ collections:
             default: "fraunces"
           - label: "Altura da barra de navegação"
             name: "navbarheight"
+            hint: "Altura do menu do topo (a barra com o logótipo e as ligações), em píxeis. A imagem grande do cabeçalho tem uma altura própria, em Definições › Geral."
             widget: "select"
             options:
               [
@@ -469,6 +605,40 @@ collections:
                 { label: "Com contorno", value: "bordered" },
               ]
             default: "soft"
+          - label: "Estilo do rodapé"
+            name: "footer_style"
+            widget: "select"
+            options:
+              [
+                { label: "Simples — marca, menu e redes em três colunas", value: "simple" },
+                { label: "Centrado — tudo alinhado ao centro", value: "centered" },
+                { label: "Minimal — só a marca e o aviso de copyright", value: "minimal" },
+                { label: "Destaque — nome grande e menu por baixo", value: "statement" },
+              ]
+            default: "simple"
+            hint: "Muda a disposição do rodapé; o conteúdo é o mesmo. Nota-se no fim de todas as páginas e na pré-visualização."
+          - label: "Cor de fundo do rodapé"
+            name: "footer_bg"
+            widget: "color"
+            required: false
+            hint: "Opcional. Vazio mantém o fundo do template."
+          - label: "Cor do texto do rodapé"
+            name: "footer_color"
+            widget: "color"
+            required: false
+            hint: "Opcional. Vazio mantém o texto do template."
+          - label: "Destaque no rodapé"
+            name: "footer_highlight"
+            widget: "select"
+            options:
+              [
+                { label: "Nenhum", value: "none" },
+                { label: "Nome do site", value: "brand" },
+                { label: "Frase de apoio", value: "tagline" },
+                { label: "Texto do rodapé (copyright)", value: "copyright" },
+              ]
+            default: "none"
+            hint: "O texto escolhido fica na cor de destaque, para se distinguir dos restantes."
           - { label: "Mostrar tempo de leitura", name: "show_reading_time", widget: "boolean", default: true, hint: "Mostra o tempo estimado de leitura nos artigos." }
           - { label: "Mostrar autor", name: "show_author", widget: "boolean", default: true, hint: "Mostra o nome e a fotografia do autor nos artigos." }
           - { label: "Mostrar temas", name: "show_tags", widget: "boolean", default: true, hint: "Mostra os temas (tags) associados aos artigos." }

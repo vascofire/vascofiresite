@@ -1,12 +1,15 @@
 {%- assign s = site.data.settings -%}
 {%- assign ui = site.data.ui -%}
+{%- assign t = site.data.theme -%}
+{%- assign footer_style = t.footer_style | default: "simple" -%}
+{%- assign highlight = t.footer_highlight | default: "none" -%}
 
-<footer class="footer">
+<footer class="footer footer--{{ footer_style }}">
   <div class="wrap footer__inner">
     <div class="footer__brand">
-      <p class="footer__title">{{ s.title }}</p>
+      <p class="footer__title{% if highlight == "brand" %} is-highlight{% endif %}">{{ s.title }}</p>
       {%- if s.tagline and s.tagline != "" -%}
-      <p class="footer__tagline">{{ s.tagline }}</p>
+      <p class="footer__tagline{% if highlight == "tagline" %} is-highlight{% endif %}">{{ s.tagline }}</p>
       {%- endif -%}
     </div>
 
@@ -25,7 +28,7 @@
     </div>
   </div>
   <div class="wrap footer__base">
-    <p>{{ s.footer_text }}</p>
+    <p class="footer__text{% if highlight == "copyright" %} is-highlight{% endif %}">{{ s.footer_text }}</p>
     <p>Feito com Jekyll · CMS no navegador · <a href="{{ '/admin/' | relative_url }}">Entrar</a></p>
   </div>
 </footer>

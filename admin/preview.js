@@ -4,9 +4,18 @@
    O painel de pré-visualização do Decap mostra, por omissão, a lista
    de campos. Aqui trocamos isso por uma janela com o site real
    (/pre-visualizacao/template/), aberta com as escolhas do editor no
-   endereço: template, paleta, modo, tipo e cor da barra, cor do texto,
-   arredondamento e sombra. A página de pré-visualização aplica-as sem
-   guardar nada (ver assets/js/preview-theme.js).
+   endereço: template, paleta, modo, cantos, largura, tipos de letra,
+   cabeçalho, cartões e toda a barra de navegação.
+
+   As escolhas seguintes não voltam a carregar a janela: são enviadas
+   por postMessage (ver assets/js/preview-theme.js), por isso o
+   resultado aparece de imediato. A página de pré-visualização
+   aplica-as sem guardar nada.
+
+   O Decap não tem campos condicionais: aqui escondemos os que não se
+   aplicam à escolha atual (sombras fora da barra flutuante, segunda
+   cor do degradê fora do degradê, cores personalizadas fora da paleta
+   "Personalizar").
 
    Se o Decap mudar e os componentes globais (h, createClass) não
    existirem, o ficheiro não faz nada: o editor continua a funcionar.
@@ -28,19 +37,87 @@
     pill: '999px'
   }
 
-  var h = window.h
-  var createClass = window.createClass
+  var CUSTOM_FIELDS = [
+    'Fundo da página',
+    'Cor das superfícies',
+    'Cor do texto',
+    'Cor de destaque',
+    'Texto sobre o destaque'
+  ]
 
-  if (typeof h === 'function' && typeof createClass === 'function') {
-    function read(entry, key) {
-      var value = entry && entry.getIn ? entry.getIn(['data', key]) : ''
-      return value === undefined || value === null ? '' : String(value)
+  /* Os valores do tema que a janela sabe aplicar. O primeiro nome é o do
+     endereço; o segundo, o campo em _data/theme.yml. */
+  var PARAMS = [
+    ['t', 'template'],
+    ['palette', 'palette'],
+    ['mode', 'mode'],
+    ['r', 'radius'],
+    ['w', 'width'],
+    ['fb', 'font_body'],
+    ['fh', 'font_headings'],
+    ['hero', 'hero_style'],
+    ['card', 'card_style'],
+    ['ftr', 'footer_style'],
+    ['ftbg', 'footer_bg'],
+    ['ftcolor', 'footer_color'],
+    ['fthl', 'footer_highlight'],
+    ['nav', 'navbar_layout'],
+    ['navmode', 'navbar_color_mode'],
+    ['navc1', 'navbar_color'],
+    ['navc2', 'navbar_color_to'],
+    ['navtext', 'navbar_text'],
+    ['navh', 'navbarheight'],
+    ['acc', 'accent'],
+    ['cbg', 'custom_bg'],
+    ['csurface', 'custom_surface'],
+    ['ctext', 'custom_text'],
+    ['cacc', 'custom_accent'],
+    ['con', 'custom_accent_on']
+  ]
+
+  function read(entry, key) {
+    var value = entry && entry.getIn ? entry.getIn(['data', key]) : ''
+    return value === undefined || value === null ? '' : String(value)
+  }
+
+  function buildParams(entry) {
+    var params = new URLSearchParams()
+
+    PARAMS.forEach(function (pair) {
+      var value = read(entry, pair[1])
+      if (value) params.set(pair[0], value)
+    })
+
+    var navRadius = RADIUS[read(entry, 'navbar_radius')]
+    if (navRadius) params.set('navr', navRadius)
+
+    /* O nível e a cor da sombra vão em parâmetros próprios; a página só os
+       aplica à barra flutuante. */
+    var shadow = read(entry, 'navbar_shadow')
+    var shadowColor = read(entry, 'navbar_shadow_color')
+    if (shadow === 'none') {
+      params.set('navs', 'none')
+    } else if (shadow === 'soft' || shadow === 'medium' || shadow === 'strong') {
+      params.set('navs', shadow)
+      if (shadowColor) params.set('navsc', shadowColor)
+    } else if (shadowColor) {
+      params.set('navs', 'default')
+      params.set('navsc', shadowColor)
     }
 
-    function frame(title, params) {
+    return params
+  }
+
+  var h = window.h
+  var createClass = window.createClass
+  var origin = window.location.origin
+
+  if (typeof h === 'function' && typeof createClass === 'function') {
+    function frame(title, search) {
       return h('iframe', {
+        ref: 'frame',
         title: title,
-        src: PREVIEW + '?' + params.toString(),
+        src: PREVIEW + '?' + search,
         style: {
           width: '100%',
           height: '100%',
@@ -52,46 +129,36 @@
       })
     }
 
-    /* Definições → Tema e aspeto: template, paleta, modo e barra. */
+    /* Definições → Tema e aspeto: a janela abre já com as escolhas e, a cada
+       mudança, recebe-as sem recarregar. */
     var ThemePreview = createClass({
-      render: function () {
-        var entry = this.props.entry
-        var params = new URLSearchParams()
-        var template = read(entry, 'template')
-        var palette = read(entry, 'palette')
-        var mode = read(entry, 'mode')
-        var layout = read(entry, 'navbar_layout')
-        var colorMode = read(entry, 'navbar_color_mode')
-        var from = read(entry, 'navbar_color')
-        var to = read(entry, 'navbar_color_to')
-        var navText = read(entry, 'navbar_text')
-        var radius = RADIUS[read(entry, 'navbar_radius')]
-        var shadow = read(entry, 'navbar_shadow')
-        var shadowColor = read(entry, 'navbar_shadow_color')
+      getInitialState: function () {
+        return { src: PREVIEW + '?' + buildParams(this.props.entry).toString() }
+      },
 
-        if (template) params.set('t', template)
-        if (palette) params.set('palette', palette)
-        if (mode) params.set('mode', mode)
-        if (layout) params.set('nav', layout)
-        if (colorMode) params.set('navmode', colorMode)
-        if (from) params.set('navc1', from)
-        if (to) params.set('navc2', to)
-        if (navText) params.set('navtext', navText)
-        if (radius) params.set('navr', radius)
+      componentDidMount: function () {
+        this.push(true)
+      },
 
-        /* O nível e a cor da sombra vão em parâmetros próprios; a página de
-           pré-visualização só os aplica à barra flutuante. */
-        if (shadow === 'none') {
-          params.set('navs', 'none')
-        } else if (shadow === 'soft' || shadow === 'medium' || shadow === 'strong') {
-          params.set('navs', shadow)
-          if (shadowColor) params.set('navsc', shadowColor)
-        } else if (shadowColor) {
-          params.set('navs', 'default')
-          params.set('navsc', shadowColor)
+      componentDidUpdate: function () {
+        this.push(false)
+      },
+
+      push: function (force) {
+        var search = buildParams(this.props.entry).toString()
+        if (!force && search === this.sent) return
+        this.sent = search
+        var frame = this.refs.frame
+        if (!frame || !frame.contentWindow) return
+        try {
+          frame.contentWindow.postMessage({ type: 'preview-theme', search: search }, origin)
+        } catch (error) {
+          /* sem janela acessível: fica o endereço com que a página abriu */
         }
+      },
 
-        return frame('Pré-visualização do tema', params)
+      render: function () {
+        return frame('Pré-visualização do tema', this.state.src)
       }
     })
 
@@ -102,16 +169,15 @@
     }
   }
 
-  /* O Decap não tem campos condicionais. A sombra só se aplica à barra
-     flutuante, por isso escondemos esses campos enquanto outro tipo estiver
-     escolhido. Se a marcação do Decap mudar, nada acontece. */
-  var SHADOW_FIELDS = ['Sombra da barra', 'Cor da sombra']
+  /* -------------------------------------------------- campos condicionais */
 
   function fieldByLabel(text) {
     var labels = document.querySelectorAll('label')
     for (var i = 0; i < labels.length; i++) {
-      var label = (labels[i].textContent || '').replace(/\s+/g, ' ').trim()
-      if (label.indexOf(text) !== 0) continue
+      /* O Decap junta um asterisco aos campos obrigatórios; comparamos o texto
+         exato para "Cor da barra" não apanhar "Cor da barra de navegação". */
+      var label = (labels[i].textContent || '').replace(/\s+/g, ' ').trim().replace(/\s*\*+$/, '')
+      if (label !== text) continue
       var node = labels[i].parentElement
       for (var depth = 0; depth < 4 && node && node !== document.body; depth++) {
         var controls = node.querySelectorAll('input, select, textarea')
@@ -123,23 +189,41 @@
     return null
   }
 
-  function syncShadowFields() {
-    var layoutField = fieldByLabel('Tipo de barra de navegação')
-    var select = layoutField ? layoutField.querySelector('select') : null
-    if (!select) return
-    var show = select.value === 'floating'
-    SHADOW_FIELDS.forEach(function (text) {
-      var field = fieldByLabel(text)
-      if (field) field.style.display = show ? '' : 'none'
-    })
+  function fieldValue(text) {
+    var field = fieldByLabel(text)
+    var select = field ? field.querySelector('select') : null
+    return select ? select.value : ''
+  }
+
+  function toggle(text, show) {
+    var field = fieldByLabel(text)
+    if (field) field.style.display = show ? '' : 'none'
+  }
+
+  function syncConditionalFields() {
+    var palette = fieldValue('Paleta de cores')
+    var custom = palette === 'personalizar'
+
+    CUSTOM_FIELDS.forEach(function (text) { toggle(text, custom) })
+    toggle('Cor de destaque personalizada', !custom)
+
+    var colorMode = fieldValue('Cor da barra de navegação')
+    toggle('Cor da barra', colorMode === 'solid' || colorMode === 'gradient')
+    toggle('Segunda cor do degradê', colorMode === 'gradient')
+
+    var layout = fieldValue('Tipo de barra de navegação')
+    var floating = layout === 'floating'
+    toggle('Sombra da barra', floating)
+    toggle('Cor da sombra', floating)
+    toggle('Arredondamento da barra', layout !== 'minimal')
   }
 
   function watchConditionalFields() {
-    syncShadowFields()
+    syncConditionalFields()
     var timer = 0
     function schedule() {
       window.clearTimeout(timer)
-      timer = window.setTimeout(syncShadowFields, 150)
+      timer = window.setTimeout(syncConditionalFields, 150)
     }
     document.addEventListener('change', schedule)
     if (window.MutationObserver) {

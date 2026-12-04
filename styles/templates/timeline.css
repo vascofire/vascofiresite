@@ -47,7 +47,7 @@
 .tpl-timeline .timeline__title:hover { color: var(--accent); }
 .tpl-timeline .timeline__tags { grid-column: 2; font-size: .76rem; color: var(--muted); }
 
-.tpl-timeline .footer { background: var(--bg); }
+.tpl-timeline .footer { background: var(--footer-bg, var(--bg)); }
 
 @media (max-width: 760px) {
   .tpl-timeline .timeline__year { grid-template-columns: 1fr; padding-bottom: 2rem; }

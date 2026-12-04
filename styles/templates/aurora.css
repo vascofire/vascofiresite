@@ -31,4 +31,4 @@
 .tpl-aurora .page__head { margin-inline: auto; text-align: center; }
 .tpl-aurora .page__head .meta { text-align: center; }
 
-.tpl-aurora .footer { background: var(--bg); }
+.tpl-aurora .footer { background: var(--footer-bg, var(--bg)); }

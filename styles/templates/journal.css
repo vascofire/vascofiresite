@@ -48,7 +48,7 @@
 .tpl-journal .prose h2, .tpl-journal .prose h3 { text-align: center; }
 .tpl-journal .share { justify-content: center; }
 .tpl-journal .tag-list { justify-content: center; }
-.tpl-journal .footer { background: var(--bg); }
+.tpl-journal .footer { background: var(--footer-bg, var(--bg)); }
 
 @media (max-width: 760px) {
   .tpl-journal .entry { grid-template-columns: 1fr; gap: .75rem; }

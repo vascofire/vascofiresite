@@ -43,6 +43,10 @@ collections:
   homepageitems:
     output: true
     layout: page
+  apps:
+    output: false
+  docs:
+    output: false
 
 # BUILD
 kramdown:

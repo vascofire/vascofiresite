@@ -8,11 +8,84 @@
 {%- assign accent_light_strong = light.accent_strong -%}
 {%- assign accent_dark = dark.accent -%}
 {%- assign accent_dark_strong = dark.accent_strong -%}
+{%- assign accent_on_light = light.accent_on -%}
+{%- assign accent_on_dark = dark.accent_on -%}
 {%- if t.accent and t.accent != "" -%}
   {%- assign accent_light = t.accent -%}
   {%- assign accent_light_strong = t.accent -%}
   {%- assign accent_dark = t.accent -%}
   {%- assign accent_dark_strong = t.accent -%}
+{%- endif -%}
+
+{%- assign bg_light = light.bg -%}
+{%- assign surface_light = light.surface -%}
+{%- assign surface_2_light = light.surface_2 -%}
+{%- assign text_light = light.text -%}
+{%- assign muted_light = light.muted -%}
+{%- assign border_light = light.border -%}
+{%- assign code_bg_light = light.code_bg -%}
+
+{%- assign bg_dark = dark.bg -%}
+{%- assign surface_dark = dark.surface -%}
+{%- assign surface_2_dark = dark.surface_2 -%}
+{%- assign text_dark = dark.text -%}
+{%- assign muted_dark = dark.muted -%}
+{%- assign border_dark = dark.border -%}
+{%- assign code_bg_dark = dark.code_bg -%}
+
+{%- comment -%}
+  Paleta "Personalizar" (Definições › Tema e aspeto): o fundo, o texto e o
+  destaque são os escolhidos no gestor. As superfícies, o texto suave e as
+  bordas derivam-se dessas três cores, para o conjunto continuar coerente e
+  legível; uma cor deixada vazia usa a paleta neutra de reserva. Como as
+  cores são as mesmas no modo claro e no escuro, o modo não as altera.
+{%- endcomment -%}
+{%- if pal_key == "personalizar" -%}
+  {%- assign c_bg = t.custom_bg | default: "" -%}
+  {%- assign c_surface = t.custom_surface | default: "" -%}
+  {%- assign c_text = t.custom_text | default: "" -%}
+  {%- assign c_accent = t.custom_accent | default: "" -%}
+  {%- assign c_on = t.custom_accent_on | default: "" -%}
+
+  {%- comment -%} Modo claro: as cores escolhidas no gestor. {%- endcomment -%}
+  {%- if c_bg != "" -%}
+    {%- assign bg_light = c_bg -%}
+  {%- endif -%}
+  {%- if c_text != "" -%}
+    {%- assign text_light = c_text -%}
+  {%- endif -%}
+  {%- if c_surface != "" -%}
+    {%- assign surface_light = c_surface -%}
+  {%- else -%}
+    {%- assign surface_light = "color-mix(in srgb, " | append: bg_light | append: " 94%, " | append: text_light | append: ")" -%}
+  {%- endif -%}
+  {%- assign surface_2_light = "color-mix(in srgb, " | append: surface_light | append: " 88%, " | append: text_light | append: ")" -%}
+  {%- assign muted_light = "color-mix(in srgb, " | append: text_light | append: " 62%, " | append: bg_light | append: ")" -%}
+  {%- assign border_light = "color-mix(in srgb, " | append: text_light | append: " 15%, " | append: bg_light | append: ")" -%}
+  {%- assign code_bg_light = surface_light -%}
+
+  {%- comment -%}
+    Modo escuro: uma escala neutra de preto e cinza, equilibrada, com os
+    mesmos destaques do modo claro. O fundo claro escolhido não se aplica aqui.
+  {%- endcomment -%}
+  {%- assign bg_dark = "#0b0d10" -%}
+  {%- assign surface_dark = "#12151a" -%}
+  {%- assign surface_2_dark = "#1a1e25" -%}
+  {%- assign text_dark = "#e8ecf2" -%}
+  {%- assign muted_dark = "#98a1ad" -%}
+  {%- assign border_dark = "#242931" -%}
+  {%- assign code_bg_dark = "#0f1216" -%}
+
+  {%- if c_accent != "" -%}
+    {%- assign accent_light = c_accent -%}
+    {%- assign accent_light_strong = c_accent -%}
+    {%- assign accent_dark = c_accent -%}
+    {%- assign accent_dark_strong = c_accent -%}
+  {%- endif -%}
+  {%- if c_on != "" -%}
+    {%- assign accent_on_light = c_on -%}
+    {%- assign accent_on_dark = c_on -%}
+  {%- endif -%}
 {%- endif -%}
 
 {%- case t.radius -%}
@@ -74,18 +147,22 @@
     {%- endif -%}
 {%- endcase -%}
 
+{%- comment -%} Cores do rodapé: vazias mantêm o fundo e o texto do template. {%- endcomment -%}
+{%- assign footer_bg = t.footer_bg | default: "" -%}
+{%- assign footer_text = t.footer_color | default: "" -%}
+
 <style>
   :root {
-    --bg: {{ light.bg }};
-    --surface: {{ light.surface }};
-    --surface-2: {{ light.surface_2 }};
-    --text: {{ light.text }};
-    --muted: {{ light.muted }};
-    --border: {{ light.border }};
-    --code-bg: {{ light.code_bg }};
+    --bg: {{ bg_light }};
+    --surface: {{ surface_light }};
+    --surface-2: {{ surface_2_light }};
+    --text: {{ text_light }};
+    --muted: {{ muted_light }};
+    --border: {{ border_light }};
+    --code-bg: {{ code_bg_light }};
     --accent: {{ accent_light }};
     --accent-strong: {{ accent_light_strong }};
-    --accent-on: {{ light.accent_on }};
+    --accent-on: {{ accent_on_light }};
     --font-body: {{ bf.stack }};
     --font-head: {{ hf.stack }};
     --radius: {{ radius }};
@@ -94,7 +171,6 @@
     --hero-h: {{ hero_h }};
     --nav-h: {{ nav_h }};
     --nav-bg: {{ nav_bg }};
-    --nav-surface: {{ nav_surface }};
     --nav-surface: {{ nav_surface }};
     {%- if nav_text != "" %}
     --nav-text: {{ nav_text }};
@@ -108,35 +184,41 @@
     {%- if nav_shadow != "" %}
     --nav-shadow: {{ nav_shadow }};
     {%- endif %}
+    {%- if footer_bg != "" %}
+    --footer-bg: {{ footer_bg }};
+    {%- endif %}
+    {%- if footer_text != "" %}
+    --footer-text: {{ footer_text }};
+    {%- endif %}
   }
 
   html[data-mode="dark"] {
     color-scheme: dark;
-    --bg: {{ dark.bg }};
-    --surface: {{ dark.surface }};
-    --surface-2: {{ dark.surface_2 }};
-    --text: {{ dark.text }};
-    --muted: {{ dark.muted }};
-    --border: {{ dark.border }};
-    --code-bg: {{ dark.code_bg }};
+    --bg: {{ bg_dark }};
+    --surface: {{ surface_dark }};
+    --surface-2: {{ surface_2_dark }};
+    --text: {{ text_dark }};
+    --muted: {{ muted_dark }};
+    --border: {{ border_dark }};
+    --code-bg: {{ code_bg_dark }};
     --accent: {{ accent_dark }};
     --accent-strong: {{ accent_dark_strong }};
-    --accent-on: {{ dark.accent_on }};
+    --accent-on: {{ accent_on_dark }};
   }
 
   @media (prefers-color-scheme: dark) {
     html[data-mode="auto"] {
       color-scheme: dark;
-      --bg: {{ dark.bg }};
-      --surface: {{ dark.surface }};
-      --surface-2: {{ dark.surface_2 }};
-      --text: {{ dark.text }};
-      --muted: {{ dark.muted }};
-      --border: {{ dark.border }};
-      --code-bg: {{ dark.code_bg }};
+      --bg: {{ bg_dark }};
+      --surface: {{ surface_dark }};
+      --surface-2: {{ surface_2_dark }};
+      --text: {{ text_dark }};
+      --muted: {{ muted_dark }};
+      --border: {{ border_dark }};
+      --code-bg: {{ code_bg_dark }};
       --accent: {{ accent_dark }};
       --accent-strong: {{ accent_dark_strong }};
-      --accent-on: {{ dark.accent_on }};
+      --accent-on: {{ accent_on_dark }};
     }
   }
 </style>

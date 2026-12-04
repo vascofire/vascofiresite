@@ -52,6 +52,7 @@ const PALETTES = [
   'bronze',
   'branco',
   'preto',
+  'personalizar',
 ]
 /* ----------------------------------------------------------- utilidades */
 

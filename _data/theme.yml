@@ -1,5 +1,10 @@
 template: magazine
 palette: floresta
+custom_bg: ""
+custom_surface: ""
+custom_text: ""
+custom_accent: ""
+custom_accent_on: ""
 mode: auto
 accent: ""
 radius: soft
@@ -8,6 +13,10 @@ font_body: inter
 font_headings: fraunces
 hero_style: auto
 card_style: soft
+footer_style: simple
+footer_bg: ""
+footer_color: ""
+footer_highlight: none
 show_reading_time: true
 show_author: true
 show_tags: true

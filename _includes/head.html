@@ -69,6 +69,7 @@
   <link rel="stylesheet" href="{{ '/styles/templates/' | append: preview_template | append: '.css' | relative_url }}?v={{ site.time | date: '%s' }}">
   {%- endfor -%}
   <script type="application/json" id="preview-palettes" data-palette="{{ site.data.theme.palette | default: 'oceano' }}" data-mode="{{ site.data.theme.mode | default: 'auto' }}">{{ site.data.palettes | jsonify }}</script>
+  <script type="application/json" id="preview-fonts" data-body="{{ site.data.theme.font_body | default: 'inter' }}" data-headings="{{ site.data.theme.font_headings | default: 'fraunces' }}">{{ site.data.fonts.fonts | jsonify }}</script>
   {%- comment -%}
     Sem `defer`: aplica a paleta e o modo do endereço antes da primeira pintura.
   {%- endcomment -%}

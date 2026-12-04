@@ -26,3 +26,13 @@ search_results: resultados
 page: Página
 back_home: Voltar ao início
 archive: Arquivo
+apps: Apps e jogos
+all: Todos
+filter: Filtrar por categoria
+start: Iniciar
+download: Transferir
+open_doc: Abrir documento
+docs: Documentos
+docs_empty: Ainda não há documentos publicados.
+apps_empty: Ainda não há apps nem jogos publicados.
+wip: Em construção

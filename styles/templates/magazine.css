@@ -65,5 +65,5 @@
 .tpl-magazine .post__hero img { border-radius: 0; }
 .tpl-magazine .prose h2 { border-top: 2px solid var(--text); padding-top: .8rem; }
 
-.tpl-magazine .footer { background: var(--bg); border-top: 2px solid var(--text); }
+.tpl-magazine .footer { background: var(--footer-bg, var(--bg)); border-top: 2px solid var(--text); }
 .tpl-magazine .footer__title { text-transform: uppercase; letter-spacing: .1em; font-size: .85rem; }

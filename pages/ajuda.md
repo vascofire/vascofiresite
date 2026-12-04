@@ -34,6 +34,7 @@ Depois do login aparecem, à esquerda, as coleções:
 | **Artigos** | Todos os artigos do blog (`_posts/`). É aqui que se escreve. |
 | **Páginas** | Páginas fixas como Sobre, Contactos ou esta Ajuda (`pages/`). |
 | **Blocos da página inicial** | Os cartões da página alternativa `/inicio/` (`_homepageitems/`). |
+| **Aplicações e jogos** | Os cartões da galeria `/apps/`: jogos em HTML, ficheiros para transferir e documentos (`_apps/` e `_docs/`). |
 | **Definições** | Identidade do site, tema, comentários, redes sociais e partilha. |
 | **Fluxo editorial** | Quadro com os artigos por estado: Rascunho, Em revisão, Pronto. |
 | **Multimédia** | Biblioteca de imagens carregadas (`uploads/`). |
@@ -77,10 +78,11 @@ de artigo do tema escolhido.
 ### Temas
 
 As opções são Design, Fotografia, Cultura, Viagens, Código, Livros, Cozinha,
-Pessoal, Ciência e Música. Escolher mais de quatro não é possível — a lista de
-temas foi pensada para agrupar artigos, não para etiquetar tudo. Os temas
-aparecem no artigo, na página `/tags/` e na lista de artigos relacionados no fim
-de cada texto.
+Pessoal, Ciência, Música, Entretenimento, Jogos, Aplicativos, Programação,
+Educação, Sociedade, Desporto, Tecnologia, Saúde, Negócios, Política e
+Opinião. Escolher mais de quatro não é possível — a lista de temas foi pensada
+para agrupar artigos, não para etiquetar tudo. Os temas aparecem no artigo, na
+página `/tags/` e na lista de artigos relacionados no fim de cada texto.
 
 ### Escrever o corpo
 
@@ -168,6 +170,17 @@ A coleção só aparece na página `/inicio/`, que está despublicada por omiss�
 passo a passo para a tornar a página inicial está na própria página, em
 `pages/home.md`.
 
+## Aplicações, jogos e documentos
+
+**Aplicações e jogos** (`_apps/`) e **Documentos** (`_docs/`) alimentam a
+galeria `/apps/`. O **tipo** decide o botão: *Jogável no browser* mostra
+“Iniciar” e aponta para `/apps/<endereço>/`; *Transferível* mostra
+“Transferir” e aponta para o ficheiro num Release do GitHub. Os documentos
+mostram “Abrir documento” e o ficheiro vive em `documentos/` ou num Release/R2.
+O ficheiro em si (HTML, `.exe`, `.apk` ou PDF) carrega-se no GitHub, não no
+gestor; aqui preenche-se o cartão. O guia completo está no `README.md`, em
+“Galeria de apps, jogos e documentos”.
+
 ## Definições › Geral
 
 Identidade do site e conteúdo do cabeçalho.
@@ -187,7 +200,7 @@ Identidade do site e conteúdo do cabeçalho.
 | **Título no cabeçalho** | O título grande sobre a imagem inicial. |
 | **Frase por baixo do título** | Apoio do título do cabeçalho. |
 | **Cor do texto sobre a imagem** | Cor do título e da frase do cabeçalho; ajuste ao fundo da fotografia. |
-| **Altura do cabeçalho** | Baixo (40vh), Médio (52vh), Alto (70vh) ou ecrã inteiro (100vh). |
+| **Altura do cabeçalho** | Altura da imagem grande do topo (o *hero*): baixo (40vh), médio (52vh), alto (70vh) ou ecrã inteiro (100vh). Não é a altura do menu do topo — essa está em **Tema e aspeto**, em **Altura da barra de navegação**. |
 | **Ampliar imagens ao clicar?** | Abre as imagens numa camada maior (*lightbox*). |
 | **Botão do cabeçalho** | Texto do botão sobre o cabeçalho. Vazio esconde o botão. |
 | **Ligação do botão** | Para onde o botão leva (por exemplo `#artigos` ou `/about/`). |
@@ -220,15 +233,24 @@ Naval (azul-gelo), Vinho (rosado), Oliva (verde-azeitona) e Bronze
 (dourado-pálido), Branco (branco-puro) e Preto (preto-puro). No CMS, o quadrado colorido antes do nome é a amostra da
 paleta.
 
+**Personalizar** é a paleta sem cores fixas: o **fundo da página**, a **cor do
+texto** e o **destaque** são escolhidos em campos próprios, logo abaixo e
+aplicam-se ao **modo claro**. As superfícies, o texto suave e as bordas derivam
+dessas três cores para o conjunto continuar legível. No **modo escuro** a paleta
+fica numa escala equilibrada de preto e cinza, com os mesmos destaques do modo
+claro. Enquanto um campo estiver vazio, usa-se o tom neutro de reserva. As
+opções de personalização ficam escondidas nas outras paletas, tal como a **Cor de
+destaque personalizada**, que a Personalizar substitui.
+
 | Campo | Utilidade |
 | --- | --- |
 | **Modo de cor** | Automático (segue o sistema), Claro ou Escuro. O visitante pode sempre alternar no ícone da lua. |
-| **Cor de destaque personalizada** | Substitui a cor de destaque da paleta (o fundo mantém-se). Vazio significa “usar a paleta”. |
+| **Cor de destaque personalizada** | Substitui a cor de destaque da paleta (o fundo mantém-se). Vazio significa “usar a paleta”. Escondida na paleta Personalizar, que tem o seu próprio destaque. |
 | **Cantos** | Retos, Suaves ou Arredondados, em cartões, imagens e botões. |
 | **Largura do conteúdo** | Estreita, Normal ou Larga — afeta artigos e páginas. |
 | **Tipo de letra do texto** | Inter, DM Sans, Work Sans, Space Grotesk, Fraunces, Newsreader, Lora, Playfair Display, IBM Plex Sans ou fonte do sistema. |
 | **Tipo de letra dos títulos** | A mesma lista de fontes, aplicada a títulos e manchetes. |
-| **Altura da barra de navegação** | Compacta (56px), Normal (64px) ou Ampla (76px). |
+| **Altura da barra de navegação** | Altura do menu do topo (a barra com o logótipo e as ligações): compacta (56px), normal (64px) ou ampla (76px). A imagem grande do cabeçalho tem uma altura separada, em **Definições › Geral**. |
 | **Tipo de barra de navegação** | Barra completa, flutuante (arredondada com sombra), minimal (sem fundo) ou cápsula (links com fundo). |
 | **Cor da barra de navegação** | Padrão da paleta, cor única ou degradê de duas cores — vale em qualquer tipo de barra. |
 | **Cor da barra / Segunda cor do degradê** | Cores usadas por cor única ou degradê. |
@@ -239,6 +261,10 @@ paleta.
 | **Fixe a navegação no topo?** | Se ligado, o menu acompanha a leitura. |
 | **Cabeçalho inicial** | Automático, Com imagem, Só texto ou Sem cabeçalho. |
 | **Estilo dos cartões** | Suave (sombra), Plano ou Com contorno. |
+| **Estilo do rodapé** | Simples (três colunas), Centrado, Minimal (só marca e copyright) ou Destaque (nome grande, menu por baixo). |
+| **Cor de fundo do rodapé** | Opcional; vazio mantém o fundo do template. |
+| **Cor do texto do rodapé** | Opcional; vazio mantém o texto do template. |
+| **Destaque no rodapé** | Nenhum, nome do site, frase de apoio ou texto do copyright — o escolhido fica na cor de destaque. |
 
 Interruptores, todos ligados por omissão:
 
@@ -263,8 +289,17 @@ para não a indexar.
 - No topo da janela escolhem-se o **template**, a **paleta** e o **modo** (claro
   ou escuro). O resultado é imediato e o endereço fica com `?t=`, `palette=` e
   `mode=`, o que permite guardar ou partilhar uma combinação.
+- Todas as escolhas dos dropdowns de **Tema e aspeto** aparecem na hora, sem
+  recarregar a janela: o template, a paleta, o modo, os cantos, a largura, os
+  tipos de letra, o cabeçalho inicial, o estilo dos cartões, o estilo e as cores
+  do rodapé e cada opção da barra de navegação. Os campos que não se aplicam à
+  escolha atual ficam escondidos — a sombra e a sua cor fora da barra flutuante,
+  a segunda cor do degradê fora do degradê e as cores personalizadas fora da
+  paleta Personalizar.
 - A janela mostra a página inicial do template seguida de um artigo de exemplo,
-  com a barra de navegação, o cabeçalho, a lista de artigos e o rodapé reais.
+  com a barra de navegação, o cabeçalho, a lista de artigos e o rodapé reais. Uma
+  faixa **Fim da página inicial** separa as duas partes, para não parecerem uma
+  única página.
 - Os links de dentro da janela estão desligados: levariam às páginas reais, que
   usam a paleta do site e não a que está a ser experimentada. Só a marca, o
   «Início» e os controlos funcionam.
@@ -316,8 +351,9 @@ Algumas coisas vivem no código, não em `/admin/`:
   através do índice gerado em `/search.json`. Não precisa de configuração.
 - **Página de temas** — `/tags/` agrupa os artigos por tema, a partir do campo
   **Temas**.
-- **Paletas** — `/paletas/` compara as catorze paletas com os valores em
-  hexadecimal, e assinala a que está ativa.
+- **Paletas** — `/paletas/` compara as paletas fixas com os valores em
+  hexadecimal, e assinala a que está ativa. A paleta Personalizar não entra na
+  lista, porque as cores são as do gestor.
 - **Pré-visualização** — `/pre-visualizacao/template/` mostra o site real com o
   template, a paleta e o modo escolhidos, sem gravar nada. É a janela do ícone do
   olho.

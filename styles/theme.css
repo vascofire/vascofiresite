@@ -744,43 +744,6 @@ main { display: block; }
 
 /* ---------- Pré-visualização dos templates (/pre-visualizacao/) ---------- */
 .prev { padding-bottom: 4rem; background: var(--bg); color: var(--text); }
-.prev__bar {
-  position: sticky;
-  top: var(--nav-h, 64px);
-  z-index: 40;
-  display: flex;
-  align-items: center;
-  flex-wrap: wrap;
-  gap: .5rem .9rem;
-  width: 100%;
-  padding: .75rem 1.25rem;
-  background: color-mix(in srgb, var(--bg) 92%, transparent);
-  backdrop-filter: blur(10px);
-  border-bottom: 1px solid var(--border);
-}
-.prev__label {
-  font-size: .66rem;
-  text-transform: uppercase;
-  letter-spacing: .12em;
-  color: var(--muted);
-}
-.prev__palettes { display: flex; flex-wrap: wrap; gap: .3rem; }
-.prev__btn {
-  display: inline-flex;
-  align-items: center;
-  gap: .3rem;
-  padding: .28rem .55rem;
-  border: 1px solid var(--border);
-  border-radius: 999px;
-  background: var(--bg);
-  color: var(--muted);
-  font-size: .7rem;
-  cursor: pointer;
-  transition: color .2s var(--ease), border-color .2s var(--ease), background .2s var(--ease);
-}
-.prev__btn:hover { color: var(--text); border-color: var(--accent); }
-.prev__btn[aria-pressed="true"] { background: var(--accent); border-color: var(--accent); color: var(--accent-on); }
-.prev__swatch { font-size: .9rem; line-height: 1; }
 .prev__modes {
   display: inline-flex;
   overflow: hidden;
@@ -796,62 +759,33 @@ main { display: block; }
   cursor: pointer;
 }
 .prev__modes button[aria-pressed="true"] { background: var(--surface-2); color: var(--text); }
-.prev__current { margin-left: auto; font-size: .72rem; color: var(--muted); }
-.prev__current strong { color: var(--text); font-weight: 600; }
 .prev__note { font-size: .64rem; color: var(--muted); }
 
-.prev__list {
-  display: flex;
-  flex-direction: column;
-  gap: clamp(2.5rem, 5vw, 4rem);
-  padding-top: 2.5rem;
-}
-.prev__head {
-  display: flex;
-  align-items: baseline;
-  flex-wrap: wrap;
-  gap: .25rem .8rem;
-  width: min(100% - 2.5rem, var(--measure));
-  margin: 0 auto .9rem;
-  padding-bottom: .75rem;
-  border-bottom: 1px solid var(--border);
-}
-.prev__title { font-size: var(--step-1); letter-spacing: -.02em; }
-.prev__key {
-  margin-left: auto;
-  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
-  font-size: .72rem;
-  color: var(--muted);
-}
-.prev__frame {
-  width: min(100% - 2.5rem, var(--wrap, 1080px));
-  margin: 0 auto;
-  overflow: hidden;
-  border: 1px solid var(--border);
-  border-radius: var(--radius-lg);
-  background: var(--bg);
-}
-.prev__frame--post { margin-top: 1.25rem; }
-.prev__frame .section-head { margin-top: 2.5rem; }
-.prev__frame .footer { margin-top: 0; }
-.prev__frame .post { padding-bottom: 2.5rem; }
 /* Amostras: os links estão desligados (ver preview-theme.js). */
 [data-preview-static] a:not([data-preview-live]) { cursor: default; }
 
-.prev__open {
-  display: inline-flex;
-  align-items: center;
+/* Fim da página inicial: separa-a do artigo de exemplo, para não parecer
+   que as duas partes são uma única página. */
+.prev__split {
+  display: grid;
+  justify-items: center;
   gap: .35rem;
-  margin-left: .75rem;
-  padding: .3rem .65rem;
-  border: 1px solid var(--border);
-  border-radius: 999px;
-  color: var(--muted);
-  font-size: .7rem;
-  white-space: nowrap;
-  transition: color .2s var(--ease), border-color .2s var(--ease), background .2s var(--ease);
+  width: min(100% - 2.5rem, var(--wrap, 1080px));
+  margin: 3.5rem auto 0;
+  padding: 1.25rem 1rem;
+  border-top: 2px dashed var(--border);
+  border-bottom: 2px dashed var(--border);
+  background: var(--surface);
+  text-align: center;
 }
-.prev__open:hover { color: var(--accent); border-color: var(--accent); background: color-mix(in srgb, var(--accent) 7%, transparent); }
+.prev__split-label {
+  font-size: .68rem;
+  font-weight: 650;
+  letter-spacing: .16em;
+  text-transform: uppercase;
+  color: var(--text);
+}
+.prev__split-note { font-size: .78rem; color: var(--muted); }
 
 /* janela de pré-visualização de um só template */
 .prev__window { padding-bottom: 0; }
@@ -902,11 +836,6 @@ main { display: block; }
 @media (max-width: 560px) {
   .prev__window-bar { gap: .35rem .5rem; padding: .4rem .75rem; }
   .prev__window-bar label { display: none; }
-}
-
-@media (max-width: 760px) {
-  .prev__bar { position: static; }
-  .prev__current { margin-left: 0; }
 }
 
 @media (max-width: 560px) {
@@ -1009,10 +938,13 @@ main { display: block; }
 .tag-group__list a:hover { color: var(--accent); }
 
 /* ---------- Rodapé ---------- */
+/* As cores escolhidas no tema chegam como --footer-bg e --footer-text; sem
+   elas fica o fundo e o texto do template. */
 .footer {
   margin-top: 5rem;
   border-top: 1px solid var(--border);
-  background: var(--surface);
+  background: var(--footer-bg, var(--surface));
+  color: var(--footer-text, var(--text));
   padding-block: 3.5rem 1.5rem;
 }
 .footer__inner {
@@ -1021,15 +953,16 @@ main { display: block; }
   gap: 2.5rem;
   align-items: start;
 }
-.footer__title { font-family: var(--font-head); font-weight: 650; font-size: 1.05rem; }
-.footer__tagline { color: var(--muted); font-size: .9rem; margin-top: .35rem; }
-.footer__text { color: var(--muted); font-size: .82rem; margin-top: 1rem; }
+.footer__title { font-family: var(--font-head); font-weight: 650; font-size: 1.05rem; color: var(--footer-text, var(--text)); }
+.footer__tagline { color: var(--footer-text, var(--muted)); font-size: .9rem; margin-top: .35rem; }
+.footer__text { color: var(--footer-text, var(--muted)); font-size: .82rem; margin-top: 1rem; }
+.footer__base .footer__text { margin-top: 0; }
 .footer__nav { display: flex; flex-direction: column; gap: .55rem; font-size: .88rem; }
-.footer__nav a { color: var(--muted); }
+.footer__nav a { color: var(--footer-text, var(--muted)); }
 .footer__nav a:hover { color: var(--accent); }
 .footer__social ul { display: flex; flex-wrap: wrap; gap: .35rem; justify-content: flex-end; }
 .footer__social { justify-self: end; }
-.footer__social a { color: var(--muted); display: inline-block; }
+.footer__social a { color: var(--footer-text, var(--muted)); display: inline-block; }
 .footer__social a:hover { color: var(--accent); }
 .footer__social .fa-stack { font-size: .85rem; }
 .footer__social .fa-stack-2x { color: var(--surface-2); }
@@ -1043,9 +976,34 @@ main { display: block; }
   padding-top: 1.5rem;
   border-top: 1px solid var(--border);
   font-size: .78rem;
-  color: var(--muted);
+  color: var(--footer-text, var(--muted));
 }
 .footer__base a { text-decoration: underline; text-underline-offset: .2em; }
+/* O texto escolhido em "Destaque no rodapé" fica na cor de destaque. O
+   seletor tem de vencer as cores dos templates (ex.: .tpl-studio). */
+footer.footer .is-highlight { color: var(--accent); font-weight: 600; }
+
+/* Estilos do rodapé (Definições › Tema e aspeto): o conteúdo é o mesmo.
+   O prefixo extra `footer` mantém estes estilos acima dos do template (ex.:
+   .tpl-portfolio .footer__inner), que fixam uma grelha própria. */
+.footer.footer--centered .footer__inner { grid-template-columns: 1fr; justify-items: center; text-align: center; gap: 1.5rem; }
+.footer.footer--centered .footer__nav { flex-direction: row; flex-wrap: wrap; justify-content: center; gap: .35rem 1.4rem; }
+.footer.footer--centered .footer__social { justify-self: center; }
+.footer.footer--centered .footer__social ul { justify-content: center; }
+.footer.footer--centered .footer__base { justify-content: center; text-align: center; }
+
+.footer.footer--minimal { padding-block: 2rem 1rem; }
+.footer.footer--minimal .footer__inner { grid-template-columns: 1fr; }
+.footer.footer--minimal .footer__nav,
+.footer.footer--minimal .footer__social { display: none; }
+.footer.footer--minimal .footer__base { margin-top: 1.25rem; }
+
+.footer.footer--statement .footer__inner { grid-template-columns: 1fr; gap: 1.25rem; }
+.footer.footer--statement .footer__title { font-size: clamp(1.6rem, 1.2rem + 2.4vw, 2.6rem); letter-spacing: -.02em; }
+.footer.footer--statement .footer__nav { flex-direction: row; flex-wrap: wrap; gap: .35rem 1.4rem; }
+.footer.footer--statement .footer__social { justify-self: start; }
+.footer.footer--statement .footer__social ul { justify-content: flex-start; }
+.footer.footer--statement .footer__base { margin-top: 2rem; }
 
 /* ---------- Lightbox ---------- */
 .lightbox {
@@ -1106,3 +1064,15 @@ main { display: block; }
   .nav, .footer, .share, .comments, .post-nav, .related, .progress { display: none !important; }
   body { color: #000; background: #fff; }
 }
+
+/* ---------- Galeria de apps, jogos e documentos ---------- */
+.apps-archive { padding-block: clamp(2rem, 5vw, 3.5rem) 0; }
+.apps-archive .chips { margin-top: 0; }
+.apps-archive .chip.is-active { color: var(--accent); border-color: var(--accent); background: color-mix(in srgb, var(--accent) 8%, transparent); }
+.apps-archive .grid { margin-top: .5rem; }
+.card__actions { display: flex; flex-wrap: wrap; align-items: center; gap: .65rem; margin-top: .4rem; }
+.card__actions .btn { padding: .58rem .95rem; font-size: .82rem; }
+.badge { display: inline-flex; align-items: center; padding: .18rem .6rem; border: 1px solid var(--border); border-radius: 999px; font-size: .7rem; letter-spacing: .04em; text-transform: uppercase; color: var(--muted); }
+.badge--wip { border-color: color-mix(in srgb, var(--accent) 45%, transparent); color: var(--accent); }
+.apps-gallery .card[hidden] { display: none !important; }
+.apps-archive .empty { color: var(--muted); padding: 1rem 0 2rem; }

@@ -7,7 +7,7 @@ sem servidor de aplicação e sem mensalidades obrigatórias:
 - **Decap CMS** permite escrever e configurar tudo pelo navegador, com login
   pelo GitHub.
 - **Cloudflare Pages** constrói e publica o site a cada `git push`.
-- **10 templates modernos** e **14 paletas de cor** escolhidos no CMS.
+- **10 templates modernos**, **14 paletas de cor** e uma paleta **Personalizar** escolhidos no CMS.
 - **Comentários próprios** (Cusdis auto-hospedado): os dados ficam consigo.
 - **Configuração guiada** com um único comando.
 
@@ -171,7 +171,40 @@ em cada) e `_data/theme.yml` (comentário). Uma paleta nova é um bloco em `_dat
 em `tools/setup.mjs`. O `_includes/theme-tokens.html` lê o catálogo e injeta
 os tokens; não é preciso mexer em CSS.
 
-## Comentários
+## Galeria de apps, jogos e documentos
+
+A página `/apps/` reúne os apps e jogos criados para o site e os documentos
+publicados, filtrados por categoria. Cada cartão é um ficheiro em `_apps/`
+(editável no CMS, em **Aplicações e jogos**) ou em `_docs/`, e aponta para o
+item real:
+
+| O que publica | Onde fica o ficheiro | Botão no cartão |
+| --- | --- | --- |
+| Jogo ou app em HTML | `apps/<endereço>/` (um `index.html` e o que precisar) | **Iniciar** (abre no navegador) |
+| `.exe`, `.apk` ou ficheiro grande | **GitHub Releases** do repositório (até 2 GiB por ficheiro) | **Transferir** (com plataforma e tamanho) |
+| Documento PDF, EPUB ou Markdown | `documentos/` se tiver menos de 25 MiB; maior em Releases ou R2 | **Abrir documento** |
+
+O HTML não passa pelo Jekyll: `apps/<endereço>/` é copiado tal e qual, por
+isso um jogo pode ter os seus próprios CSS, JS, imagens e `.wasm`. Regras:
+
+- O jogo vive em `apps/<endereço>/index.html`; **nunca** crie `apps/index.html`,
+  que colide com a página da galeria.
+- Os ficheiros são carregados no GitHub (**Add file → Upload files**), porque o
+  CMS só carrega imagens; depois preencha o cartão no CMS.
+- **Não** coloque `.exe`/`.apk` no repositório: o Cloudflare Pages limita cada
+  ficheiro a 25 MiB e os binários ficam no histórico Git para sempre. Publique
+  um Release (**Releases → Draft a new release**) e cole o link do ficheiro no
+  campo **Ligação**.
+- A miniatura do cartão é uma imagem em `uploads/`, 16:9 (cerca de
+  1200×675 px).
+- O total de ficheiros do site é 20 000 (plano gratuito do Pages); um jogo
+  grande com muitos ficheiros pode aproximar-se desse limite.
+- Para ligar diretamente a uma categoria, use `/apps/#jogos` (ou o endereço da
+  categoria em minúsculas).
+- **Segurança:** um `.exe`/`.apk` descarregado do site pode gerar avisos do
+  sistema (o ficheiro não é assinado); mostre sempre a versão e o tamanho no
+  cartão.
+
 
 Os comentários são servidos pelo serviço em `comments-server/`, compatível com o
 widget que `_includes/comments.html` carrega. Corre como função serverless na

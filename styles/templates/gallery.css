@@ -28,7 +28,7 @@
 .tpl-gallery .post__hero img { border-radius: 0; }
 .tpl-gallery .prose img { border-radius: 0; }
 .tpl-gallery .nav { border-bottom: 0; }
-.tpl-gallery .footer { background: var(--bg); border-top: 1px solid var(--text); }
+.tpl-gallery .footer { background: var(--footer-bg, var(--bg)); border-top: 1px solid var(--text); }
 
 @media (max-width: 760px) {
   .tpl-gallery .gallery { grid-template-columns: 1fr; gap: 2rem; }

@@ -1,0 +1,52 @@
+{%- assign ui = site.data.ui -%}
+{%- assign t = site.data.theme -%}
+{%- assign docs = site.docs -%}
+
+{%- assign ordered = docs | where_exp: "d", "d.order" | sort: "order" -%}
+{%- assign unordered = docs | where_exp: "d", "d.order == nil" | sort: "date" | reverse -%}
+{%- assign docs = ordered | concat: unordered -%}
+{%- assign featured = docs | where: "featured", true -%}
+{%- assign regular = docs | where_exp: "d", "d.featured != true" -%}
+{%- assign docs = featured | concat: regular -%}
+
+<div class="wrap apps-archive" id="documentos">
+  <div class="section-head"><h2>{{ ui.docs | default: "Documentos" }}</h2></div>
+
+  {%- if docs.size > 0 -%}
+  <div class="grid grid--3">
+    {%- for item in docs -%}
+      {%- if item.ficheiro contains "://" -%}
+        {%- assign href = item.ficheiro -%}
+        {%- assign is_external = true -%}
+      {%- else -%}
+        {%- assign href = item.ficheiro | relative_url -%}
+        {%- assign is_external = false -%}
+      {%- endif -%}
+    <article class="card card-style-{{ t.card_style | default: 'soft' }}">
+      {%- if item.image and item.image != "" -%}
+      <a class="card__media" href="{{ href }}"{% if is_external %} target="_blank" rel="noopener"{% endif %} tabindex="-1" aria-hidden="true">
+        <img src="{{ item.image | relative_url }}" alt="{{ item.title | escape }}" loading="lazy" width="800" height="1000">
+      </a>
+      {%- endif -%}
+      <div class="card__body">
+        {%- if item.categoria and item.categoria != "" -%}
+        <p class="eyebrow">{{ item.categoria }}</p>
+        {%- endif -%}
+        <h3 class="card__title"><a href="{{ href }}"{% if is_external %} target="_blank" rel="noopener"{% endif %}>{{ item.title }}</a></h3>
+        {%- if item.subtitle and item.subtitle != "" -%}
+        <p class="card__excerpt">{{ item.subtitle }}</p>
+        {%- endif -%}
+        <div class="card__actions">
+          <a class="btn" href="{{ href }}"{% if is_external %} target="_blank" rel="noopener"{% endif %}>{{ ui.open_doc | default: "Abrir documento" }}</a>
+          {%- if item.formato or item.tamanho -%}
+          <span class="meta">{% if item.formato %}{{ item.formato }}{% endif %}{% if item.tamanho %}{% if item.formato %} · {% endif %}{{ item.tamanho }}{% endif %}</span>
+          {%- endif -%}
+        </div>
+      </div>
+    </article>
+    {%- endfor -%}
+  </div>
+  {%- else -%}
+  <p class="empty docs-empty">{{ ui.docs_empty | default: ui.empty }}</p>
+  {%- endif -%}
+</div>

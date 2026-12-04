@@ -1,0 +1,232 @@
+<!doctype html>
+<html lang="pt-PT">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Jogo da Memória — Vascofire</title>
+<meta name="description" content="Um jogo de memória de demonstração da galeria de apps e jogos do Vascofire.">
+<meta name="theme-color" content="#c2410c">
+<link rel="canonical" href="https://vascofire.eu.org/apps/jogo-da-memoria/">
+<style>
+  :root {
+    color-scheme: light dark;
+    --bg: #f6f3ec;
+    --surface: #fffdf8;
+    --text: #221d16;
+    --muted: #6f6557;
+    --accent: #c2410c;
+    --accent-on: #ffffff;
+    --line: rgba(34, 29, 22, .12);
+    --radius: 18px;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #0b0d10;
+      --surface: #12151a;
+      --text: #e8ecf2;
+      --muted: #98a1ad;
+      --accent: #f97316;
+      --accent-on: #1a1206;
+      --line: rgba(255, 255, 255, .12);
+    }
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    min-height: 100vh;
+    display: grid;
+    place-items: center;
+    padding: 1.25rem;
+    background: var(--bg);
+    color: var(--text);
+    font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+  }
+  main { width: min(44rem, 100%); }
+  .top {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 1rem;
+    flex-wrap: wrap;
+    margin-bottom: 1rem;
+  }
+  h1 { font-size: clamp(1.35rem, 1rem + 1.6vw, 1.9rem); margin: 0; letter-spacing: -.02em; }
+  .back { color: var(--muted); font-size: .85rem; text-decoration: none; }
+  .back:hover { color: var(--accent); }
+  .hud {
+    display: flex;
+    gap: 1.25rem;
+    font-size: .85rem;
+    color: var(--muted);
+    margin-bottom: .9rem;
+  }
+  .hud strong { color: var(--text); font-variant-numeric: tabular-nums; }
+  .board {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: clamp(.4rem, 1.5vw, .75rem);
+    perspective: 900px;
+  }
+  .card {
+    position: relative;
+    aspect-ratio: 1;
+    padding: 0;
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    background: transparent;
+    cursor: pointer;
+    transform-style: preserve-3d;
+    transition: transform .35s ease;
+  }
+  .card:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+  .card.is-open, .card.is-done { transform: rotateY(180deg); }
+  .card.is-done { cursor: default; }
+  .face {
+    position: absolute;
+    inset: 0;
+    display: grid;
+    place-items: center;
+    border-radius: var(--radius);
+    backface-visibility: hidden;
+    font-size: clamp(1.6rem, 1.1rem + 2.4vw, 2.6rem);
+  }
+  .face--front {
+    background: var(--surface);
+    border: 1px solid var(--line);
+    color: var(--accent);
+    font-size: clamp(1rem, .8rem + 1vw, 1.35rem);
+  }
+  .face--back {
+    background: var(--surface);
+    border: 1px solid var(--line);
+    transform: rotateY(180deg);
+  }
+  .card.is-done .face--back {
+    border-color: var(--accent);
+    background: color-mix(in srgb, var(--accent) 8%, var(--surface));
+  }
+  .actions { display: flex; gap: .75rem; flex-wrap: wrap; align-items: center; margin-top: 1.25rem; }
+  button.again {
+    border: 0;
+    border-radius: 999px;
+    padding: .7rem 1.2rem;
+    background: var(--accent);
+    color: var(--accent-on);
+    font: inherit;
+    font-size: .9rem;
+    font-weight: 600;
+    cursor: pointer;
+  }
+  button.again:hover { filter: brightness(1.06); }
+  .result { font-size: .9rem; color: var(--muted); min-height: 1.2em; }
+  .result strong { color: var(--text); }
+</style>
+</head>
+<body>
+<main>
+  <div class="top">
+    <h1>Jogo da Memória</h1>
+    <a class="back" href="/apps/">← Galeria de apps e jogos</a>
+  </div>
+
+  <div class="hud">
+    <span>Jogadas <strong id="moves">0</strong></span>
+    <span>Pares <strong id="pairs">0</strong>/8</span>
+  </div>
+
+  <div class="board" id="board" aria-label="Tabuleiro do jogo da memória"></div>
+
+  <div class="actions">
+    <button class="again" id="again" type="button">Baralhar outra vez</button>
+    <p class="result" id="result" role="status" aria-live="polite"></p>
+  </div>
+</main>
+
+<script>
+  const ICONS = ["🍓", "🍋", "🍇", "🍉", "🥝", "🍒", "🥑", "🍍"];
+  const board = document.getElementById("board");
+  const movesEl = document.getElementById("moves");
+  const pairsEl = document.getElementById("pairs");
+  const resultEl = document.getElementById("result");
+  let first = null;
+  let locked = false;
+  let moves = 0;
+  let found = 0;
+
+  function shuffle(list) {
+    const copy = list.slice();
+    for (let i = copy.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      const swap = copy[i];
+      copy[i] = copy[j];
+      copy[j] = swap;
+    }
+    return copy;
+  }
+
+  function start() {
+    first = null;
+    locked = false;
+    moves = 0;
+    found = 0;
+    movesEl.textContent = "0";
+    pairsEl.textContent = "0";
+    resultEl.textContent = "";
+    board.innerHTML = "";
+
+    shuffle(ICONS.concat(ICONS)).forEach((icon) => {
+      const card = document.createElement("button");
+      card.type = "button";
+      card.className = "card";
+      card.setAttribute("aria-label", "Carta tapada");
+      card.dataset.icon = icon;
+      card.innerHTML =
+        '<span class="face face--front" aria-hidden="true">?</span>' +
+        '<span class="face face--back" aria-hidden="true">' + icon + "</span>";
+      card.addEventListener("click", () => turn(card));
+      board.appendChild(card);
+    });
+  }
+
+  function turn(card) {
+    if (locked || card.classList.contains("is-open") || card.classList.contains("is-done")) return;
+    card.classList.add("is-open");
+    card.setAttribute("aria-label", "Carta virada: " + card.dataset.icon);
+
+    if (!first) {
+      first = card;
+      return;
+    }
+
+    moves += 1;
+    movesEl.textContent = String(moves);
+
+    if (first.dataset.icon === card.dataset.icon) {
+      first.classList.add("is-done");
+      card.classList.add("is-done");
+      first = null;
+      found += 1;
+      pairsEl.textContent = String(found);
+      if (found === ICONS.length) {
+        resultEl.innerHTML = "Encontrou todos os pares em <strong>" + moves + "</strong> jogadas. Parabéns!";
+      }
+      return;
+    }
+
+    locked = true;
+    const wrong = [first, card];
+    first = null;
+    window.setTimeout(() => {
+      wrong.forEach((item) => {
+        item.classList.remove("is-open");
+        item.setAttribute("aria-label", "Carta tapada");
+      });
+      locked = false;
+    }, 800);
+  }
+
+  document.getElementById("again").addEventListener("click", start);
+  start();
+</script>
+</body>
+</html>

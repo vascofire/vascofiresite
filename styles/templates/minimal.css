@@ -27,7 +27,7 @@
 
 .tpl-minimal .post__head { padding-top: clamp(3rem, 7vw, 5rem); }
 .tpl-minimal .author, .tpl-minimal .related { display: none; }
-.tpl-minimal .footer { background: var(--bg); }
+.tpl-minimal .footer { background: var(--footer-bg, var(--bg)); }
 
 @media (max-width: 560px) {
   .tpl-minimal .minimal__item { padding: 1.8rem 0; }

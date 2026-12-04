@@ -375,3 +375,36 @@ preto:
     accent: "#ffffff"
     accent_strong: "#e4e4e7"
     accent_on: "#000000"
+
+# Paleta "Personalizar": não tem cores fixas. No modo claro, o fundo, o texto
+# e o destaque vêm dos campos "Fundo da página", "Cor do texto" e "Cor de
+# destaque" em _data/theme.yml; as superfícies, o texto suave e as bordas
+# derivam-se deles. No modo escuro fica uma escala neutra de preto e cinza, com
+# os mesmos destaques (ver _includes/theme-tokens.html). As cores claras abaixo
+# são a reserva, usadas enquanto o gestor estiver vazio; as escuras são a
+# reserva do modo escuro.
+personalizar:
+  label: "Personalizar"
+  swatch: "🎨"
+  light:
+    bg: "#f7f7f9"
+    surface: "#f1f1f5"
+    surface_2: "#e8e8ef"
+    text: "#14161c"
+    muted: "#5c6472"
+    border: "#e0e0e8"
+    code_bg: "#f2f2f6"
+    accent: "#334155"
+    accent_strong: "#1e293b"
+    accent_on: "#ffffff"
+  dark:
+    bg: "#0b0d10"
+    surface: "#12151a"
+    surface_2: "#1a1e25"
+    text: "#e8ecf2"
+    muted: "#98a1ad"
+    border: "#242931"
+    code_bg: "#0f1216"
+    accent: "#a3c0f2"
+    accent_strong: "#c7d8fa"
+    accent_on: "#0b0d10"

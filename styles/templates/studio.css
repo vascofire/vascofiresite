@@ -98,9 +98,9 @@
 .tpl-studio .post__head .eyebrow { color: var(--accent); }
 .tpl-studio .prose h2 { letter-spacing: -.025em; }
 .tpl-studio .card { border-radius: 4px; }
-.tpl-studio .footer { background: var(--text); color: var(--bg); border-top: 0; }
-.tpl-studio .footer a, .tpl-studio .footer__tagline, .tpl-studio .footer__text { color: color-mix(in srgb, var(--bg) 70%, var(--text)); }
-.tpl-studio .footer__base { color: color-mix(in srgb, var(--bg) 60%, var(--text)); }
+.tpl-studio .footer { background: var(--footer-bg, var(--text)); color: var(--footer-text, var(--bg)); border-top: 0; }
+.tpl-studio .footer a, .tpl-studio .footer__tagline, .tpl-studio .footer__text { color: var(--footer-text, color-mix(in srgb, var(--bg) 70%, var(--text))); }
+.tpl-studio .footer__base { color: var(--footer-text, color-mix(in srgb, var(--bg) 60%, var(--text))); }
 .tpl-studio .footer__social .fa-stack-2x { color: rgba(255, 255, 255, .12); }
 .tpl-studio .footer__social .fa-stack-1x { color: var(--bg); }
 

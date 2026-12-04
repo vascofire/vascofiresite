@@ -47,7 +47,7 @@
 .tpl-split .split__row-thumb img { width: 100%; aspect-ratio: 4 / 3; object-fit: cover; }
 
 .tpl-split .post__head { text-align: left; }
-.tpl-split .footer { background: var(--bg); }
+.tpl-split .footer { background: var(--footer-bg, var(--bg)); }
 
 @media (max-width: 900px) {
   .tpl-split .split { grid-template-columns: 1fr; }
