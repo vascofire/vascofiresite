@@ -404,7 +404,7 @@ collections:
           - { label: "Mostrar artigos relacionados", name: "show_related", widget: "boolean", default: true, hint: "Mostra artigos relacionados no fim de cada artigo." }
           - { label: "Barra de progresso de leitura", name: "show_progress", widget: "boolean", default: true, hint: "Mostra uma barra de progresso ao ler artigos longos." }
           - { label: "Ampliar imagens (lightbox)", name: "image_zoom", widget: "boolean", default: true, hint: "Permite ampliar as imagens dos artigos ao clicar." }
-                    - { label: "Comentários ligados por omissão", name: "comments_default", widget: "boolean", default: true, hint: "Define se os novos artigos têm comentários ligados por padrão." }
+          - { label: "Comentários ligados por omissão", name: "comments_default", widget: "boolean", default: true, hint: "Define se os novos artigos têm comentários ligados por padrão." }
 
       # ------------------------------------------------------------ Comentários
       - label: "Comentários"
