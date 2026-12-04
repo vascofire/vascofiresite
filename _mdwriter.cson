@@ -31,7 +31,7 @@ siteImagesDir: "uploads/"
 # URLs to tags/posts/categories JSON files
 # https://github.com/zhuochun/md-writer/wiki/Settings-for-Front-Matters
 # urlForPosts: ""
-urlForTags: 'https://vascofiresite.pages.dev/tags.json'
+urlForTags: 'https://vascofire.eu.org/tags.json'
 # urlForCategories: ""
 
 # The front matter key name

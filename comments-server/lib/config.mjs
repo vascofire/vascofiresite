@@ -60,7 +60,7 @@ export const TELEGRAM_API_BASE = (process.env.TELEGRAM_API_BASE || 'https://api.
   .replace(/\/+$/, '');
 
 // Base do site, para os links dos avisos do Telegram (sem barra no fim).
-export const SITE_URL = (process.env.SITE_URL || 'https://vascofiresite.pages.dev')
+export const SITE_URL = (process.env.SITE_URL || 'https://vascofire.eu.org')
   .trim()
   .replace(/\/+$/, '');
 

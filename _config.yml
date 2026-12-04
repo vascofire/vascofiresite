@@ -6,7 +6,7 @@ description: Um site pessoal feito com Jekyll e um gestor de conteúdos no naveg
 author: "Vasco Bondo"
 
 baseurl: ""
-url: "https://vascofiresite.pages.dev"
+url: "https://vascofire.eu.org"
 repository: vascofire/vascofiresite
 
 lang: pt-PT

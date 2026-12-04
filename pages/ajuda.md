@@ -13,7 +13,7 @@ servidor próprio — escreve diretamente nos ficheiros do repositório GitHub
 
 ## Entrar e sair
 
-1. Abra `https://vascofiresite.pages.dev/admin/`.
+1. Abra `https://vascofire.eu.org/admin/`.
 2. Clique em **Login com GitHub** e autorize a aplicação na janela que abre.
 3. Volta ao gestor já com sessão iniciada.
 
