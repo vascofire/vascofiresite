@@ -139,13 +139,20 @@ flex: 0 0 auto;
   font-size: 120%;
 }
 
-/* Atalho para a página de ajuda, no canto inferior esquerdo.
-   Discreto, para não competir com a interface do Decap. */
-.cms-help {
+/* Atalhos úteis, no canto inferior esquerdo.
+   Discretos, para não competir com a interface do Decap. */
+.cms-help-links {
   position: fixed;
   left: 16px;
   bottom: 16px;
   z-index: 2147483000;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.cms-help {
   display: inline-flex;
   align-items: center;
   gap: .4em;
@@ -189,9 +196,13 @@ flex: 0 0 auto;
 }
 
 @media (max-width: 799px) {
-  .cms-help {
+  .cms-help-links {
     bottom: 10px;
     left: 10px;
+    gap: 8px;
+  }
+
+  .cms-help {
     padding: .35em .7em;
     font-size: 11px;
   }

@@ -34,7 +34,7 @@ collections:
     label_singular: "Artigo"
     folder: "_posts/"
     create: true
-    description: "Tudo o que é publicado no blog. Os artigos mais recentes aparecem primeiro."
+    description: "Todos os artigos do blog. Os mais recentes aparecem primeiro na página inicial. Crie novos artigos ou edite os existentes."
     summary: "{{title}} — {{day}}/{{month}}/{{year}}"
     slug: "{{year}}-{{month}}-{{day}}-{{slug}}"
     preview_path: "{{year}}/{{month}}/{{day}}/{{slug}}"
@@ -47,7 +47,7 @@ collections:
           name: "subtitle",
           widget: "string",
           required: false,
-          hint: "Uma linha de apoio que aparece por baixo do título.",
+          hint: "Uma linha de apoio que aparece por baixo do título, mais pequena e em itálico.",
         }
       - { label: "Data de publicação", name: "date", widget: "datetime" }
       - {
@@ -57,7 +57,7 @@ collections:
           required: false,
           hint: "Aparece na listagem e no topo do artigo. Proporção recomendada: 16:9.",
         }
-      - { label: "Legenda da imagem", name: "caption", widget: "string", required: false }
+      - { label: "Legenda da imagem", name: "caption", widget: "string", required: false, hint: "Texto que aparece por baixo da imagem de destaque." }
       - {
           label: "Temas",
           name: "tags",
@@ -98,11 +98,11 @@ collections:
     create: true
     delete: false
     slug: "{{slug}}"
-    description: "Páginas fixas, como Sobre ou Contactos."
+    description: "Páginas fixas do site, como Sobre, Contactos ou outras que não são artigos. Crie ou edite o conteúdo de cada página."
     fields:
       - { label: "Título", name: "title", widget: "string" }
       - { label: "Subtítulo", name: "subtitle", widget: "string", required: false }
-      - { label: "Permalink", name: "permalink", widget: "string", hint: "Ex.: /about/" }
+      - { label: "Permalink", name: "permalink", widget: "string", hint: "Endereço da página no site. Ex.: /about/ (com barras no início e no fim)." }
       - { label: "Data", name: "date", widget: "datetime", required: false }
       - { label: "Imagem de topo", name: "image", widget: "image", required: false }
       - {
@@ -122,18 +122,18 @@ collections:
     folder: "_homepageitems/"
     create: false
     delete: false
-    description: "Os cartões que aparecem na página de entrada alternativa (/inicio/)."
+    description: "Os cartões (blocos) que aparecem na página inicial alternativa (/inicio/). Cada cartão tem um título, uma imagem e um texto. Edite-os aqui para personalizar a página de entrada."
     fields:
       - { label: "Layout", name: "layout", widget: "hidden", default: "page" }
-      - { label: "Título", name: "title", widget: "string" }
-      - { label: "Data", name: "date", widget: "datetime" }
-      - { label: "Imagem", name: "image", widget: "image", required: false }
-      - { label: "Texto", name: "body", widget: "markdown" }
+      - { label: "Título", name: "title", widget: "string", hint: "Título que aparece no cartão da página inicial." }
+      - { label: "Data", name: "date", widget: "datetime", hint: "Data de publicação do bloco." }
+      - { label: "Imagem", name: "image", widget: "image", required: false, hint: "Imagem do cartão. Proporção recomendada: 16:9." }
+      - { label: "Texto", name: "body", widget: "markdown", hint: "Texto descritivo do cartão." }
 
   # ---------------------------------------------------------------- Definições
   - label: "Definições"
     name: "settings"
-    description: "Identidade do site, aspeto, comentários e redes sociais."
+    description: "Definições globais do site: identidade, aspeto visual, comentários e redes sociais. Altere aqui o template, a paleta de cores, o tipo de letra e outros detalhes do visual."
     editor:
       preview: false
     files:
