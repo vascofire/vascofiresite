@@ -105,21 +105,21 @@ collections:
           hint: "Desligue para fechar os comentários neste artigo.",
         }
       - {
-          label: "Autor do artigo",
+          label: "Autor",
           name: "author",
           widget: "string",
           required: false,
           hint: "Deixe vazio para usar o autor definido em Geral. Útil quando o texto é de um colaborador.",
         }
       - {
-          label: "Biografia do autor",
+          label: "Biografia",
           name: "author_bio",
           widget: "text",
           required: false,
           hint: "Aparece no fim do artigo. Vazio usa a biografia definida em Geral.",
         }
       - {
-          label: "Fotografia do autor",
+          label: "Fotografia",
           name: "author_image",
           widget: "image",
           required: false,
