@@ -24,6 +24,7 @@
 .tpl-gallery .plate__meta { font-size: .76rem; color: var(--muted); letter-spacing: .04em; text-transform: uppercase; }
 .tpl-gallery .plate__excerpt { color: var(--muted); font-size: .93rem; }
 .tpl-gallery .plate__tags { font-size: .76rem; color: var(--accent-2); letter-spacing: .06em; text-transform: uppercase; display: inline-flex; align-items: center; gap: .35rem; }
+.tpl-gallery .section-head { border-bottom: 1px solid color-mix(in srgb, var(--accent-2) 22%, var(--border)); padding-bottom: .75rem; }
 .tpl-gallery .plate__tags-mark { display: inline-flex; color: var(--accent-2); }
 .tpl-gallery .plate__tags-mark .icon { width: .8em; height: .8em; }
 

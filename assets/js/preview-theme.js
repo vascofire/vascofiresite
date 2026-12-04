@@ -224,7 +224,10 @@
           code_bg: DARK.code_bg,
           accent: accent,
           accent_strong: accent,
-          accent_on: on
+          accent_on: on,
+          accent_2: (fallback && fallback.accent_2) || accent,
+          accent_2_strong: (fallback && (fallback.accent_2_strong || fallback.accent_2)) || accent,
+          accent_2_on: (fallback && fallback.accent_2_on) || on
         },
         mode
       )
@@ -246,7 +249,10 @@
         code_bg: surface,
         accent: accent,
         accent_strong: accent,
-        accent_on: on
+        accent_on: on,
+        accent_2: (fallback && fallback.accent_2) || accent,
+        accent_2_strong: (fallback && (fallback.accent_2_strong || fallback.accent_2)) || accent,
+        accent_2_on: (fallback && fallback.accent_2_on) || on
       },
       mode
     )

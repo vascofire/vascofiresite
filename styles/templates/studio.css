@@ -63,7 +63,7 @@
 .tpl-studio .index-row:hover { padding-left: 1rem; background: var(--surface); }
 .tpl-studio .index-row__num {
   font-size: .78rem;
-  color: var(--muted);
+  color: var(--accent-2);
   font-variant-numeric: tabular-nums;
   letter-spacing: .08em;
 }
@@ -75,7 +75,7 @@
   line-height: 1.2;
 }
 .tpl-studio .index-row:hover .index-row__title { color: var(--accent); }
-.tpl-studio .index-row__tags { font-size: .74rem; text-transform: uppercase; letter-spacing: .1em; color: var(--muted); }
+.tpl-studio .index-row__tags { font-size: .74rem; text-transform: uppercase; letter-spacing: .1em; color: var(--accent-2); }
 .tpl-studio .index-row__date { font-size: .78rem; color: var(--muted); text-align: right; font-variant-numeric: tabular-nums; }
 .tpl-studio .index-row__thumb {
   position: absolute;

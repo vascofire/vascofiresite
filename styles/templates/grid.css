@@ -6,7 +6,7 @@
 
 .tpl-grid .section-head { margin-top: 2.5rem; margin-bottom: 2.25rem; }
 .tpl-grid .section-head--rule { border-top-color: var(--accent-2); }
-.tpl-grid .section-head h2 { font-size: 1rem; letter-spacing: .12em; }
+.tpl-grid .section-head h2 { font-size: 1rem; letter-spacing: .12em; color: var(--accent-2); }
 
 .tpl-grid .grid--cards { gap: 2.25rem 1.5rem; }
 .tpl-grid .card {

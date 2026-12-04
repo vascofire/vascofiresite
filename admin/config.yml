@@ -429,6 +429,17 @@ collections:
         name: "theme"
         file: "_data/theme.yml"
         fields:
+          - label: "Modo de cor"
+            name: "mode"
+            widget: "select"
+            options:
+              [
+                { label: "Automático (segue o sistema)", value: "auto" },
+                { label: "Claro", value: "light" },
+                { label: "Escuro", value: "dark" },
+              ]
+            default: "auto"
+            hint: "O visitante pode sempre alternar clicando no ícone da lua."
           - label: "Template"
             name: "template"
             widget: "select"
@@ -503,17 +514,6 @@ collections:
             allowInput: true
             required: false
             hint: "Cor do texto por cima dos botões e das etiquetas nos dois modos. Vazio usa branco no claro e preto no escuro."
-          - label: "Modo de cor"
-            name: "mode"
-            widget: "select"
-            options:
-              [
-                { label: "Automático (segue o sistema)", value: "auto" },
-                { label: "Claro", value: "light" },
-                { label: "Escuro", value: "dark" },
-              ]
-            default: "auto"
-            hint: "O visitante pode sempre alternar clicando no ícone da lua."
           - label: "Cor de destaque personalizada"
             name: "accent"
             widget: "color"

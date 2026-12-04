@@ -141,7 +141,7 @@ main { display: block; }
   border-bottom: 1px solid var(--border);
   padding-bottom: 2px;
 }
-.section-head__link:hover { color: var(--accent); border-color: var(--accent); }
+.section-head__link:hover { color: var(--accent-2); border-color: var(--accent-2); }
 .section-head__meta { font-size: .8rem; color: var(--muted); text-transform: uppercase; letter-spacing: .08em; }
 .section-head--rule { border-top: 2px solid var(--text); padding-top: 1rem; }
 

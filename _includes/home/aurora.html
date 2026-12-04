@@ -30,14 +30,16 @@
     </section>
   {%- endif -%}
 
-  <div class="section-head" id="artigos">
-    <h2>{{ ui.latest }}</h2>
-    <a class="section-head__link" href="{{ '/tags/' | relative_url }}">{{ ui.all_posts }}</a>
-  </div>
+  <div class="section-band section-band--alt" id="artigos">
+    <div class="section-head">
+      <h2>{{ ui.latest }}</h2>
+      <a class="section-head__link" href="{{ '/tags/' | relative_url }}">{{ ui.all_posts }} <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
+    </div>
 
-  <div class="grid grid--2">
-    {%- for post in posts offset: 1 -%}
-      {%- include card.html post=post -%}
-    {%- endfor -%}
+    <div class="grid grid--2">
+      {%- for post in posts offset: 1 -%}
+        {%- include card.html post=post -%}
+      {%- endfor -%}
+    </div>
   </div>
 {%- endif -%}

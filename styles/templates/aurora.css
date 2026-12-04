@@ -10,8 +10,9 @@
 
 .tpl-aurora .listing { padding-bottom: 1rem; }
 
+.tpl-aurora .eyebrow { color: var(--accent-2); }
 .tpl-aurora .feature {
-  border-bottom: 1px solid var(--border);
+  border-bottom: 1px solid color-mix(in srgb, var(--accent-2) 28%, var(--border));
   padding-bottom: clamp(2rem, 5vw, 3.5rem);
   margin-bottom: 1rem;
 }

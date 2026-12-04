@@ -12,9 +12,9 @@
 .tpl-minimal .minimal { margin-top: 1rem; display: flex; flex-direction: column; }
 .tpl-minimal .minimal__item {
   padding: 2.4rem 0;
-  border-bottom: 1px solid var(--border);
+  border-bottom: 1px solid color-mix(in srgb, var(--accent-2) 16%, var(--border));
 }
-.tpl-minimal .minimal__item:first-child { border-top: 1px solid var(--border); }
+.tpl-minimal .minimal__item:first-child { border-top: 1px solid color-mix(in srgb, var(--accent-2) 16%, var(--border)); }
 .tpl-minimal .minimal__title {
   font-size: clamp(1.25rem, 1.1rem + .6vw, 1.55rem);
   font-weight: 560;
