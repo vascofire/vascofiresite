@@ -116,7 +116,7 @@ Tudo o que se segue está em `_data/theme.yml` e é editável no CMS.
 | Opção | Valores | Efeito |
 | --- | --- | --- |
 | `template` | `aurora`, `magazine`, `portfolio`, `studio`, `journal`, `split`, `grid`, `gallery`, `minimal`, `timeline` | Estrutura das páginas |
-| `palette` | `oceano`, `floresta`, `ambar`, `violeta`, `grafite`, `rosa`, `petroleo`, `indigo`, `naval`, `vinho`, `oliva`, `bronze`, `branco`, `preto` | Fundo principal e destaques que combinam com ele (claro e escuro) |
+| `palette` | `oceano`, `floresta`, `ambar`, `violeta`, `grafite`, `rosa`, `petroleo`, `indigo`, `naval`, `vinho`, `oliva`, `ardosia`, `branco`, `preto` | Fundo principal e destaques que combinam com ele (claro e escuro) |
 | `accent` | qualquer hex, ex. `#ff5c35` | Substitui a cor da paleta |
 | `mode` | `auto`, `light`, `dark` | Modo de cor inicial (o visitante pode alternar) |
 | `radius` | `sharp`, `soft`, `round` | Cantos dos cartões e imagens |
@@ -133,11 +133,10 @@ Tudo o que se segue está em `_data/theme.yml` e é editável no CMS.
 | `image_zoom` | `true` / `false` | Ampliar imagens ao clicar |
 | `comments_default` | `true` / `false` | Comentários ligados por omissão |
 
-Duas ajudas: **`/paletas/`** mostra cada paleta com amostras reais (fundo,
-superfície, etiqueta e destaque, com os valores em hexadecimal); e o ícone do
-olho em **Definições › Tema e aspeto** abre `/pre-visualizacao/template/`, uma
-janela com o site real onde se trocam o template, a paleta e o modo antes de
-gravar. Fica fora do menu, fora do sitemap e com `noindex`.
+O ícone do olho em **Definições › Tema e aspeto** abre
+`/pre-visualizacao/template/`, uma janela com o site real onde se trocam o
+template, a paleta e o modo antes de gravar. Fica fora do menu, fora do sitemap
+e com `noindex`.
 
 As paletas deixam de ser só uma cor de destaque sobre branco ou preto: cada
 uma tem o seu **fundo principal**, superfícies, texto e **destaques que
@@ -146,12 +145,12 @@ completo está em `_data/palettes.yml`; no CMS cada paleta mostra um quadrado
 colorido (a amostra) antes do nome.
 
 As seis paletas originais cobrem os casos mais vivos (`rosa`, `ambar`,
-`violeta`); as seis seguintes são tons mais sóbrios, para uso profissional:
+`violeta`); as seguintes são tons mais sóbrios, para uso profissional:
 `petroleo` (verde-azulado), `indigo` (azul-violeta), `naval` (azul profundo),
-`vinho` (bordô), `oliva` (verde terroso) e `bronze` (dourado escuro). Duas são
-a preto e branco: `branco` (fundo branco-puro com destaques pretos) e `preto`
-(fundo preto-puro com destaques brancos), cada uma com as versões clara e
-escura.
+`vinho` (bordô), `oliva` (verde terroso) e `ardosia` (areia clara com destaque
+terracota). Duas são a preto e branco: `branco` (fundo branco-puro com destaques
+pretos) e `preto` (fundo preto-puro com destaques brancos), cada uma com as
+versões clara e escura.
 
 Outros ficheiros de configuração:
 

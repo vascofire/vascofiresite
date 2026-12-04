@@ -49,7 +49,7 @@ const PALETTES = [
   'naval',
   'vinho',
   'oliva',
-  'bronze',
+  'ardosia',
   'branco',
   'preto',
   'personalizar',

@@ -133,7 +133,10 @@
        mudança, recebe-as sem recarregar. */
     var ThemePreview = createClass({
       getInitialState: function () {
-        return { src: buildParams(this.props.entry).toString() }
+        return {
+          src: buildParams(this.props.entry).toString(),
+          template: read(this.props.entry, 'template')
+        }
       },
 
       componentDidMount: function () {
@@ -141,6 +144,13 @@
       },
 
       componentDidUpdate: function () {
+        var newTemplate = read(this.props.entry, 'template')
+        if (newTemplate !== this.state.template) {
+          /* Mudança de template: recarrega a janela com o novo layout. */
+          this.setState({ src: buildParams(this.props.entry).toString(), template: newTemplate })
+          return
+        }
+        /* Outras escolhas: aplicam-se por postMessage, sem recarregar. */
         this.push(false)
       },
 
@@ -166,10 +176,8 @@
     })
 
     try {
-      /* File collection: o nome é o do ficheiro (theme). Registamos também
-         pelo nome da coleção por compatibilidade. */
+      // Coleção "Tema e aspeto" (name: theme). "Geral" fica na coleção settings com a pré-visualização normal do Decap.
       CMS.registerPreviewTemplate('theme', ThemePreview)
-      CMS.registerPreviewTemplate('settings', ThemePreview)
     } catch (error) {
       console.error('preview.js: register failed', error)
     }

@@ -241,10 +241,9 @@ collections:
   # ---------------------------------------------------------------- Definições
   - label: "Definições"
     name: "settings"
-    description: "Definições globais do site: identidade, aspeto visual, comentários e redes sociais. Altere aqui o template, a paleta de cores, o tipo de letra e outros detalhes do visual."
+    description: "Definições globais do site: identidade, comentários e redes sociais. O template, a paleta e os detalhes visuais estão em Tema e aspeto."
     editor:
-      # a pré-visualização é substituída por uma janela com o site real
-      # (ver admin/preview.js)
+      # pré-visualização normal do Decap (lista de campos)
       preview: true
     files:
       # ------------------------------------------------------------ Geral
@@ -359,7 +358,73 @@ collections:
                   required: false,
                 }
 
-      # ------------------------------------------------------------ Tema
+      # ------------------------------------------------------------ Comentários
+      - label: "Comentários"
+        name: "comments"
+        file: "_data/comments.yml"
+        fields:
+          - { label: "Ativar comentários", name: "enabled", widget: "boolean", default: true, hint: "Ligue ou desligue os comentários em todo o site." }
+          - label: "Servidor de comentários"
+            name: "host"
+            widget: "string"
+            required: false
+            hint: "Endereço do serviço de comentários, ex.: https://vascofire-comentarios.vercel.app (sem barra no fim)."
+          - label: "App ID"
+            name: "app_id"
+            widget: "string"
+            required: false
+            hint: "O mesmo valor de APP_ID definido na Vercel; gere com: npm run --silent app-id."
+          - label: "Idioma do widget"
+            name: "lang"
+            widget: "select"
+            options:
+              [
+                { label: "Português (Brasil)", value: "pt-br" },
+                { label: "Português (Portugal)", value: "pt-pt" },
+                { label: "English", value: "en" },
+                { label: "Español", value: "es" },
+                { label: "Français", value: "fr" },
+              ]
+            default: "pt-pt"
+
+      # ------------------------------------------------------------ Redes sociais
+      - label: "Redes sociais"
+        name: "social"
+        file: "_data/social.yml"
+        fields:
+          - { label: "Twitter / X", name: "twitter", widget: "string", required: false, hint: "Sem o @" }
+          - { label: "Instagram", name: "instagram", widget: "string", required: false, hint: "Nome de utilizador (sem o @)." }
+          - { label: "Facebook", name: "facebook", widget: "string", required: false, hint: "Endereço da página do Facebook." }
+          - { label: "YouTube", name: "youtube", widget: "string", required: false, hint: "Endereço do canal do YouTube." }
+          - { label: "LinkedIn", name: "linkedin", widget: "string", required: false, hint: "Endereço do perfil do LinkedIn." }
+          - { label: "GitHub", name: "github", widget: "string", required: false, hint: "utilizador/repositorio" }
+          - { label: "Pinterest", name: "pinterest", widget: "string", required: false, hint: "Endereço do perfil do Pinterest." }
+          - { label: "Tumblr", name: "tumblr", widget: "string", required: false, hint: "Endereço do blog do Tumblr." }
+          - { label: "Flickr", name: "flickr", widget: "string", required: false, hint: "Endereço do perfil do Flickr." }
+          - { label: "SoundCloud", name: "soundcloud", widget: "string", required: false, hint: "Endereço do perfil do SoundCloud." }
+          - { label: "Email", name: "email_address", widget: "string", required: false, hint: "Endereço de email para contacto." }
+
+      # ------------------------------------------------------------ Partilha
+      - label: "Botões de partilha"
+        name: "share"
+        file: "_data/share_buttons.yml"
+        fields:
+          - { label: "Facebook", name: "facebook", widget: "boolean", default: true }
+          - { label: "Twitter / X", name: "twitter", widget: "boolean", default: true }
+          - { label: "LinkedIn", name: "linkedin", widget: "boolean", default: true }
+          - { label: "WhatsApp", name: "whatsapp", widget: "boolean", default: true }
+          - { label: "Telegram", name: "telegram", widget: "boolean", default: false }
+          - { label: "Pinterest", name: "pinterest", widget: "boolean", default: false }
+          - { label: "Tumblr", name: "tumblr", widget: "boolean", default: false }
+          - { label: "Email", name: "email", widget: "boolean", default: true }
+
+  # ---------------------------------------------------------------- Tema e aspeto
+  - label: "Tema e aspeto"
+    name: "theme"
+    description: "Definições visuais do site: template, paleta, tipos de letra, cabeçalho, cartões e barra de navegação. A pré-visualização mostra o site real."
+    editor:
+      preview: true
+    files:
       - label: "Tema e aspeto"
         name: "theme"
         file: "_data/theme.yml"
@@ -397,7 +462,7 @@ collections:
                 { label: "🔵 Naval — fundo azul-gelo", value: "naval" },
                 { label: "🍷 Vinho — fundo rosado", value: "vinho" },
                 { label: "🫒 Oliva — fundo verde-azeitona", value: "oliva" },
-                { label: "🟨 Bronze — fundo dourado-pálido", value: "bronze" },
+                { label: "🧱 Ardósia e Terracota Suave — fundo areia, destaque terracota", value: "ardosia" },
                 { label: "⬜ Branco — fundo branco-puro, destaques pretos", value: "branco" },
                 { label: "◼️ Preto — fundo preto-puro, destaques brancos", value: "preto" },
                 { label: "🎨 Personalizar — fundo, texto e destaques à escolha", value: "personalizar" },
@@ -665,62 +730,3 @@ collections:
           - { label: "Ampliar imagens (lightbox)", name: "image_zoom", widget: "boolean", default: true, hint: "Permite ampliar as imagens dos artigos ao clicar." }
           - { label: "Comentários ligados por omissão", name: "comments_default", widget: "boolean", default: true, hint: "Define se os novos artigos têm comentários ligados por padrão." }
 
-      # ------------------------------------------------------------ Comentários
-      - label: "Comentários"
-        name: "comments"
-        file: "_data/comments.yml"
-        fields:
-          - { label: "Ativar comentários", name: "enabled", widget: "boolean", default: true, hint: "Ligue ou desligue os comentários em todo o site." }
-          - label: "Servidor de comentários"
-            name: "host"
-            widget: "string"
-            required: false
-            hint: "Endereço do serviço de comentários, ex.: https://vascofire-comentarios.vercel.app (sem barra no fim)."
-          - label: "App ID"
-            name: "app_id"
-            widget: "string"
-            required: false
-            hint: "O mesmo valor de APP_ID definido na Vercel; gere com: npm run --silent app-id."
-          - label: "Idioma do widget"
-            name: "lang"
-            widget: "select"
-            options:
-              [
-                { label: "Português (Brasil)", value: "pt-br" },
-                { label: "Português (Portugal)", value: "pt-pt" },
-                { label: "English", value: "en" },
-                { label: "Español", value: "es" },
-                { label: "Français", value: "fr" },
-              ]
-            default: "pt-pt"
-
-      # ------------------------------------------------------------ Redes sociais
-      - label: "Redes sociais"
-        name: "social"
-        file: "_data/social.yml"
-        fields:
-          - { label: "Twitter / X", name: "twitter", widget: "string", required: false, hint: "Sem o @" }
-          - { label: "Instagram", name: "instagram", widget: "string", required: false, hint: "Nome de utilizador (sem o @)." }
-          - { label: "Facebook", name: "facebook", widget: "string", required: false, hint: "Endereço da página do Facebook." }
-          - { label: "YouTube", name: "youtube", widget: "string", required: false, hint: "Endereço do canal do YouTube." }
-          - { label: "LinkedIn", name: "linkedin", widget: "string", required: false, hint: "Endereço do perfil do LinkedIn." }
-          - { label: "GitHub", name: "github", widget: "string", required: false, hint: "utilizador/repositorio" }
-          - { label: "Pinterest", name: "pinterest", widget: "string", required: false, hint: "Endereço do perfil do Pinterest." }
-          - { label: "Tumblr", name: "tumblr", widget: "string", required: false, hint: "Endereço do blog do Tumblr." }
-          - { label: "Flickr", name: "flickr", widget: "string", required: false, hint: "Endereço do perfil do Flickr." }
-          - { label: "SoundCloud", name: "soundcloud", widget: "string", required: false, hint: "Endereço do perfil do SoundCloud." }
-          - { label: "Email", name: "email_address", widget: "string", required: false, hint: "Endereço de email para contacto." }
-
-      # ------------------------------------------------------------ Partilha
-      - label: "Botões de partilha"
-        name: "share"
-        file: "_data/share_buttons.yml"
-        fields:
-          - { label: "Facebook", name: "facebook", widget: "boolean", default: true }
-          - { label: "Twitter / X", name: "twitter", widget: "boolean", default: true }
-          - { label: "LinkedIn", name: "linkedin", widget: "boolean", default: true }
-          - { label: "WhatsApp", name: "whatsapp", widget: "boolean", default: true }
-          - { label: "Telegram", name: "telegram", widget: "boolean", default: false }
-          - { label: "Pinterest", name: "pinterest", widget: "boolean", default: false }
-          - { label: "Tumblr", name: "tumblr", widget: "boolean", default: false }
-          - { label: "Email", name: "email", widget: "boolean", default: true }

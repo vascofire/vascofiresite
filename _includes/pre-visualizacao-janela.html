@@ -2,30 +2,6 @@
 {%- assign sample = site.posts | first -%}
 
 <div class="prev prev__window" id="prev-window">
-  <div class="prev__window-bar">
-    <label for="prev-window-template">Template</label>
-    <select id="prev-window-template" data-preview-window-template aria-label="Template">
-      {%- for item in templates -%}
-        {%- assign parts = item | split: "|" -%}
-      <option value="{{ parts[0] }}">{{ parts[1] }}</option>
-      {%- endfor -%}
-    </select>
-
-    <label for="prev-window-palette">Paleta</label>
-    <select id="prev-window-palette" data-preview-window-palette aria-label="Paleta">
-      {%- for pair in site.data.palettes -%}
-      <option value="{{ pair[0] }}">{{ pair[1].label }}</option>
-      {%- endfor -%}
-    </select>
-
-    <div class="prev__modes" role="group" aria-label="Modo de cor">
-      <button type="button" data-preview-window-mode="light">Claro</button>
-      <button type="button" data-preview-window-mode="dark">Escuro</button>
-    </div>
-
-    <p class="prev__note prev__note--window">O menu aparece como no site, mas os links estão desligados: só a marca e o «Início» funcionam.</p>
-  </div>
-
   {%- include hero.html -%}
 
   <main id="main" class="wrap listing">

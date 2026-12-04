@@ -229,9 +229,9 @@ Muda a estrutura e o estilo sem tocar no conteúdo.
 **destaques que combinam com ele**, no modo claro e no modo escuro: Oceano
 (azul), Floresta (verde), Âmbar (creme quente), Violeta (lilás), Grafite
 (neutro), Rosa (rosa-pálido), Petróleo (verde-água), Índigo (azul-lavanda),
-Naval (azul-gelo), Vinho (rosado), Oliva (verde-azeitona) e Bronze
-(dourado-pálido), Branco (branco-puro) e Preto (preto-puro). No CMS, o quadrado colorido antes do nome é a amostra da
-paleta.
+Naval (azul-gelo), Vinho (rosado), Oliva (verde-azeitona), Ardósia e Terracota
+Suave (areia clara com destaque terracota), Branco (branco-puro) e Preto
+(preto-puro). No CMS, o quadrado colorido antes do nome é a amostra da paleta.
 
 **Personalizar** é a paleta sem cores fixas: o **fundo da página**, a **cor do
 texto** e o **destaque** são escolhidos em campos próprios, logo abaixo e
@@ -305,8 +305,7 @@ para não a indexar.
   «Início» e os controlos funcionam.
 
 Nada do que se escolhe ali fica guardado — é só uma simulação. O valor definitivo
-continua a gravar-se em **Definições › Tema e aspeto**, e a página `/paletas/`
-mostra as paletas com os valores em hexadecimal.
+continua a gravar-se em **Definições › Tema e aspeto**.
 
 ## Definições › Comentários
 
@@ -351,9 +350,7 @@ Algumas coisas vivem no código, não em `/admin/`:
   através do índice gerado em `/search.json`. Não precisa de configuração.
 - **Página de temas** — `/tags/` agrupa os artigos por tema, a partir do campo
   **Temas**.
-- **Paletas** — `/paletas/` compara as paletas fixas com os valores em
-  hexadecimal, e assinala a que está ativa. A paleta Personalizar não entra na
-  lista, porque as cores são as do gestor.
+
 - **Pré-visualização** — `/pre-visualizacao/template/` mostra o site real com o
   template, a paleta e o modo escolhidos, sem gravar nada. É a janela do ícone do
   olho.
