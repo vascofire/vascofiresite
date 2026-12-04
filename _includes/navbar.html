@@ -1,8 +1,6 @@
 {%- assign s = site.data.settings -%}
 {%- assign t = site.data.theme -%}
 {%- assign ui = site.data.ui -%}
-{%- assign nav_preview = false -%}
-{%- if page.preview_static or page.layout == "preview" -%}{%- assign nav_preview = true -%}{%- endif -%}
 {%- assign menu_urls = "|" -%}
 {%- for item in s.items -%}
   {%- if item.siteurl -%}{%- assign menu_urls = menu_urls | append: item.siteurl | append: "|" -%}{%- endif -%}
@@ -20,7 +18,6 @@
     <nav class="nav__menu" id="site-menu" aria-label="{{ ui.menu | default: 'Menu' }}">
       <a class="nav__link{% if page.url == '/' %} is-active{% endif %}" href="{{ '/' | relative_url }}" data-preview-live>{{ ui.home }}</a>
 
-      {%- unless nav_preview -%}
       {%- for item in s.items -%}
         {%- if item.name and item.siteurl -%}
       <a class="nav__link{% if page.url contains item.siteurl %} is-active{% endif %}" href="{{ item.siteurl }}"{% if item.tab %} target="_blank" rel="noopener"{% endif %}>{{ item.name }}</a>
@@ -37,7 +34,6 @@
       {%- endfor -%}
 
       <a class="nav__link nav__link--muted" href="{{ '/search/' | relative_url }}">{% if ui.search %}{{ ui.search }}{% else %}Pesquisar{% endif %}</a>
-      {%- endunless -%}
     </nav>
 
     <div class="nav__actions">
@@ -46,11 +42,9 @@
         <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path fill="currentColor" d="M12 3a9 9 0 1 0 9 9 7 7 0 0 1-9-9Z"/></svg>
       </button>
       {%- endunless -%}
-      {%- unless nav_preview -%}
       <a class="icon-btn" href="{{ '/admin/' | relative_url }}" target="_blank" rel="noopener" aria-label="{{ ui.edit | default: 'Editar' }}" title="{{ ui.edit | default: 'Editar' }}">
         <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path fill="currentColor" d="M4 17.2V20h2.8l8.3-8.3-2.8-2.8L4 17.2ZM19.7 7.3a1 1 0 0 0 0-1.4l-1.6-1.6a1 1 0 0 0-1.4 0l-1.3 1.3 2.8 2.8 1.5-1.1Z"/></svg>
       </a>
-      {%- endunless -%}
       <button class="icon-btn nav__toggle" type="button" data-nav-toggle aria-expanded="false" aria-controls="site-menu" aria-label="{{ ui.menu | default: 'Menu' }}">
         <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path fill="currentColor" d="M3 6h18v2H3V6Zm0 5h18v2H3v-2Zm0 5h18v2H3v-2Z"/></svg>
       </button>

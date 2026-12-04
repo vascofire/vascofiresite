@@ -17,7 +17,7 @@
       <button type="button" data-preview-mode="dark">Escuro</button>
     </div>
     <p class="prev__current">A ver: <strong data-preview-current>—</strong></p>
-    <p class="prev__note">As amostras não têm o menu do site: só a marca e o «Início» ficam ligados.</p>
+    <p class="prev__note">O menu aparece como no site, mas os links estão desligados: só a marca, o «Início» e o «Abrir em nova janela» funcionam.</p>
   </div>
 
   <div class="prev__list">
@@ -77,5 +77,5 @@
     {%- endfor -%}
   </div>
 
-  <script src="{{ '/assets/js/preview.js' | relative_url }}" defer></script>
+  <script src="{{ '/assets/js/preview.js' | relative_url }}?v={{ site.time | date: '%s' }}" defer></script>
 </div>

@@ -39,7 +39,7 @@
   {%- endif -%}
 
   <link rel="stylesheet" href="{{ '/assets/css/fontawsome.css' | relative_url }}">
-  <link rel="stylesheet" href="{{ '/styles/theme.css' | relative_url }}">
+  <link rel="stylesheet" href="{{ '/styles/theme.css' | relative_url }}?v={{ site.time | date: '%s' }}">
   {%- case t.template -%}
     {%- when "magazine" -%}
   <link rel="stylesheet" href="{{ '/styles/templates/magazine.css' | relative_url }}">
@@ -72,7 +72,7 @@
   {%- comment -%}
     Sem `defer`: aplica a paleta e o modo do endereço antes da primeira pintura.
   {%- endcomment -%}
-  <script src="{{ '/assets/js/preview-theme.js' | relative_url }}"></script>
+  <script src="{{ '/assets/js/preview-theme.js' | relative_url }}?v={{ site.time | date: '%s' }}"></script>
   {%- endif -%}
 
   {%- include theme-tokens.html -%}
