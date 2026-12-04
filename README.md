@@ -133,13 +133,11 @@ Tudo o que se segue está em `_data/theme.yml` e é editável no CMS.
 | `image_zoom` | `true` / `false` | Ampliar imagens ao clicar |
 | `comments_default` | `true` / `false` | Comentários ligados por omissão |
 
-Duas páginas ajudam a escolher: **`/paletas/`** mostra cada paleta com amostras
-reais (fundo, superfície, etiqueta e destaque, com os valores em hexadecimal);
-**`/pre-visualizacao/`** mostra os dez templates e deixa trocar de paleta e de
-modo imediatamente, sem publicar nada. A segunda fica fora do menu, fora do
-sitemap e com `noindex`, e chega-se a ela pelo gestor de conteúdos. O bloco das
-amostras entra por omissão definida em `_config.yml` (chave `include`), por isso
-guardar a página no CMS nunca lho tira nem lhe muda o layout.
+Duas ajudas: **`/paletas/`** mostra cada paleta com amostras reais (fundo,
+superfície, etiqueta e destaque, com os valores em hexadecimal); e o ícone do
+olho em **Definições › Tema e aspeto** abre `/pre-visualizacao/template/`, uma
+janela com o site real onde se trocam o template, a paleta e o modo antes de
+gravar. Fica fora do menu, fora do sitemap e com `noindex`.
 
 As paletas deixam de ser só uma cor de destaque sobre branco ou preto: cada
 uma tem o seu **fundo principal**, superfícies, texto e **destaques que

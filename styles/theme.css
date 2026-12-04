@@ -885,8 +885,9 @@ main { display: block; }
 }
 .prev__window-bar .prev__modes button { padding: .22rem .6rem; }
 .prev__window-back { margin-left: auto; }
-/* nota da barra da janela: passa a ter linha própria quando não cabe */
-.prev__note--window { flex: 0 1 auto; max-width: 100%; }
+/* nota da barra da janela: encosta à direita e passa a linha própria quando
+   não cabe */
+.prev__note--window { flex: 0 1 auto; max-width: 100%; margin-left: auto; }
 .prev__window [hidden] { display: none !important; }
 .layout-preview .nav { position: relative; }
 /* nota da janela de pré-visualização: pequena, para não competir com o site */

@@ -253,25 +253,21 @@ Interruptores, todos ligados por omissão:
 | **Ampliar imagens (lightbox)** | Clique na imagem abre-a em grande. |
 | **Comentários ligados por omissão** | Valor inicial do campo **Comentários** de cada artigo novo. |
 
-## Pré-visualizar templates e paletas
+## Pré-visualizar o tema
 
-Antes de gravar uma escolha em **Definições › Tema e aspeto**, vale a pena ver os
-dez templates com as catorze paletas. Para isso existe a ferramenta
-`/pre-visualizacao/`, que não aparece no menu, não entra no sitemap e pede aos
-motores de busca para não a indexar.
+Antes de gravar uma escolha em **Definições › Tema e aspeto**, use o ícone do
+olho: abre uma janela com o site real, já com as escolhas feitas no editor. A
+página não aparece no menu, não entra no sitemap e pede aos motores de busca
+para não a indexar.
 
-- A barra do topo escolhe a **paleta** e o **modo** (claro ou escuro). A escolha
-  é imediata e aplica-se às dez amostras ao mesmo tempo.
-- Cada amostra mostra a página inicial do template seguida de um artigo de
-  exemplo, com o título, o subtítulo, a data e a largura de leitura reais.
-- **Abrir em nova janela** abre o template a ocupar o ecrã inteiro, com a barra de
-  navegação, o cabeçalho, a lista de artigos e o rodapé verdadeiros. Lá dentro, o
-  seletor de template, o de paleta e os botões de modo funcionam como na lista,
-  e o endereço fica com `?t=`, `palette=` e `mode=`, o que permite guardar ou
-  partilhar uma combinação.
-- Os links de dentro das amostras estão desligados: levariam às páginas reais,
-  que usam a paleta do site e não a que está a ser experimentada. Só os
-  controlos abrem alguma coisa.
+- No topo da janela escolhem-se o **template**, a **paleta** e o **modo** (claro
+  ou escuro). O resultado é imediato e o endereço fica com `?t=`, `palette=` e
+  `mode=`, o que permite guardar ou partilhar uma combinação.
+- A janela mostra a página inicial do template seguida de um artigo de exemplo,
+  com a barra de navegação, o cabeçalho, a lista de artigos e o rodapé reais.
+- Os links de dentro da janela estão desligados: levariam às páginas reais, que
+  usam a paleta do site e não a que está a ser experimentada. Só a marca, o
+  «Início» e os controlos funcionam.
 
 Nada do que se escolhe ali fica guardado — é só uma simulação. O valor definitivo
 continua a gravar-se em **Definições › Tema e aspeto**, e a página `/paletas/`
@@ -322,8 +318,9 @@ Algumas coisas vivem no código, não em `/admin/`:
   **Temas**.
 - **Paletas** — `/paletas/` compara as catorze paletas com os valores em
   hexadecimal, e assinala a que está ativa.
-- **Pré-visualização** — `/pre-visualizacao/` experimenta os dez templates com
-  qualquer paleta e modo, sem gravar nada no site.
+- **Pré-visualização** — `/pre-visualizacao/template/` mostra o site real com o
+  template, a paleta e o modo escolhidos, sem gravar nada. É a janela do ícone do
+  olho.
 - **Página inicial alternativa** — `/inicio/` mostra os blocos da coleção
   **Blocos da página inicial**.
 - **Estilo e layout** — `styles/theme.css` e `_layouts/`. Só é preciso mexer aqui

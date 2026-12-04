@@ -63,7 +63,7 @@
   <link rel="stylesheet" href="{{ '/styles/templates/aurora.css' | relative_url }}?v={{ site.time | date: '%s' }}">
   {%- endcase -%}
 
-  {%- if page.include == "pre-visualizacao.html" or page.layout == "preview" -%}
+  {%- if page.layout == "preview" -%}
   {%- assign preview_templates = "aurora,magazine,portfolio,studio,journal,split,grid,gallery,minimal,timeline" | split: "," -%}
   {%- for preview_template in preview_templates -%}
   <link rel="stylesheet" href="{{ '/styles/templates/' | append: preview_template | append: '.css' | relative_url }}?v={{ site.time | date: '%s' }}">

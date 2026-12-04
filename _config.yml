@@ -73,13 +73,6 @@ defaults:
       include: paletas.html
       sitemap: false
       noindex: true
-  - scope:
-      path: "pages/pre-visualizacao.md"
-    values:
-      layout: page
-      include: pre-visualizacao.html
-      sitemap: false
-      noindex: true
 
 exclude:
   - .jekyll-cache
