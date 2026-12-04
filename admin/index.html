@@ -55,5 +55,14 @@
     });
 
   </script>
+  <script>
+    document.addEventListener("keydown", function (e) {
+      if (e.key !== "Enter") return;
+      var t = e.target;
+      if (!t || t.tagName !== "INPUT" || t.type !== "text") return;
+      if (!t.style || t.style.paddingLeft !== "75px") return;
+      t.blur();
+    });
+  </script>
 </body>
 </html>

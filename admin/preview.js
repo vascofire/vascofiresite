@@ -113,9 +113,9 @@
   var origin = window.location.origin
 
   if (typeof h === 'function' && typeof createClass === 'function') {
-    function frame(title, search) {
+    function frame(title, search, refCallback) {
       return h('iframe', {
-        ref: 'frame',
+        ref: refCallback,
         title: title,
         src: PREVIEW + '?' + search,
         style: {
@@ -133,7 +133,7 @@
        mudança, recebe-as sem recarregar. */
     var ThemePreview = createClass({
       getInitialState: function () {
-        return { src: PREVIEW + '?' + buildParams(this.props.entry).toString() }
+        return { src: buildParams(this.props.entry).toString() }
       },
 
       componentDidMount: function () {
@@ -148,7 +148,7 @@
         var search = buildParams(this.props.entry).toString()
         if (!force && search === this.sent) return
         this.sent = search
-        var frame = this.refs.frame
+        var frame = this.frame
         if (!frame || !frame.contentWindow) return
         try {
           frame.contentWindow.postMessage({ type: 'preview-theme', search: search }, origin)
@@ -158,14 +158,20 @@
       },
 
       render: function () {
-        return frame('Pré-visualização do tema', this.state.src)
+        var self = this
+        return frame('Pré-visualização do tema', this.state.src, function (el) {
+          self.frame = el
+        })
       }
     })
 
     try {
+      /* File collection: o nome é o do ficheiro (theme). Registamos também
+         pelo nome da coleção por compatibilidade. */
       CMS.registerPreviewTemplate('theme', ThemePreview)
+      CMS.registerPreviewTemplate('settings', ThemePreview)
     } catch (error) {
-      /* sem pré-visualização personalizada; o editor não é afetado */
+      console.error('preview.js: register failed', error)
     }
   }
 

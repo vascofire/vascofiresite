@@ -15,10 +15,14 @@ backend:
   # Sem ele o /admin/ abre, mas o login falha.
   base_url: https://oauth.vascofire.eu.org
   auth_endpoint: auth
+  # Nome do status de deploy que o Decap procura para o botão "Ver pré-visualização".
+  # O workflow .github/workflows/decap-preview-status.yml cria esse status a partir
+  # do check run do Cloudflare Pages.
+  preview_context: "cloudflare preview deploy"
 
 local_backend: true
 publish_mode: editorial_workflow
-show_preview_links: false
+show_preview_links: true
 
 site_url: https://vascofire.eu.org
 display_url: https://vascofire.eu.org
@@ -309,6 +313,7 @@ collections:
           - label: "Cor do texto sobre a imagem"
             name: "header_text_color"
             widget: "color"
+            allowInput: true
             default: "#ffffff"
             required: false
             hint: "Cor do texto que aparece sobre a imagem do cabeçalho."
@@ -406,26 +411,31 @@ collections:
           - label: "Fundo da página"
             name: "custom_bg"
             widget: "color"
+            allowInput: true
             required: false
             hint: "O fundo do modo claro. O modo escuro tem uma escala própria de preto e cinza. Vazio usa a reserva da paleta Personalizar."
           - label: "Cor das superfícies"
             name: "custom_surface"
             widget: "color"
+            allowInput: true
             required: false
             hint: "Cartões, blocos e faixas do modo claro. Vazio deriva do fundo e do texto."
           - label: "Cor do texto"
             name: "custom_text"
             widget: "color"
+            allowInput: true
             required: false
             hint: "Títulos e corpo do texto, no modo claro. Vazio usa um tom escuro sobre o fundo."
           - label: "Cor de destaque"
             name: "custom_accent"
             widget: "color"
+            allowInput: true
             required: false
             hint: "Ligações, botões e etiquetas nos dois modos; o modo escuro usa o mesmo destaque. Vazio usa a reserva da paleta."
           - label: "Texto sobre o destaque"
             name: "custom_accent_on"
             widget: "color"
+            allowInput: true
             required: false
             hint: "Cor do texto por cima dos botões e das etiquetas nos dois modos. Vazio usa branco no claro e preto no escuro."
           - label: "Modo de cor"
@@ -442,6 +452,7 @@ collections:
           - label: "Cor de destaque personalizada"
             name: "accent"
             widget: "color"
+            allowInput: true
             required: false
             hint: "Opcional. Substitui a cor principal da paleta. Fica escondida na paleta Personalizar, que tem o seu próprio destaque."
           - label: "Cantos"
@@ -535,16 +546,19 @@ collections:
           - label: "Cor da barra"
             name: "navbar_color"
             widget: "color"
+            allowInput: true
             required: false
             hint: "Usada em cor única e como primeira cor do degradê."
           - label: "Segunda cor do degradê"
             name: "navbar_color_to"
             widget: "color"
+            allowInput: true
             required: false
             hint: "Só se aplica ao degradê de duas cores."
           - label: "Cor do texto na barra"
             name: "navbar_text"
             widget: "color"
+            allowInput: true
             required: false
             hint: "Opcional. Vazio mantém a cor do texto da paleta."
           - label: "Arredondamento da barra"
@@ -577,6 +591,7 @@ collections:
           - label: "Cor da sombra"
             name: "navbar_shadow_color"
             widget: "color"
+            allowInput: true
             required: false
             hint: "Opcional. Vazio usa preto. Só se aplica à barra flutuante."
           - label: "Fixe a navegação no topo?"
@@ -620,11 +635,13 @@ collections:
           - label: "Cor de fundo do rodapé"
             name: "footer_bg"
             widget: "color"
+            allowInput: true
             required: false
             hint: "Opcional. Vazio mantém o fundo do template."
           - label: "Cor do texto do rodapé"
             name: "footer_color"
             widget: "color"
+            allowInput: true
             required: false
             hint: "Opcional. Vazio mantém o texto do template."
           - label: "Destaque no rodapé"

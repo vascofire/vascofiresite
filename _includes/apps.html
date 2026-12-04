@@ -26,7 +26,7 @@
 
     <div class="grid grid--3">
       {%- for item in apps -%}
-        {%- assign is_download = item.tipo == "download" -%}
+        {%- if item.tipo == "download" -%}{%- assign is_download = true -%}{%- else -%}{%- assign is_download = false -%}{%- endif -%}
         {%- if is_download -%}
           {%- assign href = item.url -%}
         {%- else -%}
