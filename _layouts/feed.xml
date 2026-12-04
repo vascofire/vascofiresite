@@ -14,9 +14,15 @@
     </image>
     {%- endif %}
     {% for post in site.posts limit:15 %}
+    {%- assign post_author = post.author -%}
+    {%- if post_author == nil or post_author == "" -%}{%- assign post_author = site.data.settings.author -%}{%- endif -%}
+    {%- if post_author == nil or post_author == "" -%}{%- assign post_author = site.author -%}{%- endif -%}
     <item>
       <title>{{ post.title | xml_escape }}</title>
       <link>{{ post.url | absolute_url }}</link>
+      {%- if post_author and post_author != "" %}
+      <author>{{ post_author | xml_escape }}</author>
+      {%- endif %}
       <guid isPermaLink="false">{{ post.url | absolute_url }}</guid>
       <description>{{ post.content | xml_escape }}</description>
       <pubDate>{{ post.date | date_to_rfc822 }}</pubDate>
