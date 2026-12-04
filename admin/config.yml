@@ -104,6 +104,27 @@ collections:
           required: false,
           hint: "Desligue para fechar os comentários neste artigo.",
         }
+      - {
+          label: "Autor do artigo",
+          name: "author",
+          widget: "string",
+          required: false,
+          hint: "Deixe vazio para usar o autor definido em Geral. Útil quando o texto é de um colaborador.",
+        }
+      - {
+          label: "Biografia do autor",
+          name: "author_bio",
+          widget: "text",
+          required: false,
+          hint: "Aparece no fim do artigo. Vazio usa a biografia definida em Geral.",
+        }
+      - {
+          label: "Fotografia do autor",
+          name: "author_image",
+          widget: "image",
+          required: false,
+          hint: "Vazio usa a fotografia definida em Geral.",
+        }
       - { label: "Corpo do artigo", name: "body", widget: "markdown" }
 
   # ---------------------------------------------------------------- Páginas

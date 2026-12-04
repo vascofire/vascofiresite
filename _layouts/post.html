@@ -4,6 +4,12 @@ layout: default
 {%- assign t = site.data.theme -%}
 {%- assign s = site.data.settings -%}
 {%- assign ui = site.data.ui -%}
+{%- assign post_author = page.author -%}
+{%- if post_author == nil or post_author == "" -%}{%- assign post_author = s.author -%}{%- endif -%}
+{%- assign post_author_bio = page.author_bio -%}
+{%- if post_author_bio == nil or post_author_bio == "" -%}{%- assign post_author_bio = s.author_bio -%}{%- endif -%}
+{%- assign post_author_image = page.author_image -%}
+{%- if post_author_image == nil or post_author_image == "" -%}{%- assign post_author_image = s.author_image -%}{%- endif -%}
 
 <article class="post">
   <header class="post__head wrap">
@@ -42,14 +48,14 @@ layout: default
       {%- include tags_list.html tags=tag_list -%}
     {%- endif -%}
 
-    {%- if s.author and s.author != "" -%}
+    {%- if post_author and post_author != "" -%}
     <aside class="author">
-      {%- if s.author_image and s.author_image != "" -%}
-      <img class="author__img" src="{{ s.author_image | relative_url }}" alt="" width="72" height="72" loading="lazy">
+      {%- if post_author_image and post_author_image != "" -%}
+      <img class="author__img" src="{{ post_author_image | relative_url }}" alt="" width="72" height="72" loading="lazy">
       {%- endif -%}
       <div>
-        <p class="author__label">{{ ui.by }} {{ s.author }}</p>
-        <p class="author__bio">{{ s.author_bio }}</p>
+        <p class="author__label">{{ ui.by }} {{ post_author }}</p>
+        <p class="author__bio">{{ post_author_bio }}</p>
       </div>
     </aside>
     {%- endif -%}
