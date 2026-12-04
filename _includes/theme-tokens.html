@@ -31,22 +31,28 @@
 {%- assign hf = site.data.fonts.fonts[t.font_headings] | default: bf -%}
 {%- assign s = site.data.settings -%}
 {%- assign hero_h = s.bannerheight | default: "52vh" -%}
-{%- assign nav_h = s.navbarheight | default: "64px" -%}
+{%- assign nav_h = t.navbarheight | default: "64px" -%}
 
-{%- assign nav_mode = s.navbar_color_mode | default: "palette" -%}
+{%- assign nav_mode = t.navbar_color_mode | default: "palette" -%}
 {%- assign nav_bg = "color-mix(in srgb, var(--bg) 88%, transparent)" -%}
-{%- if nav_mode == "solid" and s.navbar_color and s.navbar_color != "" -%}
-  {%- assign nav_bg = s.navbar_color -%}
+{%- comment -%} Os templates com fundo liso usam --nav-surface; assim a cor
+    escolhida para a barra vale em qualquer tipo de barra, não só na
+    flutuante. {%- endcomment -%}
+{%- assign nav_surface = "var(--bg)" -%}
+{%- if nav_mode == "solid" and t.navbar_color and t.navbar_color != "" -%}
+  {%- assign nav_bg = t.navbar_color -%}
+  {%- assign nav_surface = t.navbar_color -%}
 {%- endif -%}
 {%- if nav_mode == "gradient" -%}
-  {%- assign nav_from = s.navbar_color | default: accent_light -%}
-  {%- assign nav_to = s.navbar_color_to | default: accent_light_strong -%}
+  {%- assign nav_from = t.navbar_color | default: accent_light -%}
+  {%- assign nav_to = t.navbar_color_to | default: accent_light_strong -%}
   {%- assign nav_bg = "linear-gradient(90deg, " | append: nav_from | append: ", " | append: nav_to | append: ")" -%}
+  {%- assign nav_surface = nav_bg -%}
 {%- endif -%}
-{%- assign nav_text = s.navbar_text | default: "" -%}
+{%- assign nav_text = t.navbar_text | default: "" -%}
 
 {%- assign nav_radius = "" -%}
-{%- case s.navbar_radius -%}
+{%- case t.navbar_radius -%}
   {%- when "sharp" -%}{%- assign nav_radius = "0px" -%}
   {%- when "small" -%}{%- assign nav_radius = "10px" -%}
   {%- when "medium" -%}{%- assign nav_radius = "18px" -%}
@@ -55,11 +61,17 @@
 {%- endcase -%}
 
 {%- assign nav_shadow = "" -%}
-{%- case s.navbar_shadow -%}
+{%- assign nav_shadow_color = t.navbar_shadow_color | default: "" -%}
+{%- if nav_shadow_color == "" -%}{%- assign nav_shadow_color = "#000000" -%}{%- endif -%}
+{%- case t.navbar_shadow -%}
   {%- when "none" -%}{%- assign nav_shadow = "none" -%}
-  {%- when "soft" -%}{%- assign nav_shadow = "0 6px 18px color-mix(in srgb, #000 12%, transparent)" -%}
-  {%- when "medium" -%}{%- assign nav_shadow = "0 10px 30px color-mix(in srgb, #000 20%, transparent)" -%}
-  {%- when "strong" -%}{%- assign nav_shadow = "0 18px 46px color-mix(in srgb, #000 32%, transparent)" -%}
+  {%- when "soft" -%}{%- assign nav_shadow = "0 6px 18px color-mix(in srgb, " | append: nav_shadow_color | append: " 12%, transparent)" -%}
+  {%- when "medium" -%}{%- assign nav_shadow = "0 10px 30px color-mix(in srgb, " | append: nav_shadow_color | append: " 20%, transparent)" -%}
+  {%- when "strong" -%}{%- assign nav_shadow = "0 18px 46px color-mix(in srgb, " | append: nav_shadow_color | append: " 32%, transparent)" -%}
+  {%- else -%}
+    {%- if t.navbar_shadow_color and t.navbar_shadow_color != "" -%}
+      {%- assign nav_shadow = "0 10px 30px color-mix(in srgb, " | append: nav_shadow_color | append: " 18%, transparent)" -%}
+    {%- endif -%}
 {%- endcase -%}
 
 <style>
@@ -82,6 +94,8 @@
     --hero-h: {{ hero_h }};
     --nav-h: {{ nav_h }};
     --nav-bg: {{ nav_bg }};
+    --nav-surface: {{ nav_surface }};
+    --nav-surface: {{ nav_surface }};
     {%- if nav_text != "" %}
     --nav-text: {{ nav_text }};
     --nav-muted: color-mix(in srgb, {{ nav_text }} 76%, transparent);

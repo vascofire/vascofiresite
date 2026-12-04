@@ -4,7 +4,7 @@
 
 .tpl-portfolio { --wrap: 1240px; --measure: 46rem; --measure-hero: 68rem; }
 
-.tpl-portfolio .nav { background: var(--bg); backdrop-filter: none; }
+.tpl-portfolio .nav { background: var(--nav-surface, var(--bg)); backdrop-filter: none; }
 .tpl-portfolio .nav__inner { justify-content: space-between; }
 .tpl-portfolio .nav__menu { margin-left: auto; gap: 1.3rem; }
 .tpl-portfolio .brand__name { letter-spacing: -.02em; }

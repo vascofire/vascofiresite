@@ -6,7 +6,7 @@
 
 .tpl-minimal .hero--plain .hero__inner { padding-block: 4rem 2rem; }
 .tpl-minimal .hero__title { font-size: clamp(2rem, 1.6rem + 1.8vw, 3rem); }
-.tpl-minimal .nav { backdrop-filter: none; background: var(--bg); }
+.tpl-minimal .nav { backdrop-filter: none; background: var(--nav-surface, var(--bg)); }
 .tpl-minimal .nav__link { font-size: .84rem; }
 
 .tpl-minimal .minimal { margin-top: 1rem; display: flex; flex-direction: column; }

@@ -170,7 +170,7 @@ passo a passo para a tornar a página inicial está na própria página, em
 
 ## Definições › Geral
 
-Identidade do site e cabeçalho. É o grupo com mais impacto visual.
+Identidade do site e conteúdo do cabeçalho.
 
 | Campo | Utilidade |
 | --- | --- |
@@ -188,14 +188,6 @@ Identidade do site e cabeçalho. É o grupo com mais impacto visual.
 | **Frase por baixo do título** | Apoio do título do cabeçalho. |
 | **Cor do texto sobre a imagem** | Cor do título e da frase do cabeçalho; ajuste ao fundo da fotografia. |
 | **Altura do cabeçalho** | Baixo (40vh), Médio (52vh), Alto (70vh) ou ecrã inteiro (100vh). |
-| **Altura da barra de navegação** | Compacta (56px), Normal (64px) ou Ampla (76px). |
-| **Tipo de barra de navegação** | Barra completa, flutuante, minimal (sem fundo) ou cápsula (links com fundo). |
-| **Cor da barra de navegação** | Padrão da paleta, cor única ou degradê de duas cores. |
-| **Arredondamento da barra** | Padrão, sem arredondamento, 10px, 18px, 26px ou cápsula. Nota-se mais na barra flutuante. |
-| **Sombra da barra** | Padrão (só a flutuante), sem sombra, suave, média ou forte. |
-| **Cor da barra / Segunda cor do degradê** | Cores usadas por cor única ou degradê. |
-| **Cor do texto na barra** | Opcional; vazio mantém a cor da paleta. |
-| **Fixe a navegação no topo?** | Se ligado, o menu acompanha a leitura. |
 | **Ampliar imagens ao clicar?** | Abre as imagens numa camada maior (*lightbox*). |
 | **Botão do cabeçalho** | Texto do botão sobre o cabeçalho. Vazio esconde o botão. |
 | **Ligação do botão** | Para onde o botão leva (por exemplo `#artigos` ou `/about/`). |
@@ -236,6 +228,15 @@ paleta.
 | **Largura do conteúdo** | Estreita, Normal ou Larga — afeta artigos e páginas. |
 | **Tipo de letra do texto** | Inter, DM Sans, Work Sans, Space Grotesk, Fraunces, Newsreader, Lora, Playfair Display, IBM Plex Sans ou fonte do sistema. |
 | **Tipo de letra dos títulos** | A mesma lista de fontes, aplicada a títulos e manchetes. |
+| **Altura da barra de navegação** | Compacta (56px), Normal (64px) ou Ampla (76px). |
+| **Tipo de barra de navegação** | Barra completa, flutuante (arredondada com sombra), minimal (sem fundo) ou cápsula (links com fundo). |
+| **Cor da barra de navegação** | Padrão da paleta, cor única ou degradê de duas cores — vale em qualquer tipo de barra. |
+| **Cor da barra / Segunda cor do degradê** | Cores usadas por cor única ou degradê. |
+| **Cor do texto na barra** | Opcional; vazio mantém a cor da paleta. |
+| **Arredondamento da barra** | Padrão, sem arredondamento, 10px, 18px, 26px ou cápsula. Nota-se mais na barra flutuante. |
+| **Sombra da barra** | Padrão, sem sombra, suave, média ou forte. Só se aplica à barra flutuante; os campos aparecem quando esse tipo está escolhido. |
+| **Cor da sombra** | Opcional; vazio usa preto. Só se aplica à barra flutuante. |
+| **Fixe a navegação no topo?** | Se ligado, o menu acompanha a leitura. |
 | **Cabeçalho inicial** | Automático, Com imagem, Só texto ou Sem cabeçalho. |
 | **Estilo dos cartões** | Suave (sombra), Plano ou Com contorno. |
 

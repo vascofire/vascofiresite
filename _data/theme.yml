@@ -16,3 +16,14 @@ show_related: true
 show_progress: true
 image_zoom: true
 comments_default: true
+
+navbarheight: 64px
+navbar_layout: bar
+navbar_color_mode: palette
+navbar_color: ""
+navbar_color_to: ""
+navbar_text: ""
+navbar_radius: default
+navbar_shadow: default
+navbar_shadow_color: ""
+fixednavbar: true

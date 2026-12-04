@@ -4,7 +4,7 @@
 
 .tpl-journal { --wrap: 900px; --measure: 40rem; --measure-hero: 52rem; }
 
-.tpl-journal .nav { background: var(--bg); backdrop-filter: none; border-bottom: 1px solid var(--border); }
+.tpl-journal .nav { background: var(--nav-surface, var(--bg)); backdrop-filter: none; border-bottom: 1px solid var(--border); }
 .tpl-journal .nav__menu { gap: 1.2rem; }
 .tpl-journal .brand__name { font-weight: 500; letter-spacing: -.02em; }
 

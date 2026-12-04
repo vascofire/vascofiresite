@@ -42,31 +42,31 @@
   <link rel="stylesheet" href="{{ '/styles/theme.css' | relative_url }}?v={{ site.time | date: '%s' }}">
   {%- case t.template -%}
     {%- when "magazine" -%}
-  <link rel="stylesheet" href="{{ '/styles/templates/magazine.css' | relative_url }}">
+  <link rel="stylesheet" href="{{ '/styles/templates/magazine.css' | relative_url }}?v={{ site.time | date: '%s' }}">
     {%- when "portfolio" -%}
-  <link rel="stylesheet" href="{{ '/styles/templates/portfolio.css' | relative_url }}">
+  <link rel="stylesheet" href="{{ '/styles/templates/portfolio.css' | relative_url }}?v={{ site.time | date: '%s' }}">
     {%- when "studio" -%}
-  <link rel="stylesheet" href="{{ '/styles/templates/studio.css' | relative_url }}">
+  <link rel="stylesheet" href="{{ '/styles/templates/studio.css' | relative_url }}?v={{ site.time | date: '%s' }}">
     {%- when "journal" -%}
-  <link rel="stylesheet" href="{{ '/styles/templates/journal.css' | relative_url }}">
+  <link rel="stylesheet" href="{{ '/styles/templates/journal.css' | relative_url }}?v={{ site.time | date: '%s' }}">
     {%- when "split" -%}
-  <link rel="stylesheet" href="{{ '/styles/templates/split.css' | relative_url }}">
+  <link rel="stylesheet" href="{{ '/styles/templates/split.css' | relative_url }}?v={{ site.time | date: '%s' }}">
     {%- when "grid" -%}
-  <link rel="stylesheet" href="{{ '/styles/templates/grid.css' | relative_url }}">
+  <link rel="stylesheet" href="{{ '/styles/templates/grid.css' | relative_url }}?v={{ site.time | date: '%s' }}">
     {%- when "gallery" -%}
-  <link rel="stylesheet" href="{{ '/styles/templates/gallery.css' | relative_url }}">
+  <link rel="stylesheet" href="{{ '/styles/templates/gallery.css' | relative_url }}?v={{ site.time | date: '%s' }}">
     {%- when "minimal" -%}
-  <link rel="stylesheet" href="{{ '/styles/templates/minimal.css' | relative_url }}">
+  <link rel="stylesheet" href="{{ '/styles/templates/minimal.css' | relative_url }}?v={{ site.time | date: '%s' }}">
     {%- when "timeline" -%}
-  <link rel="stylesheet" href="{{ '/styles/templates/timeline.css' | relative_url }}">
+  <link rel="stylesheet" href="{{ '/styles/templates/timeline.css' | relative_url }}?v={{ site.time | date: '%s' }}">
     {%- else -%}
-  <link rel="stylesheet" href="{{ '/styles/templates/aurora.css' | relative_url }}">
+  <link rel="stylesheet" href="{{ '/styles/templates/aurora.css' | relative_url }}?v={{ site.time | date: '%s' }}">
   {%- endcase -%}
 
   {%- if page.include == "pre-visualizacao.html" or page.layout == "preview" -%}
   {%- assign preview_templates = "aurora,magazine,portfolio,studio,journal,split,grid,gallery,minimal,timeline" | split: "," -%}
   {%- for preview_template in preview_templates -%}
-  <link rel="stylesheet" href="{{ '/styles/templates/' | append: preview_template | append: '.css' | relative_url }}">
+  <link rel="stylesheet" href="{{ '/styles/templates/' | append: preview_template | append: '.css' | relative_url }}?v={{ site.time | date: '%s' }}">
   {%- endfor -%}
   <script type="application/json" id="preview-palettes" data-palette="{{ site.data.theme.palette | default: 'oceano' }}" data-mode="{{ site.data.theme.mode | default: 'auto' }}">{{ site.data.palettes | jsonify }}</script>
   {%- comment -%}

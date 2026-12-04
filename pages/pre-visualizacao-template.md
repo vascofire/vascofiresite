@@ -9,6 +9,4 @@ hide_theme_toggle: true
 include: pre-visualizacao-janela.html
 ---
 
-Esta janela mostra um template a ocupar a largura toda, com a barra de
-navegação, o cabeçalho, a lista de artigos e o rodapé reais. O template, a
-paleta e o modo escolhem-se na barra do topo.
+<p class="prev__intro">Esta janela mostra um template a ocupar a largura toda, com a barra de navegação, o cabeçalho, a lista de artigos e o rodapé reais. O template, a paleta e o modo escolhem-se na barra do topo.</p>

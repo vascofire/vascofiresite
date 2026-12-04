@@ -103,13 +103,20 @@
     var navText = param('navtext')
     var radius = param('navr')
     var shadow = param('navs')
+    var shadowColor = param('navsc')
 
+    /* A cor vale para todos os tipos de barra: --nav-bg é o fundo da base e
+       --nav-surface o dos templates que fixam um fundo liso. */
     if (mode === 'solid' && from) {
       html.style.setProperty('--nav-bg', from)
+      html.style.setProperty('--nav-surface', from)
     } else if (mode === 'gradient' && (from || to)) {
-      html.style.setProperty('--nav-bg', 'linear-gradient(90deg, ' + (from || to) + ', ' + (to || from) + ')')
+      var gradient = 'linear-gradient(90deg, ' + (from || to) + ', ' + (to || from) + ')'
+      html.style.setProperty('--nav-bg', gradient)
+      html.style.setProperty('--nav-surface', gradient)
     } else if (mode === 'palette') {
-      html.style.removeProperty('--nav-bg')
+      html.style.setProperty('--nav-bg', 'color-mix(in srgb, var(--bg) 88%, transparent)')
+      html.style.setProperty('--nav-surface', 'var(--bg)')
     }
 
     if (navText) {
@@ -120,7 +127,19 @@
     }
 
     if (radius) html.style.setProperty('--nav-radius', radius)
-    if (shadow) html.style.setProperty('--nav-shadow', shadow)
+
+    /* A sombra é só da barra flutuante e pode ter a cor escolhida. */
+    if (shadow) {
+      var tint = shadowColor || '#000000'
+      var shadows = {
+        none: 'none',
+        'default': '0 10px 30px color-mix(in srgb, ' + tint + ' 18%, transparent)',
+        soft: '0 6px 18px color-mix(in srgb, ' + tint + ' 12%, transparent)',
+        medium: '0 10px 30px color-mix(in srgb, ' + tint + ' 20%, transparent)',
+        strong: '0 18px 46px color-mix(in srgb, ' + tint + ' 32%, transparent)'
+      }
+      if (shadows[shadow]) html.style.setProperty('--nav-shadow', shadows[shadow])
+    }
   }
 
   window.PreviewTheme = {

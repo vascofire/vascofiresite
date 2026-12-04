@@ -13,15 +13,6 @@ header_text: Histórias para ler devagar
 header_sub: Um blog simples, rápido e sem distrações.
 header_text_color: "#ffffff"
 bannerheight: 52vh
-navbarheight: 64px
-navbar_layout: bar
-navbar_color_mode: palette
-navbar_color: ""
-navbar_color_to: ""
-navbar_text: ""
-navbar_radius: default
-navbar_shadow: default
-fixednavbar: true
 upzoom: true
 cta_label: Ler os artigos
 cta_url: "#artigos"

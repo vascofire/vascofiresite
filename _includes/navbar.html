@@ -6,7 +6,7 @@
   {%- if item.siteurl -%}{%- assign menu_urls = menu_urls | append: item.siteurl | append: "|" -%}{%- endif -%}
 {%- endfor -%}
 
-<header class="nav nav--{{ s.navbar_layout | default: 'bar' }}{% if s.fixednavbar %} nav--fixed{% endif %}">
+<header class="nav nav--{{ t.navbar_layout | default: 'bar' }}{% if t.fixednavbar %} nav--fixed{% endif %}">
   <div class="wrap nav__inner">
     <a class="brand" href="{{ '/' | relative_url }}" aria-label="{{ s.title }}" data-preview-live>
       {%- if s.logo and s.logo != "" -%}
