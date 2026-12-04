@@ -309,6 +309,9 @@ ardosia:
     accent: "#D96B43"
     accent_strong: "#B85432"
     accent_on: "#FFFFFF"
+    accent_2: "#3D5A58"
+    accent_2_strong: "#2F4745"
+    accent_2_on: "#FFFFFF"
   dark:
     bg: "#181512"
     surface: "#221E1A"
@@ -320,6 +323,9 @@ ardosia:
     accent: "#E0845F"
     accent_strong: "#F0A07A"
     accent_on: "#1A120C"
+    accent_2: "#5A7A78"
+    accent_2_strong: "#7A9A98"
+    accent_2_on: "#F2ECE6"
 
 # Branco e Preto são as duas paletas monocromáticas: o fundo não troca de
 # claro para escuro com o modo, para que continuem a ser reconhecidamente

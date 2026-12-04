@@ -24,7 +24,10 @@
     code_bg: '--code-bg',
     accent: '--accent',
     accent_strong: '--accent-strong',
-    accent_on: '--accent-on'
+    accent_on: '--accent-on',
+    accent_2: '--accent-2',
+    accent_2_strong: '--accent-2-strong',
+    accent_2_on: '--accent-2-on'
   }
 
   /* Variáveis que a pré-visualização troca. O valor do site guarda-se antes

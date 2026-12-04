@@ -10,6 +10,12 @@
 {%- assign accent_dark_strong = dark.accent_strong -%}
 {%- assign accent_on_light = light.accent_on -%}
 {%- assign accent_on_dark = dark.accent_on -%}
+{%- assign accent_2_light = light.accent_2 | default: light.accent -%}
+{%- assign accent_2_light_strong = light.accent_2_strong | default: accent_2_light -%}
+{%- assign accent_2_on_light = light.accent_2_on | default: light.accent_on -%}
+{%- assign accent_2_dark = dark.accent_2 | default: dark.accent -%}
+{%- assign accent_2_dark_strong = dark.accent_2_strong | default: accent_2_dark -%}
+{%- assign accent_2_on_dark = dark.accent_2_on | default: dark.accent_on -%}
 {%- if t.accent and t.accent != "" -%}
   {%- assign accent_light = t.accent -%}
   {%- assign accent_light_strong = t.accent -%}
@@ -163,6 +169,9 @@
     --accent: {{ accent_light }};
     --accent-strong: {{ accent_light_strong }};
     --accent-on: {{ accent_on_light }};
+    --accent-2: {{ accent_2_light }};
+    --accent-2-strong: {{ accent_2_light_strong }};
+    --accent-2-on: {{ accent_2_on_light }};
     --font-body: {{ bf.stack }};
     --font-head: {{ hf.stack }};
     --radius: {{ radius }};
@@ -204,6 +213,9 @@
     --accent: {{ accent_dark }};
     --accent-strong: {{ accent_dark_strong }};
     --accent-on: {{ accent_on_dark }};
+    --accent-2: {{ accent_2_dark }};
+    --accent-2-strong: {{ accent_2_dark_strong }};
+    --accent-2-on: {{ accent_2_on_dark }};
   }
 
   @media (prefers-color-scheme: dark) {
@@ -219,6 +231,9 @@
       --accent: {{ accent_dark }};
       --accent-strong: {{ accent_dark_strong }};
       --accent-on: {{ accent_on_dark }};
+      --accent-2: {{ accent_2_dark }};
+      --accent-2-strong: {{ accent_2_dark_strong }};
+      --accent-2-on: {{ accent_2_on_dark }};
     }
   }
 </style>

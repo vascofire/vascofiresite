@@ -14,6 +14,9 @@
   --code-bg: #f4f5f8;
   --shadow: 0 1px 2px rgba(16, 20, 30, .04), 0 18px 40px -24px rgba(16, 20, 30, .28);
   --accent-on: #ffffff;
+  --accent-2: #3D5A58;
+  --accent-2-strong: #2F4745;
+  --accent-2-on: #ffffff;
   /* coluna de leitura dos artigos e das páginas (cada template ajusta) */
   --measure: 44rem;
   --measure-hero: calc(var(--measure) + 6rem);
@@ -35,6 +38,9 @@ html[data-mode="dark"] {
   --border: #242b36;
   --code-bg: #141a22;
   --shadow: 0 1px 2px rgba(0, 0, 0, .5), 0 22px 48px -26px rgba(0, 0, 0, .8);
+  --accent-2: #5A7A78;
+  --accent-2-strong: #7A9A98;
+  --accent-2-on: #e8ecf2;
 }
 
 @media (prefers-color-scheme: dark) {
@@ -48,6 +54,9 @@ html[data-mode="dark"] {
     --border: #242b36;
     --code-bg: #141a22;
     --shadow: 0 1px 2px rgba(0, 0, 0, .5), 0 22px 48px -26px rgba(0, 0, 0, .8);
+    --accent-2: #5A7A78;
+    --accent-2-strong: #7A9A98;
+    --accent-2-on: #e8ecf2;
   }
 }
 
@@ -343,6 +352,20 @@ main { display: block; }
 .hero--plain .btn--ghost { background: transparent; border-color: var(--border); color: var(--text); }
 .btn--ghost:hover { background: rgba(255, 255, 255, .18); }
 .hero--plain .btn--ghost:hover { background: var(--surface-2); }
+
+.btn--secondary {
+  background: var(--accent-2);
+  border-color: transparent;
+  color: var(--accent-2-on);
+}
+.btn--secondary:hover { background: var(--accent-2-strong); }
+
+.btn--outline {
+  background: transparent;
+  border-color: var(--accent);
+  color: var(--accent);
+}
+.btn--outline:hover { background: color-mix(in srgb, var(--accent) 8%, transparent); }
 .btn.is-disabled { opacity: .35; cursor: default; transform: none; }
 
 /* ---------- Chips ---------- */
@@ -907,3 +930,76 @@ footer.footer .is-highlight { color: var(--accent); font-weight: 600; }
 .badge--wip { border-color: color-mix(in srgb, var(--accent) 45%, transparent); color: var(--accent); }
 .apps-gallery .card[hidden] { display: none !important; }
 .apps-archive .empty { color: var(--muted); padding: 1rem 0 2rem; }
+
+/* ---------- Acento secundário (Verde Sálvia) ---------- */
+.tag--secondary, .badge--secondary {
+  border-color: color-mix(in srgb, var(--accent-2) 45%, transparent);
+  color: var(--accent-2);
+  background: color-mix(in srgb, var(--accent-2) 7%, transparent);
+}
+.chip--secondary:hover { color: var(--accent-2); border-color: var(--accent-2); background: color-mix(in srgb, var(--accent-2) 6%, transparent); }
+
+/* ---------- Faixas de secção (fundo secundário) ---------- */
+.section-band {
+  background: var(--surface);
+  border-top: 1px solid var(--border);
+  border-bottom: 1px solid var(--border);
+  padding-block: clamp(2.5rem, 5vw, 4rem);
+}
+.section-band--alt { background: var(--surface-2); }
+
+/* ---------- Ícones SVG nativos ---------- */
+.icon {
+  display: inline-block;
+  width: 1.1em;
+  height: 1.1em;
+  vertical-align: -0.15em;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  flex: 0 0 auto;
+}
+.icon--sm { width: .9em; height: .9em; }
+.icon--lg { width: 1.6em; height: 1.6em; }
+.btn .icon { width: 1em; height: 1em; }
+
+/* ---------- Cartões modernos ---------- */
+.card { box-shadow: 0 1px 2px color-mix(in srgb, var(--text) 6%, transparent); }
+.card:hover { box-shadow: var(--shadow); border-color: var(--border); }
+.card__media::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(180deg, transparent 60%, color-mix(in srgb, var(--text) 18%, transparent));
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity .3s var(--ease);
+}
+.card__media { position: relative; }
+.card:hover .card__media::after { opacity: 1; }
+
+/* ---------- Hero moderno ---------- */
+.hero { background: linear-gradient(180deg, var(--surface) 0%, var(--bg) 100%); }
+.hero--image { background: var(--surface-2); }
+
+/* ---------- Tipografia de destaque ---------- */
+.lead__title, .feature__title { letter-spacing: -.03em; }
+
+/* ---------- Studio: marca SVG ---------- */
+.studio-intro { position: relative; }
+.studio-intro__mark {
+  position: absolute;
+  top: 0;
+  right: 0;
+  width: 120px;
+  height: 120px;
+  opacity: .18;
+  pointer-events: none;
+}
+
+/* ---------- Responsivo extra ---------- */
+@media (max-width: 640px) {
+  .section-band { padding-block: 2rem; }
+}

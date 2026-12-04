@@ -25,7 +25,7 @@
           <time datetime="{{ featured.date | date_to_xmlschema }}">{% include date.html date=featured.date %}</time>
           {%- if t.show_reading_time %} · {% include reading-time.html content=featured.content %} {{ ui.read_time }}{% endif -%}
         </p>
-        <a class="btn" href="{{ featured.url | relative_url }}">{{ ui.read_more }} <span aria-hidden="true">→</span></a>
+        <a class="btn btn--solid" href="{{ featured.url | relative_url }}">{{ ui.read_more }} <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
       </div>
     </section>
   {%- endif -%}
