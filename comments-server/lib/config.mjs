@@ -29,10 +29,22 @@ export const MODERATION = !/^(off|0|false|no)$/i.test((process.env.MODERATION ||
 // X-Forwarded-For. Só desligue se o serviço estiver exposto diretamente.
 export const TRUST_PROXY = !/^(off|0|false|no)$/i.test((process.env.TRUST_PROXY || 'on').trim());
 
-export const ALLOWED_ORIGINS = (process.env.ALLOWED_ORIGINS || '*')
-  .split(',')
-  .map((s) => s.trim().replace(/\/+$/, ''))
-  .filter(Boolean);
+const SITE_URL_NORMALIZED = (process.env.SITE_URL || 'https://vascofire.eu.org')
+  .trim()
+  .replace(/\/+$/, '');
+
+export const ALLOWED_ORIGINS = (() => {
+  const list = (process.env.ALLOWED_ORIGINS || '*')
+    .split(',')
+    .map((s) => s.trim().replace(/\/+$/, ''))
+    .filter(Boolean);
+  // Garante que a origem do próprio site (SITE_URL) está sempre autorizada,
+  // mesmo que ALLOWED_ORIGINS tenha sido definido sem ela.
+  if (!list.includes('*') && SITE_URL_NORMALIZED && !list.includes(SITE_URL_NORMALIZED)) {
+    list.push(SITE_URL_NORMALIZED);
+  }
+  return list;
+})();
 
 // Avisos no Telegram (Bot API). Sem TELEGRAM_BOT_TOKEN e TELEGRAM_CHAT_ID não
 // se envia nada e os comentários funcionam na mesma. Os botões de
