@@ -447,3 +447,16 @@ artigos por página, os mais recentes primeiro.
 
 **Apaguei algo por engano.** Nada se perde: o histórico do GitHub guarda todas as
 versões e a alteração pode ser revertida.
+
+## HTML embutido em artigos e páginas
+
+Para mini-jogos, mini-apps e widgets pequenos, use os campos **HTML embutido** e
+**Altura do embed (px)** no editor de artigos ou páginas. O código é renderizado
+num iframe isolado (`srcdoc`), por isso o CSS e o JavaScript embutidos funcionam
+sem afetar o tema do site.
+
+Recomendações:
+- inclua HTML, CSS e JavaScript num único bloco autocontido;
+- defina a altura quando o conteúdo precisar de mais espaço;
+- use apenas conteúdo da autoria do proprietário do site;
+- para aplicações completas e independentes, use a galeria em `/apps/`.

@@ -113,6 +113,20 @@ todos.
 
 Tudo o que se segue está em `_data/theme.yml` e é editável no CMS.
 
+### HTML embutido em artigos e páginas
+
+Para mini-jogos, mini-apps e widgets pequenos, use os campos **HTML embutido** e
+**Altura do embed (px)** no editor de artigos/páginas. O código é renderizado
+num iframe isolado (`srcdoc`), para que o CSS/JS embutido funcione sem afetar o
+tema do site.
+
+Uso recomendado:
+- inclua HTML, CSS e JavaScript num único bloco;
+- defina a altura quando o conteúdo precisar de mais espaço;
+- use apenas conteúdo da autoria do proprietário do site.
+
+Para apps completos e independentes, continue a usar a galeria `/apps/`.
+
 | Opção | Valores | Efeito |
 | --- | --- | --- |
 | `template` | `aurora`, `magazine`, `portfolio`, `studio`, `journal`, `split`, `grid`, `gallery`, `minimal`, `timeline` | Estrutura das páginas |

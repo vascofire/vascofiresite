@@ -1,0 +1,25 @@
+{%- comment -%}
+  Componente reutilizável para embutir HTML, CSS e JavaScript autocontidos.
+  O conteúdo é renderizado num iframe isolado (srcdoc), para não contaminar
+  o tema do site nem outros componentes.
+
+  Parâmetros:
+    - html:   código HTML a embutir (obrigatório)
+    - height: altura do iframe em pixels (opcional)
+    - title:  título acessível do iframe (opcional)
+{%- endcomment -%}
+{%- if include.html and include.html != "" -%}
+<section class="html-embed" id="{{ include.id | default: 'html-embed' }}">
+  <iframe
+    class="html-embed__frame"
+    title="{{ include.title | default: 'Conteúdo interactivo' | escape }}"
+    srcdoc="{{ include.html | escape }}"
+    sandbox="allow-scripts"
+    loading="lazy"
+    referrerpolicy="no-referrer"
+    {%- if include.height and include.height != "" -%}
+    style="height: {{ include.height }}px;"
+    {%- endif -%}
+  ></iframe>
+</section>
+{%- endif -%}

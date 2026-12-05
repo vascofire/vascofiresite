@@ -39,6 +39,10 @@ layout: default
       {{ content | replace: "../uploads", "/uploads" }}
     </div>
 
+    {%- if page.html_embed and page.html_embed != "" -%}
+      {%- include html_embed.html html=page.html_embed height=page.html_embed_height title=page.title id="post-html-embed" -%}
+    {%- endif -%}
+
     {%- if t.show_share -%}
       {%- include share_buttons.html -%}
     {%- endif -%}

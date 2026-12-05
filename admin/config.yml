@@ -126,6 +126,22 @@ collections:
           hint: "Vazio usa a fotografia definida em Geral.",
         }
       - { label: "Corpo do artigo", name: "body", widget: "markdown" }
+      - {
+          label: "HTML embutido",
+          name: "html_embed",
+          widget: "code",
+          default_language: "html",
+          required: false,
+          hint: "HTML, CSS e JavaScript autocontidos para mini-jogos, mini-apps ou widgets. Renderizado num iframe isolado. Apenas conteúdo do autor.",
+        }
+      - {
+          label: "Altura do embed (px)",
+          name: "html_embed_height",
+          widget: "number",
+          value_type: "int",
+          required: false,
+          hint: "Altura do iframe em pixels. Deixe vazio para usar a altura mínima por defeito.",
+        }
 
   # ---------------------------------------------------------------- Páginas
   - name: "pages"
@@ -165,6 +181,22 @@ collections:
           hint: "Se ligado, o link aparece no menu do topo da página.",
         }
       - { label: "Corpo", name: "body", widget: "markdown" }
+      - {
+          label: "HTML embutido",
+          name: "html_embed",
+          widget: "code",
+          default_language: "html",
+          required: false,
+          hint: "HTML, CSS e JavaScript autocontidos para mini-jogos, mini-apps ou widgets. Renderizado num iframe isolado. Apenas conteúdo do autor.",
+        }
+      - {
+          label: "Altura do embed (px)",
+          name: "html_embed_height",
+          widget: "number",
+          value_type: "int",
+          required: false,
+          hint: "Altura do iframe em pixels. Deixe vazio para usar a altura mínima por defeito.",
+        }
       - { label: "Layout", name: "layout", widget: "hidden", default: "page" }
 
   # ---------------------------------------------------------------- Aplicações e jogos

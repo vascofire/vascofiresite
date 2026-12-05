@@ -1059,3 +1059,24 @@ footer.footer .is-highlight { color: var(--accent); font-weight: 600; }
 @media (max-width: 640px) {
   .section-band { padding-block: 2rem; }
 }
+
+/* ---------- HTML embutido (mini-jogos e mini-apps) ---------- */
+.html-embed {
+  margin: 1.5rem 0;
+}
+
+.html-embed__frame {
+  display: block;
+  width: 100%;
+  min-height: 320px;
+  aspect-ratio: 16 / 9;
+  border: 1px solid var(--border, rgba(0, 0, 0, 0.12));
+  border-radius: var(--radius, 0.5rem);
+  background: var(--surface, #ffffff);
+}
+
+@media (max-width: 640px) {
+  .html-embed__frame {
+    min-height: 240px;
+  }
+}
