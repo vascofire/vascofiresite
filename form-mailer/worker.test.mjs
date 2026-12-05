@@ -10,7 +10,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import worker from "./worker.mjs";
 
-const FROM = "noreply@vascofire.eu.org";
+const FROM = "contacto@vascofire.eu.org";
 const TO = "sitefire22@gmail.com";
 
 function envWith(send) {

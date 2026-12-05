@@ -206,6 +206,32 @@ export async function getTelegramChat(chatId) {
   };
 }
 
+// Texto do aviso de uma mensagem do formulário de contacto, pronto a guardar na
+// fila. Não tem botões: a mensagem fica na caixa de entrada do painel e é
+// marcada como lida a partir de lá.
+export function formMessage(message) {
+  const m = message || {};
+  const name = m.name || '';
+  const lines = [
+    '📩 <b>Nova mensagem do formulário</b>',
+    '',
+    `<b>${escapeHtml(name || '(sem nome)')}</b>`,
+  ];
+  if (m.email) lines.push(`✉️ ${escapeHtml(m.email)}`);
+  if (m.subject) lines.push(`📌 ${escapeHtml(truncate(m.subject, 120))}`);
+  const page = m.pageTitle || m.pageUrl || m.formId || m.form_id;
+  if (page) lines.push(`📄 ${escapeHtml(truncate(page, 200))}`);
+  if (m.pageUrl) lines.push(`🔗 ${escapeHtml(pageLink(m.pageUrl))}`);
+  const when = formatDate(m.createdAt || m.created_at);
+  if (when) lines.push(`🕒 ${escapeHtml(when)}`);
+  lines.push('', escapeHtml(truncate(m.message || m.content || '', MAX_CONTENT)));
+  return { text: lines.join('\n'), keyboard: null };
+}
+
+export const formNotice = formMessage;
+export const contactMessage = formMessage;
+export const formTelegramMessage = formMessage;
+
 // Valida o token do bot (getMe). Útil para confirmar que o token está certo.
 export async function getTelegramMe() {
   if (!TELEGRAM_BOT_TOKEN) {

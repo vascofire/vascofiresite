@@ -57,7 +57,7 @@ import {
   updateCommentContent,
 } from './store.mjs';
 import { answerCallback, getTelegramChat, getTelegramMe, settleMessage, telegramEnabled } from './telegram.mjs';
-import { flushTelegramQueue, queueCommentNotice } from './outbox.mjs';
+import { flushTelegramQueue, queueCommentNotice, queueFormNotice } from './outbox.mjs';
 import { emailEnabled, sendFormEmail } from './email.mjs';
 import { background } from './background.mjs';
 
@@ -464,6 +464,14 @@ export async function handle(req, res) {
     // O aviso por email não atrasa a resposta e não a pode falhar: a
     // mensagem já está guardada e continua no painel mesmo que o email falhe.
     background(() => sendFormEmail(saved));
+    // O aviso no Telegram também não atrasa a resposta: é primeiro gravado na
+    // fila, para não se perder, e sai no flush seguinte.
+    try {
+      await queueFormNotice(saved);
+    } catch (err) {
+      console.error(`[telegram] não foi possível guardar o aviso: ${err.message}`);
+    }
+    background(() => flushTelegramQueue());
     return sendJson(res, 201, { ok: true, id: saved.id }, cors);
   }
 

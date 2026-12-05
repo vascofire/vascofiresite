@@ -17,7 +17,7 @@ compatibility_date = "2025-01-01"
 
 [vars]
 # Remetente: endereço do domínio onboarded no Email Service da Cloudflare.
-FORM_EMAIL_FROM = "noreply@vascofire.eu.org"
+FORM_EMAIL_FROM = "contacto@vascofire.eu.org"
 # Destino do aviso: endereço de destino verificado na conta.
 FORM_NOTIFY_EMAIL = "sitefire22@gmail.com"
 

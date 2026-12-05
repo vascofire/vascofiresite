@@ -8,7 +8,7 @@
 
 import crypto from 'node:crypto';
 import { TELEGRAM_CHAT_IDS, TELEGRAM_RETRY_WINDOW_MS } from './config.mjs';
-import { commentMessage, sendTelegramMessage, telegramEnabled } from './telegram.mjs';
+import { commentMessage, formMessage, sendTelegramMessage, telegramEnabled } from './telegram.mjs';
 import {
   countTelegramMessages,
   dropTelegramMessage,
@@ -46,6 +46,20 @@ export async function queueCommentNotice(comment, kind = 'new') {
     TELEGRAM_CHAT_IDS.map((chatId) => ({ id: crypto.randomUUID(), chatId, text, keyboard }))
   );
 }
+
+// Aviso do Telegram para uma mensagem do formulário de contacto. A mensagem
+// fica na caixa de entrada do painel; o aviso é só para chamar a atenção.
+export async function queueFormNotice(message) {
+  if (!telegramEnabled || !message) return 0;
+  const { text, keyboard } = formMessage(message);
+  return enqueueTelegramMessages(
+    TELEGRAM_CHAT_IDS.map((chatId) => ({ id: crypto.randomUUID(), chatId, text, keyboard }))
+  );
+}
+
+export const queueFormMessage = queueFormNotice;
+export const queueFormMessageNotice = queueFormNotice;
+export const queueContactNotice = queueFormNotice;
 
 // Um flush de cada vez por instância, para não duplicar envios.
 let flushing = null;

@@ -31,7 +31,7 @@ pedidos (503); sem a URL e o segredo no serviço (passo 3) não há aviso nenhum
    SPF e MX de envio). Sem este passo o envio falha com
    `E_SENDER_DOMAIN_NOT_ONBOARDED` no log do Worker.
 
-O remetente (`noreply@vascofire.eu.org`) e o destino
+O remetente (`contacto@vascofire.eu.org`) e o destino
 (`sitefire22@gmail.com`) estão no `wrangler.toml`, na secção `[vars]` — mude-os
 lá se quiser outros.
 
