@@ -11,6 +11,18 @@ tags: Temas
 share: Partilhar
 comments: Comentários
 comments_off: Os comentários estão fechados neste artigo.
+form_title: Enviar mensagem
+form_hint: Os campos com * são obrigatórios.
+form_name: Nome
+form_email: Email
+form_subject: Assunto
+form_message: Mensagem
+form_send: Enviar
+form_ok: Obrigado! A sua mensagem foi enviada.
+form_error: Não foi possível enviar a mensagem. Tente novamente.
+form_limit: Já enviou várias mensagens seguidas. Tente daqui a pouco.
+form_offline: O serviço de mensagens está indisponível. Tente mais tarde.
+form_sending: A enviar…
 related: Pode também gostar
 previous_post: Artigo anterior
 next_post: Artigo seguinte

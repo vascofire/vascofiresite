@@ -20,8 +20,10 @@ export const APP_ID = (process.env.APP_ID || '').trim();
 // Segredo da API de administração (aprovar/apagar).
 export const ADMIN_TOKEN = (process.env.ADMIN_TOKEN || '').trim();
 
-// Sal para o hash dos IPs. Se não existir, usa o ADMIN_TOKEN.
-export const IP_HASH_SECRET = (process.env.IP_HASH_SECRET || ADMIN_TOKEN || 'comments-server').trim();
+// Sal para o hash dos IPs (limite por IP e formulário). Não há valor de
+// reserva: um sal fixo deixaria os hashes de IP fáceis de inverter (o espaço
+// dos IPs é pequeno). Sem segredo o serviço responde 503 em vez de os guardar.
+export const IP_HASH_SECRET = (process.env.IP_HASH_SECRET || ADMIN_TOKEN || '').trim();
 
 export const MODERATION = !/^(off|0|false|no)$/i.test((process.env.MODERATION || 'on').trim());
 
@@ -33,8 +35,11 @@ const SITE_URL_NORMALIZED = (process.env.SITE_URL || 'https://vascofire.eu.org')
   .trim()
   .replace(/\/+$/, '');
 
+// Sem origem configurada a lista fica vazia e os envios são recusados (403):
+// um `*` por omissão deixava qualquer site publicar comentários e mensagens
+// em nome do serviço. Um `*` explícito continua a ser respeitado.
 export const ALLOWED_ORIGINS = (() => {
-  const list = (process.env.ALLOWED_ORIGINS || '*')
+  const list = (process.env.ALLOWED_ORIGINS || '')
     .split(',')
     .map((s) => s.trim().replace(/\/+$/, ''))
     .filter(Boolean);
@@ -94,3 +99,29 @@ export const MAX_NICKNAME = 40;
 export const MAX_PAGE_ID = 500;
 export const RATE_LIMIT = Number(process.env.RATE_LIMIT || 6);
 export const RATE_WINDOW_MS = 10 * 60 * 1000;
+
+// Formulário de contacto (POST /api/forms/<id>). Os limites são um pouco mais
+// largos do que os dos comentários (um assunto e uma mensagem cabem numa folha),
+// mas o formulário é mais raro do que um comentário, por isso o limite por IP é
+// mais baixo.
+export const MAX_FORM_ID = 80;
+export const MAX_FORM_NAME = 80;
+export const MAX_FORM_EMAIL = 160;
+export const MAX_FORM_SUBJECT = 120;
+export const MAX_FORM_MESSAGE = 4000;
+// Um valor inválido (vazio, texto, 0 ou negativo) não pode desligar o limite:
+// nesse caso usa-se o valor por omissão, 3 mensagens por IP.
+export const FORM_RATE_LIMIT = (() => {
+  const value = Number(process.env.FORM_RATE_LIMIT || 3);
+  return Number.isInteger(value) && value > 0 ? value : 3;
+})();
+
+// Aviso por email do formulário de contacto. O envio não é feito aqui: o
+// serviço entrega o aviso ao Worker `form-mailer` (pasta ../form-mailer), que
+// o envia com o binding `send_email` do Email Service da Cloudflare. Sem
+// FORM_MAILER_URL e FORM_MAILER_SECRET não se envia nada: as mensagens
+// continuam na caixa de entrada do painel.
+export const FORM_MAILER_URL = (process.env.FORM_MAILER_URL || '')
+  .trim()
+  .replace(/\/+$/, '');
+export const FORM_MAILER_SECRET = (process.env.FORM_MAILER_SECRET || '').trim();

@@ -1,0 +1,48 @@
+{%- assign f = site.data.forms -%}
+{%- assign ui = site.data.ui -%}
+{%- assign form_id = page.form_id | default: 'contacto' -%}
+{%- assign sending = ui.form_sending | default: '…' -%}
+{%- if f.enabled and f.host and f.host != "" -%}
+<section class="contact" id="formulario">
+  <h2 class="contact__title">{{ ui.form_title }}</h2>
+  <p class="contact__hint">{{ ui.form_hint }}</p>
+  <form
+    class="contact__form"
+    action="{{ f.host }}/api/forms/{{ form_id }}"
+    method="post"
+    data-form
+    data-sending="{{ sending | escape }}"
+    data-ok="{{ ui.form_ok | escape }}"
+    data-error="{{ ui.form_error | escape }}"
+    data-limit="{{ ui.form_limit | escape }}"
+    data-offline="{{ ui.form_offline | escape }}"
+  >
+    <div class="contact__field">
+      <label for="form-name">{{ ui.form_name }} *</label>
+      <input id="form-name" name="name" type="text" required maxlength="80" autocomplete="name">
+    </div>
+    <div class="contact__field">
+      <label for="form-email">{{ ui.form_email }}</label>
+      <input id="form-email" name="email" type="email" maxlength="160" autocomplete="email">
+    </div>
+    <div class="contact__field">
+      <label for="form-subject">{{ ui.form_subject }}</label>
+      <input id="form-subject" name="subject" type="text" maxlength="120">
+    </div>
+    <div class="contact__field">
+      <label for="form-message">{{ ui.form_message }} *</label>
+      <textarea id="form-message" name="message" rows="6" required maxlength="4000"></textarea>
+    </div>
+    <input type="hidden" name="pageUrl" value="{{ page.url | absolute_url }}">
+    <input type="hidden" name="pageTitle" value="{{ page.title | escape }}">
+    {%- comment -%}Campo armadilha: escondido dos leitores, só os bots o preenchem.{%- endcomment -%}
+    <div class="contact__trap" aria-hidden="true">
+      <label for="form-website">Website</label>
+      <input id="form-website" name="website" type="text" tabindex="-1" autocomplete="off">
+    </div>
+    <button class="contact__submit" type="submit">{{ ui.form_send }}</button>
+    <p class="contact__status" data-form-status role="status" aria-live="polite"></p>
+  </form>
+  <noscript><p class="contact__hint">Ative o JavaScript para enviar o formulário.</p></noscript>
+</section>
+{%- endif -%}

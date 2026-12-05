@@ -1,0 +1,14 @@
+# FORMULÁRIO DE CONTACTO (serviço próprio em comments-server/)
+#
+# O formulário é enviado para o mesmo serviço dos comentários, em
+# POST /api/forms/<id>, e as mensagens ficam na caixa de entrada do painel
+# <host>/admin → separador «Mensagens» (o mesmo ADMIN_TOKEN dos comentários).
+#
+# Uma página mostra o formulário quando tem `form: true` no cabeçalho; o `id`
+# enviado vem de `form_id` (por omissão `contacto`). Ver pages/contact.md.
+
+enabled: true
+
+# Endereço público do serviço dos comentários e do formulário (sem barra no fim).
+# Ex.: https://vascofiresite.vercel.app
+host: "https://vascofiresite.vercel.app"

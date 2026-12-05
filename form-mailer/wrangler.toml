@@ -1,0 +1,26 @@
+# Worker que envia o aviso por email do formulário de contacto.
+#
+# O serviço dos comentários (Vercel) chama este Worker com POST /send; o código
+# está em worker.mjs e os passos de configuração estão no README.md desta pasta.
+#
+#   cd form-mailer
+#   npx wrangler deploy
+#   npx wrangler secret put FORM_SHARED_SECRET
+#
+# O domínio de FORM_EMAIL_FROM tem de estar onboarded no Email Service e o
+# endereço de FORM_NOTIFY_EMAIL verificado como destino de Email Routing na
+# conta; no plano Free o envio só vai para destinos verificados.
+
+name = "vascofiresite-mailer"
+main = "worker.mjs"
+compatibility_date = "2025-01-01"
+
+[vars]
+# Remetente: endereço do domínio onboarded no Email Service da Cloudflare.
+FORM_EMAIL_FROM = "noreply@vascofire.eu.org"
+# Destino do aviso: endereço de destino verificado na conta.
+FORM_NOTIFY_EMAIL = "sitefire22@gmail.com"
+
+# O binding do Email Service. O nome tem de ser EMAIL: é o que o worker.mjs usa.
+[[send_email]]
+name = "EMAIL"

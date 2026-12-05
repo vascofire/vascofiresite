@@ -225,6 +225,27 @@ lang: pt-pt
 Enquanto `host` ou `app_id` estiverem vazios, a secção de comentários não é
 renderizada — o site funciona normalmente.
 
+O **formulário de contacto** usa o mesmo serviço: uma página com `form: true` no
+cabeçalho mostra a caixa de `_includes/form.html`, e o envio vai para
+`POST <host>/api/forms/<id>`. As mensagens ficam na caixa de entrada do painel
+`<host>/admin`, no separador **Mensagens**, com o mesmo `ADMIN_TOKEN` — não
+aparecem no site. O aviso por email é enviado por um Worker da Cloudflare
+(pasta `form-mailer`), a que o serviço entrega cada mensagem; o email do
+visitante vai em **Reply-To** (responder ao email responde-lhe). Sem o Worker
+configurado (`FORM_MAILER_URL` e `FORM_MAILER_SECRET` no serviço), as
+mensagens ficam só no painel.
+
+```yaml
+# _data/forms.yml
+enabled: true
+host: "https://comentarios.o-seu-dominio.pt"
+```
+
+O limite é `FORM_RATE_LIMIT` mensagens por IP em 10 minutos (3 por omissão; um
+valor inválido também usa 3) e o
+serviço responde 403 a origens fora de `ALLOWED_ORIGINS`. A página
+[`pages/contact.md`](pages/contact.md) já está ligada (`/contactos/`).
+
 Também é possível desligar os comentários num artigo específico (campo
 **Comentários** no editor) ou globalmente (`comments_default: false`).
 
@@ -235,7 +256,8 @@ Também é possível desligar os comentários num artigo específico (campo
 - **Páginas** — Sobre, Contactos, etc.; o campo *Mostrar no menu* coloca-as na
   navegação.
 - **Blocos da página inicial** — cartões da página `/inicio/`.
-- **Definições** — Geral, Tema e aspeto, Comentários, Redes sociais, Partilha.
+- **Definições** — Geral, Tema e aspeto, Comentários, Formulário de contacto,
+  Redes sociais, Partilha.
 
 O fluxo editorial está ativo: *Save* → *Set status: Ready* → *Publish*. Cada
 publicação faz commit no GitHub e o Cloudflare Pages reconstrói o site.
@@ -266,8 +288,9 @@ npm run dev          # terminal 2 → http://127.0.0.1:4000/admin/
 ```
 admin/                 CMS (Decap) — config.yml e index.html
 cms-oauth/             proxy OAuth do login do CMS (Worker do Cloudflare)
+form-mailer/           aviso por email do formulário (Worker do Cloudflare)
 _data/                 configuração editável (settings, theme, comments, fonts, ui…)
-_includes/             componentes (head, nav, hero, cartões, comentários, home/*)
+_includes/             componentes (head, nav, hero, cartões, comentários, formulário, home/*)
 _layouts/              default, blog, post, page, home, tags, search, feed
 _posts/                artigos em Markdown
 pages/                 páginas fixas
@@ -275,6 +298,7 @@ styles/
   theme.css            tokens e componentes comuns
   templates/*.css      um ficheiro por template
 assets/js/site.js      menu, modo claro/escuro, progresso, lightbox
+assets/js/form.js      envia o formulário de contacto sem recarregar
 assets/js/search.js    pesquisa no navegador (índice em /search.json)
 tools/setup.mjs        configuração guiada
 search.json            índice de pesquisa gerado no build
@@ -291,7 +315,7 @@ tools/pages-files.mjs  copia cloudflare/* para _site
 | `npm run build` | Gera o site em `_site/` |
 | `npm run build:cloudflare` | Build + ficheiros do Cloudflare Pages (`_headers`) |
 | `npm run cms` | Servidor local do CMS (usar com `npm run dev`) |
-| `npm test` | Testes do proxy OAuth do CMS (`node:test`) |
+| `npm test` | Testes do proxy OAuth do CMS (`node:test`); os do serviço correm em `comments-server` (`npm test` lá) |
 | `npm run clean` | Limpa `_site/` e caches |
 
 ## Publicar e atualizar

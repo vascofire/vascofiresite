@@ -83,6 +83,36 @@ create index if not exists telegram_outbox_created_idx
 create index if not exists telegram_outbox_attempts_idx
   on public.telegram_outbox (attempts, created_at);
 
+-- Mensagens do formulário de contacto (páginas com «Formulário» ligado).
+-- A caixa de entrada é lida pela API de administração, com o ADMIN_TOKEN.
+create table if not exists public.form_messages (
+  id         uuid primary key,
+  -- Identificador do formulário (data-form-id da página; ex.: contacto).
+  form_id    text not null,
+  name       text not null,
+  email      text,
+  subject    text,
+  message    text not null,
+  page_url   text,
+  page_title text,
+  -- HMAC do IP do visitante: só serve para o limite de envios.
+  ip_hash    text,
+  status     text not null default 'unread' check (status in ('unread', 'read')),
+  created_at timestamptz not null default now()
+);
+
+create index if not exists form_messages_status_idx
+  on public.form_messages (status, created_at desc);
+
+-- Limite por IP do formulário.
+create index if not exists form_messages_rate_idx
+  on public.form_messages (ip_hash, created_at desc);
+
+alter table public.form_messages enable row level security;
+
+-- Ver comentário acima sobre privilégios do service_role.
+grant select, insert, update, delete on public.form_messages to service_role;
+
 alter table public.telegram_outbox enable row level security;
 
 -- Ver comentário acima sobre privilégios do service_role.

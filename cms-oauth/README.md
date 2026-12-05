@@ -4,6 +4,13 @@ O `/admin/` fala com um **Worker** da Cloudflare: é ele que troca o código do
 GitHub por um token, porque o site é estático e não pode guardar segredos.
 Tudo o que se segue faz-se nas páginas dos serviços — **não precisa de terminal**.
 
+O login leva um `state` assinado com o client secret (HMAC) e guardado num
+cookie só do domínio do Worker: o `/callback` só entrega o token ao site se o
+GitHub devolver esse mesmo valor e a assinatura bater certo — sem ele, um site
+qualquer podia começar o login e receber o token de quem o terminasse. O token
+só sai para uma origem de `ALLOWED_ORIGINS`; sem essa variável, o login falha
+fechado (500) em vez de aceitar qualquer origem.
+
 A ordem não é arbitrária: o endereço do Worker (passo 2) é o *callback* da
 OAuth App (passo 3), e o mesmo endereço vai para o CMS (passo 5).
 
@@ -131,12 +138,14 @@ em /admin/"*. Se vir **"Configuração em falta"**, abriu `/auth`; volte à raiz
    | --- | --- | --- |
    | `GITHUB_CLIENT_ID` | Text | o Client ID do passo 3 |
    | `GITHUB_CLIENT_SECRET` | **Secret** | o Client secret do passo 3 |
-   | `ALLOWED_ORIGINS` | Text | `https://vascofiresite.pages.dev` |
+   | `ALLOWED_ORIGINS` | Text | `https://vascofiresite.pages.dev` (**obrigatório**; é a origem que recebe o token) |
 
 3. **Deploy** (a Cloudflare pede para confirmar a nova versão).
 
 `ALLOWED_ORIGINS` é o endereço do site que recebe o token: com domínio próprio,
-ponha esse endereço aqui e nos passos 3 e 5.
+ponha esse endereço aqui e nos passos 3 e 5. Pode listar mais do que uma origem,
+separadas por vírgula (o domínio principal e o `*.pages.dev`). Sem esta variável
+o login responde **500 — Configuração em falta**, e nenhum token é entregue.
 
 ## 5. Dizer ao CMS qual é o Worker
 
@@ -176,6 +185,8 @@ O Cloudflare Pages reconstrói sozinho (2 a 3 minutos). Acompanhe em
 | Página **"Configuração em falta"** no endereço do Worker | falta `GITHUB_CLIENT_ID` no passo 4, ou não fez **Deploy** depois de a adicionar |
 | Popup **"Falha no login"** com erro do GitHub | Client secret errado/expirado, ou o código já foi usado (tente outra vez) |
 | O popup fecha e o CMS continua no login | `ALLOWED_ORIGINS` (passo 4) não é `https://vascofiresite.pages.dev`, ou o `base_url` (passo 5) tem barra no fim |
+| Página **"Login recusado"** (`state` inválido) | o `state` expirou (10 minutos) ou o cookie foi apagado: volte ao `/admin/` e tente outra vez. Se acontecer sempre, o `GITHUB_CLIENT_SECRET` mudou depois de o login começar |
+| Página **"Configuração em falta"** no `/callback` | falta `ALLOWED_ORIGINS` no Worker (passo 4) |
 | 404 ou "not found" no endereço do Worker | o nome ou o subdomínio no `base_url` está errado |
 | `/admin/config.yml` publicado ainda mostra `SUBDOMINIO` | o Pages não reconstruiu: **Workers & Pages** → projeto do site → **Deployments**. Se não mostrar *Connected to Git*, o projeto foi criado por upload direto e é preciso recriá-lo com **Connect to Git** |
 
@@ -194,4 +205,6 @@ O Cloudflare Pages reconstrói sozinho (2 a 3 minutos). Acompanhe em
 npm test
 ```
 
-Sete casos, sem rede: `/auth`, a troca do código, o erro do GitHub e o 404.
+Nove casos, sem rede: `/auth` (sem id, sem origens, e o redirecionamento com
+`state` e cookie), o `/callback` sem código e com `state` inválido, a troca do
+código, o erro do GitHub, o GitHub inacessível e o 404.

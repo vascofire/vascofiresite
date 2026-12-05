@@ -30,6 +30,10 @@ layout: default
       {%- include {{ page.include }} -%}
     {%- endif -%}
 
+    {%- if page.form -%}
+      {%- include form.html -%}
+    {%- endif -%}
+
     {%- if t.show_tags -%}
       {%- capture tag_list -%}{{ page.tags | join: "|" }}{%- endcapture -%}
       {%- include tags_list.html tags=tag_list -%}

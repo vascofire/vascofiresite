@@ -31,10 +31,15 @@ export function corsHeaders(req) {
   return headers;
 }
 
+// Falha fechado: só aceita um pedido cujo Origin esteja na lista. Sem Origin
+// não há como confirmar a origem (um pedido de fora do browser pode omiti-lo),
+// por isso é recusado — o widget do site envia-o sempre. Um `*` explícito em
+// ALLOWED_ORIGINS continua a abrir a lista a qualquer origem.
 export function originAllowed(req) {
   if (ALLOWED_ORIGINS.includes('*')) return true;
   const origin = (req.headers.origin || '').replace(/\/+$/, '');
-  return !origin || ALLOWED_ORIGINS.includes(origin);
+  if (!origin) return false;
+  return ALLOWED_ORIGINS.includes(origin);
 }
 
 export function readJson(req) {

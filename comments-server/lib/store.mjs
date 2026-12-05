@@ -19,6 +19,7 @@ import {
 const DATA_FILE = path.join(DATA_DIR, 'comments.json');
 const TABLE = 'comments';
 const OUTBOX = 'telegram_outbox';
+const FORM_TABLE = 'form_messages';
 const SUPABASE_TIMEOUT_MS = 8000;
 
 export const driver = SUPABASE_URL && SUPABASE_KEY ? 'supabase' : 'file';
@@ -107,6 +108,8 @@ const enc = encodeURIComponent;
 let comments = [];
 // Fila de avisos do Telegram: fica gravada só enquanto não é enviada.
 let notifications = [];
+// Mensagens do formulário de contacto (caixa de entrada da moderação).
+let formMessages = [];
 let loaded = false;
 let writeChain = Promise.resolve();
 
@@ -117,6 +120,7 @@ async function loadFileStore() {
     const parsed = JSON.parse(raw || '{}');
     comments = Array.isArray(parsed.comments) ? parsed.comments : [];
     notifications = Array.isArray(parsed.notifications) ? parsed.notifications : [];
+    formMessages = Array.isArray(parsed.formMessages) ? parsed.formMessages : [];
   } catch (err) {
     if (err.code !== 'ENOENT') {
       console.error(`[store] não foi possível ler ${DATA_FILE}: ${err.message}`);
@@ -128,7 +132,7 @@ async function loadFileStore() {
 
 // Grava sem deixar o ficheiro meio escrito: escreve num temporário e renomeia.
 function saveFileStore() {
-  const snapshot = JSON.stringify({ comments, notifications }, null, 2);
+  const snapshot = JSON.stringify({ comments, notifications, formMessages }, null, 2);
   writeChain = writeChain
     .then(async () => {
       const tmp = `${DATA_FILE}.tmp`;
@@ -482,6 +486,118 @@ export async function removeTelegramMessage(id) {
   const before = notifications.length;
   notifications = notifications.filter((row) => row.id !== id);
   if (notifications.length !== before) await saveFileStore();
+}
+
+// ------------------------------------------------------- formulário de contacto
+
+function fromFormRow(row) {
+  return {
+    id: row.id,
+    formId: row.form_id,
+    name: row.name,
+    email: row.email || '',
+    subject: row.subject || '',
+    message: row.message,
+    pageUrl: row.page_url || '',
+    pageTitle: row.page_title || '',
+    ipHash: row.ip_hash || '',
+    status: row.status,
+    createdAt: row.created_at,
+  };
+}
+
+function toFormRow(message) {
+  return {
+    id: message.id,
+    form_id: message.formId,
+    name: message.name,
+    email: message.email || null,
+    subject: message.subject || null,
+    message: message.message,
+    page_url: message.pageUrl || null,
+    page_title: message.pageTitle || null,
+    ip_hash: message.ipHash || null,
+    status: message.status,
+    created_at: message.createdAt,
+  };
+}
+
+export async function insertFormMessage(message) {
+  await initStore();
+  if (driver === 'supabase') {
+    const { data } = await supabaseRequest(`${FORM_TABLE}?select=*`, {
+      method: 'POST',
+      headers: { prefer: 'return=representation' },
+      body: JSON.stringify([toFormRow(message)]),
+    });
+    return data && data[0] ? fromFormRow(data[0]) : message;
+  }
+  formMessages.push(message);
+  await saveFileStore();
+  return message;
+}
+
+export async function listFormMessages(status = 'all', limit = 200) {
+  await initStore();
+  if (driver === 'supabase') {
+    const filter = status === 'all' ? '' : `status=eq.${enc(status)}&`;
+    const { data } = await supabaseRequest(
+      `${FORM_TABLE}?${filter}select=*&order=created_at.desc&limit=${limit}`
+    );
+    return (data || []).map(fromFormRow);
+  }
+  return formMessages
+    .filter((m) => status === 'all' || m.status === status)
+    .sort(byNewest)
+    .slice(0, limit);
+}
+
+export async function setFormMessageStatus(id, status) {
+  await initStore();
+  if (driver === 'supabase') {
+    const { data } = await supabaseRequest(`${FORM_TABLE}?id=eq.${enc(id)}&select=*`, {
+      method: 'PATCH',
+      headers: { prefer: 'return=representation' },
+      body: JSON.stringify({ status }),
+    });
+    return data && data[0] ? fromFormRow(data[0]) : null;
+  }
+  const message = formMessages.find((m) => m.id === id);
+  if (!message) return null;
+  message.status = status;
+  await saveFileStore();
+  return message;
+}
+
+export async function deleteFormMessage(id) {
+  await initStore();
+  if (driver === 'supabase') {
+    const { data } = await supabaseRequest(`${FORM_TABLE}?id=eq.${enc(id)}&select=id`, {
+      method: 'DELETE',
+      headers: { prefer: 'return=representation' },
+    });
+    return Boolean(data && data.length);
+  }
+  const before = formMessages.length;
+  formMessages = formMessages.filter((m) => m.id !== id);
+  if (formMessages.length === before) return false;
+  await saveFileStore();
+  return true;
+}
+
+// Limite do formulário por IP: conta as mensagens recentes de um hash de IP.
+export async function countRecentFormsByIpHash(ipHash) {
+  await initStore();
+  if (!ipHash) return 0;
+  const since = new Date(Date.now() - RATE_WINDOW_MS).toISOString();
+  if (driver === 'supabase') {
+    const { headers } = await supabaseRequest(
+      `${FORM_TABLE}?ip_hash=eq.${enc(ipHash)}&created_at=gte.${enc(since)}&select=id&limit=1`,
+      { headers: { prefer: 'count=exact' } }
+    );
+    return totalFrom(headers);
+  }
+  return formMessages.filter((m) => m.ipHash === ipHash && m.createdAt >= since).length;
 }
 
 // ------------------------------------------------------------------ migração

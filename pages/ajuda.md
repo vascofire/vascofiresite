@@ -123,6 +123,8 @@ novas.
 | **Data** | Opcional; aparece como data no cabeçalho da página. |
 | **Imagem de topo** | Imagem grande a seguir ao cabeçalho. |
 | **Mostrar no menu?** | Se ligado, a página entra no menu do topo do site, a seguir às ligações definidas em Definições → Geral. |
+| **Formulário de contacto?** | Mostra o formulário de contacto nesta página (ver [Definições › Formulário de contacto](#definições--formulário-de-contacto)). |
+| **Identificador do formulário** | Só separa os formulários no servidor; por omissão `contacto`. Não aparece a quem visita. |
 | **Corpo** | O conteúdo, em Markdown. |
 
 Alterar o **Permalink** de uma página muda o endereço e quebra as ligações
@@ -319,6 +321,58 @@ continua a gravar-se em **Definições › Tema e aspeto**.
 Enquanto **Servidor** e **App ID** estiverem vazios, a caixa de comentários não
 aparece nos artigos, mesmo com os comentários ligados.
 
+No servidor, as origens que podem publicar (`ALLOWED_ORIGINS`) e o sal do hash
+dos IPs (`IP_HASH_SECRET`) são obrigatórios: sem eles o serviço recusa os
+envios e a caixa parece não funcionar. O estado público (`/health`) deixou de
+mostrar a lista de origens e o último erro do Telegram — esses continuam em
+`/api/admin/telegram`, com o `ADMIN_TOKEN`.
+
+## Definições › Formulário de contacto
+
+Uma página com **Formulário de contacto?** ligado mostra uma caixa com nome,
+email, assunto e mensagem. O envio vai para o **mesmo serviço dos comentários**
+(pasta `comments-server`), mas as mensagens são privadas: não aparecem no site,
+ficam na caixa de entrada do painel do serviço.
+
+| Campo | Utilidade |
+| --- | --- |
+| **Ativar formulário** | Interruptor geral. Desligado, todas as páginas ficam sem a caixa. |
+| **Servidor do formulário** | O mesmo endereço do serviço dos comentários, sem barra no fim. Sem ele o formulário não aparece. |
+
+Limites: nome e mensagem são obrigatórios (a mensagem até 4000 caracteres), o
+email é opcional mas tem de parecer válido, e cada visitante pode enviar
+`FORM_RATE_LIMIT` mensagens em 10 minutos (3 por omissão, também quando o valor é
+inválido). Um campo escondido
+(`website`) apanha os bots: quem o preenche vê «enviada» mas nada é guardado.
+
+### Aviso por email
+
+Cada mensagem chega também por email ao endereço configurado no Worker
+`form-mailer` (Cloudflare), com o nome, o email, o assunto, a página de origem
+e o texto. O envio é feito por esse Worker, não pelo serviço dos comentários:
+sem `FORM_MAILER_URL` e `FORM_MAILER_SECRET` no serviço, as mensagens ficam
+só no painel — o resto do site não muda.
+
+Responder ao aviso responde ao visitante: o endereço dele vai em *Reply-To*,
+por isso não é preciso copiá-lo. Se a mensagem não tinha email, o aviso diz
+que não há como responder. O aviso é uma cópia: a mensagem fica sempre na
+caixa de entrada do painel.
+
+### Ler as mensagens
+
+As mensagens não aparecem no site: abra
+`https://<servidor-do-serviço>/admin`, entre com o `ADMIN_TOKEN` e escolha o
+separador **Mensagens**. Com o aviso por email ligado, chega também uma cópia
+ao endereço do Worker `form-mailer`: **responder a esse email responde ao
+visitante**, porque o endereço dele vai em *Reply-To*.
+
+- **Por ler**, **Lidas** e **Todas** filtram a lista; **Marcar como lida**
+  arruma a mensagem e **Apagar** remove-a.
+- Cada mensagem mostra o nome, o email (se foi dado), a página de origem, o
+  assunto e o texto, com a data.
+- O painel de comentários fica no separador **Comentários**; a entrada é a mesma
+  no `ADMIN_TOKEN`.
+
 ## Definições › Redes sociais e Partilha
 
 **Redes sociais** guarda apenas os nomes de utilizador (Twitter/X sem `@`,
@@ -373,6 +427,16 @@ alteração ficou em **Pronto** e não em Rascunho.
 
 **A imagem não aparece.** Confirme que ficou em `uploads/` (biblioteca de
 multimédia) e que o caminho começa por `/uploads/`.
+
+**O formulário de contacto não aparece.** Confirme **Definições › Formulário de
+contacto**: o interruptor tem de estar ligado e o servidor preenchido. Na página,
+**Formulário de contacto?** tem de estar ligado. Se a mensagem não sair, veja se
+o serviço está de pé e se o endereço do site está em `ALLOWED_ORIGINS` — fora
+dessa lista o envio recebe 403.
+
+**Enviei uma mensagem mas não a encontro.** Ela fica no painel do serviço em
+`/admin`, separador **Mensagens**, e não no `/admin/` diferentes. Se o aviso por email estiver ligado, procure também em
+`contacto@vascofire.eu.org` (e no correio não desejado).
 
 **O menu ficou com demasiados itens.** Reduza a lista **Menu do topo** ou desligue
 **Mostrar no menu?** na página que já não precisa de destaque.

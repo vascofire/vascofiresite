@@ -140,6 +140,21 @@ collections:
       - { label: "Título", name: "title", widget: "string", hint: "Título da página, aparece no topo e no menu." }
       - { label: "Subtítulo", name: "subtitle", widget: "string", required: false, hint: "Uma linha de apoio que aparece por baixo do título." }
       - { label: "Permalink", name: "permalink", widget: "string", hint: "Endereço da página no site. Ex.: /about/ (com barras no início e no fim)." }
+      - {
+          label: "Formulário de contacto?",
+          name: "form",
+          widget: "boolean",
+          default: false,
+          required: false,
+          hint: "Mostra o formulário de contacto nesta página. As mensagens ficam no painel do serviço dos comentários, em Mensagens.",
+        }
+      - {
+          label: "Identificador do formulário",
+          name: "form_id",
+          widget: "string",
+          required: false,
+          hint: "Só aparece no formulário. O servidor guarda-o para separar os formulários (por omissão: contacto).",
+        }
       - { label: "Data", name: "date", widget: "datetime", required: false }
       - { label: "Imagem de topo", name: "image", widget: "image", required: false, hint: "Imagem que aparece no topo da página." }
       - {
@@ -407,6 +422,22 @@ collections:
                 { label: "Français", value: "fr" },
               ]
             default: "pt-pt"
+
+      # ------------------------------------------------------------ Formulário
+      - label: "Formulário de contacto"
+        name: "forms"
+        file: "_data/forms.yml"
+        fields:
+          - label: "Ativar formulário"
+            name: "enabled"
+            widget: "boolean"
+            default: true
+            hint: "Desligado, as páginas com «Formulário de contacto?» ligado ficam sem a caixa."
+          - label: "Servidor do formulário"
+            name: "host"
+            widget: "string"
+            required: false
+            hint: "O mesmo endereço do serviço dos comentários (pasta comments-server), sem barra no fim."
 
       # ------------------------------------------------------------ Redes sociais
       - label: "Redes sociais"

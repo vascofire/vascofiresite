@@ -26,6 +26,10 @@ e as credenciais do Supabase.
 | `/api/admin/comments?status=…` | GET | moderação: `pending`, `approved` ou `all` |
 | `/api/admin/comments/<id>` | PATCH | `{"status":"approved"}` ou `{"status":"pending"}` |
 | `/api/admin/comments/<id>` | DELETE | apagar |
+| `/api/forms/<id>` | POST | formulário de contacto: guarda a mensagem (origem verificada, campo armadilha e limite por IP). Responde `{ok:true}` sem devolver o texto |
+| `/api/admin/forms?status=…` | GET | caixa de entrada do formulário: `unread`, `read` ou `all` |
+| `/api/admin/forms/<id>` | PATCH | `{"status":"read"}` ou `{"status":"unread"}` |
+| `/api/admin/forms/<id>` | DELETE | apagar uma mensagem do formulário |
 | `/api/admin/telegram` | GET | diagnóstico do Telegram: valida o token do bot (`getMe`) e cada chat configurado (`getChat`), e mostra o último erro da fila |
 | `/health` | GET | estado, contagem, motor de armazenamento |
 | `/` | GET | página mínima para confirmar que o deploy responde |
@@ -85,10 +89,13 @@ o entregar.
 | `SUPABASE_SERVICE_ROLE_KEY` | sim, em produção | chave secreta que escreve na tabela |
 | `APP_ID` | sim, em produção | identificador público do serviço; o site envia-o em `data-app-id` e o serviço rejeita pedidos com outro valor. Vazio = aceita qualquer app_id |
 | `ADMIN_TOKEN` | sim | segredo da API de administração. Vazio = moderação indisponível (503) |
-| `ALLOWED_ORIGINS` | sim, em produção | origens que podem publicar, separadas por vírgula e sem barra final. `*` aceita todas (só para testes) |
+| `ALLOWED_ORIGINS` | sim | origens que podem publicar comentários e mensagens, separadas por vírgula e sem barra final. Sem nenhuma, os envios recebem 403 — não há `*` por omissão. O `SITE_URL` entra sempre na lista. `*` explícito aceita todas (só para testes) |
 | `MODERATION` | não | `on` (por omissão): comentários novos ficam pendentes; `off`: aparecem imediatamente |
 | `RATE_LIMIT` | não | comentários por IP em 10 minutos (por omissão 6) |
-| `IP_HASH_SECRET` | não | sal do hash dos IPs; por omissão usa o `ADMIN_TOKEN`. Mudá-lo reinicia as contagens |
+| `FORM_RATE_LIMIT` | não | mensagens do formulário por IP em 10 minutos (por omissão 3; um valor inválido também usa 3) |
+| `FORM_MAILER_URL` | não | endereço do Worker `form-mailer` (pasta `../form-mailer`), sem barra no fim. Vazio = sem aviso por email, só o painel |
+| `FORM_MAILER_SECRET` | não | segredo do Worker (`wrangler secret put FORM_SHARED_SECRET`); sem ele também não há aviso |
+| `IP_HASH_SECRET` | sim, na prática | sal do hash dos IPs (limite por IP e do formulário). Só cai para o `ADMIN_TOKEN`; sem nenhum dos dois os envios recebem 503, em vez de um sal previsível. Mudá-lo reinicia as contagens |
 | `TRUST_PROXY` | não | `on` (por omissão): lê o IP de `x-forwarded-for`. `off` usa só o socket |
 | `SITE_URL` | não | base dos links nos avisos do Telegram; por omissão `https://vascofiresite.pages.dev` |
 | `TELEGRAM_BOT_TOKEN` | não | token do bot (BotFather) que envia o aviso de cada comentário |
@@ -108,6 +115,7 @@ desenvolver e testar o widget.
 cd comments-server
 export APP_ID="$(npm run --silent app-id)"
 export ADMIN_TOKEN="$(npm run --silent token)"
+export IP_HASH_SECRET="$(npm run --silent token)"
 export MODERATION=on
 export ALLOWED_ORIGINS="http://127.0.0.1:4000"
 export DATA_DIR="$PWD/data"
@@ -250,7 +258,74 @@ curl -s -X DELETE "$HOST/api/admin/comments/<id>" -H "Authorization: Bearer $TOK
 ```
 
 O `ADMIN_TOKEN` dá acesso a tudo (ler pendentes, aprovar, apagar): trate-o como
-uma palavra-passe e não o coloque no repositório.
+uma palavra-passe e não o coloque no repositório. O mesmo token abre o painel
+`/admin`, no browser — o separador **Mensagens** é a caixa de entrada do
+formulário de contacto.
+
+## Formulário de contacto
+
+Uma página pode mostrar um formulário que envia para este serviço, no mesmo
+modelo dos comentários mas privado: as mensagens não ficam no site, só na caixa
+de entrada do painel.
+
+No site, a página liga-o com `form: true` no cabeçalho (e, se quiser, um
+`form_id`; por omissão `contacto`), e o formulário só é desenhado se
+`_data/forms.yml` estiver ligado e com `host` preenchido:
+
+```yaml
+enabled: true
+host: "https://vascofiresite.vercel.app"   # o mesmo dos comentários
+```
+
+O formulário (`_includes/form.html`, enviado por `assets/js/form.js`) faz
+`POST <host>/api/forms/<id>` com `{name, email, subject, message, pageUrl,
+pageTitle}`. O nome e a mensagem são obrigatórios; o email é opcional mas, se
+vier, tem de parecer válido. O campo `website` é uma armadilha escondida: quem
+o preenche recebe `{ok:true}` e nada é guardado.
+
+A caixa de entrada lê-se com o `ADMIN_TOKEN`:
+
+```bash
+HOST=https://vascofiresite.vercel.app
+TOKEN=...   # o ADMIN_TOKEN
+
+# por ler
+curl -s -H "Authorization: Bearer $TOKEN" "$HOST/api/admin/forms?status=unread"
+
+# marcar como lida
+curl -s -X PATCH "$HOST/api/admin/forms/<id>" \
+  -H "Authorization: Bearer $TOKEN" -H 'content-type: application/json' \
+  -d '{"status":"read"}'
+
+# apagar
+curl -s -X DELETE "$HOST/api/admin/forms/<id>" -H "Authorization: Bearer $TOKEN"
+```
+
+No browser, o painel `/admin` faz o mesmo no separador **Mensagens**. As
+mensagens não geram aviso no Telegram e não se apagam sozinhas: ficam até serem
+apagadas no painel. Do IP guarda-se só o HMAC, como nos comentários. O resumo do
+estado público (`/health`) não mostra a lista de origens nem o último erro do
+Telegram: isso está em `/api/admin/telegram`, com o `ADMIN_TOKEN`.
+
+### Aviso por email
+
+O envio do aviso **não é feito por este serviço**: este guarda a mensagem e
+entrega-a ao Worker `form-mailer` (pasta [`../form-mailer`](../form-mailer)),
+que envia o email com o binding `send_email` do Email Service da Cloudflare —
+a Vercel não tem esse binding e o site é estático. Sem `FORM_MAILER_URL` e
+`FORM_MAILER_SECRET` nada é enviado: as mensagens ficam só no painel.
+
+O aviso leva o nome, o email, o assunto, a página de origem e o texto, e o
+email do visitante vai em **Reply-To**: responder ao aviso na caixa de entrada
+responde-lhe diretamente, sem copiar o endereço.
+
+O envio é feito fora do caminho da resposta: o visitante recebe «enviada»
+mesmo que o email falhe, e a mensagem fica sempre no painel. Uma falha do
+Worker é registada no log (`[email] …`) e não muda a resposta.
+
+Para pôr o aviso a funcionar siga o [`form-mailer/README.md`](../form-mailer/README.md)
+(domínio onboardado, destino verificado, Worker publicado e segredo) e defina
+`FORM_MAILER_URL` e `FORM_MAILER_SECRET` na Vercel.
 
 ## Avisos e moderação pelo Telegram
 
@@ -381,10 +456,22 @@ A migração ignora os `id` já existentes, por isso pode ser repetida sem dupli
 
 ## Testes
 
-A fila dos avisos tem testes com `node:test` e uma Bot API falsa: sem rede, sem
-dependências e sem Supabase (usa um `comments.json` temporário). Cobrem o erro
-definitivo, as tentativas dentro da janela, a ordem dos avisos, o descarte, o
-`pending` da fila toda e o orçamento de tempo.
+Os testes são 27, com `node:test` e sem rede, dependências ou Supabase (usam um
+`comments.json` temporário):
+
+- `test/outbox.test.mjs` (7) — fila dos avisos do Telegram, com uma Bot API
+  falsa: erro definitivo, tentativas dentro da janela, ordem, descarte, o
+  `pending` da fila toda e o orçamento de tempo.
+- `test/forms.test.mjs` (8) — formulário de contacto: origem recusada, campo
+  armadilha, validação, gravação e caixa de entrada, marcar lida e apagar, limite
+  por IP e método errado.
+- `test/security.test.mjs` (7) — `/health` sem configuração exposta, envios
+  recusados sem `IP_HASH_SECRET`, CORS a falhar fechado, painel sem cache
+  partilhada e widget com cache pública.
+- `test/email.test.mjs` (4) — entrega do aviso ao Worker: segredo e campos no
+  pedido, sem email do visitante, recusa do Worker e falha do Worker.
+- `test/email-off.test.mjs` (1) — sem `FORM_MAILER_URL` não há aviso e o
+  formulário continua a funcionar.
 
 ```bash
 cd comments-server
@@ -401,8 +488,15 @@ npm test
   o `total` devolvido pode ser maior.
 - Máximo `RATE_LIMIT` envios (comentários e respostas) por IP em 10 minutos (429
   acima disso, com `Retry-After`); o IP vem de `x-forwarded-for`, não do socket.
-- Campo armadilha (`website`) para bots; pedidos com origem não autorizada
-  recebem 403.
+- No formulário, máximo `FORM_RATE_LIMIT` mensagens por IP em 10 minutos
+  (por omissão 3), os mesmos limites de 10 minutos e `Retry-After`; nome até 80
+  caracteres, email até 160, assunto até 120 e mensagem até 4000.
+- Campo armadilha (`website`) nos dois; pedidos sem uma origem em
+  `ALLOWED_ORIGINS` recebem 403 (não há `*` por omissão).
+- O aviso por email leva o texto escapado, o email do visitante em `Reply-To`
+  e nunca falha o envio: a mensagem já está guardada.
+- Sem `IP_HASH_SECRET` (nem `ADMIN_TOKEN`) os envios recebem 503 em vez de
+  guardarem um hash com um sal previsível.
 - O texto é guardado tal como escrito e desenhado com `textContent`: HTML não é
   interpretado, portanto `<b>ola</b>` aparece literalmente.
 - Do IP só se guarda um HMAC. Não há cookies nem login de leitores.
@@ -418,16 +512,22 @@ comments-server/
 │   ├── http.mjs         CORS, JSON, IP real e hash do IP
 │   ├── background.mjs   trabalho fora do caminho da resposta (waitUntil)
 │   ├── outbox.mjs       fila durável dos avisos do Telegram
+│   ├── email.mjs        entrega do aviso ao Worker form-mailer
 │   ├── telegram.mjs     avisos e botões de moderação no Telegram
 │   ├── router.mjs       rotas da API e ficheiros estáticos
 │   └── store.mjs        Supabase (produção) e ficheiro JSON (local)
 ├── public/
 │   ├── index.html       página de estado
+│   ├── admin.html       painel: comentários e mensagens (ADMIN_TOKEN)
 │   └── js/
 │       ├── cusdis.es.js widget
 │       └── widget/lang/ etiquetas por idioma
 ├── supabase/schema.sql  tabela, índices e RLS
-├── test/outbox.test.mjs testes da fila (node:test)
+├── test/
+│   ├── outbox.test.mjs   testes da fila (node:test)
+│   ├── forms.test.mjs    testes do formulário de contacto
+│   ├── email.test.mjs    testes do aviso por email
+│   └── security.test.mjs testes das proteções (CORS, /health, cache)
 ├── server.mjs           servidor local / Docker
 ├── vercel.json
 └── Dockerfile
@@ -437,4 +537,6 @@ comments-server/
 
 - Globalmente: `comments_default: false` em `_data/theme.yml`, ou
   `enabled: false` em `_data/comments.yml`.
+- Formulário de contacto: desligue **Definições › Formulário de contacto**
+  (`enabled: false` em `_data/forms.yml`) ou tire `form: true` da página.
 - Num artigo: campo **Comentários** no editor do CMS.

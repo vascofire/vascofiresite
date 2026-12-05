@@ -8,10 +8,16 @@ import path from 'node:path';
 import crypto from 'node:crypto';
 import {
   ADMIN_TOKEN,
-  ALLOWED_ORIGINS,
   APP_ID,
   CRON_SECRET,
+  FORM_RATE_LIMIT,
+  IP_HASH_SECRET,
   MAX_CONTENT,
+  MAX_FORM_EMAIL,
+  MAX_FORM_ID,
+  MAX_FORM_MESSAGE,
+  MAX_FORM_NAME,
+  MAX_FORM_SUBJECT,
   MAX_NICKNAME,
   MAX_PAGE_ID,
   MODERATION,
@@ -34,22 +40,33 @@ import {
 } from './http.mjs';
 import {
   countRecentByIpHash,
+  countRecentFormsByIpHash,
   deleteComment,
+  deleteFormMessage,
   driver,
   getComment,
   insertComment,
+  insertFormMessage,
   lastTelegramError,
   listAdmin,
   listApproved,
+  listFormMessages,
+  setFormMessageStatus,
   setStatus,
   stats,
   updateCommentContent,
 } from './store.mjs';
 import { answerCallback, getTelegramChat, getTelegramMe, settleMessage, telegramEnabled } from './telegram.mjs';
 import { flushTelegramQueue, queueCommentNotice } from './outbox.mjs';
+import { emailEnabled, sendFormEmail } from './email.mjs';
 import { background } from './background.mjs';
 
 const LANGS = new Set(['pt-br', 'pt-pt', 'en', 'es', 'fr']);
+
+// Os ids das mensagens do formulário são UUID (crypto.randomUUID). Um id com
+// outra forma não pode corresponder a nenhuma linha, por isso é recusado antes
+// de chegar ao armazenamento.
+const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
 const MIME = {
   '.js': 'text/javascript; charset=utf-8',
@@ -128,6 +145,32 @@ function requireFlushToken(req) {
     return;
   }
   throw fail(401, 'Credenciais inválidas.');
+}
+
+// O hash dos IPs usa IP_HASH_SECRET (ou o ADMIN_TOKEN). Sem nenhum dos dois os
+// envios são recusados: guardar um hash com um sal previsível deixaria os IPs
+// fáceis de inverter (o espaço dos IPs é pequeno).
+function requireIpSecret() {
+  if (!IP_HASH_SECRET) {
+    throw fail(503, 'IP_HASH_SECRET (ou ADMIN_TOKEN) não está definido neste servidor.');
+  }
+}
+
+// Forma pública de uma mensagem do formulário. O hash do IP fica só no
+// servidor: serve para o limite e não interessa a quem lê a caixa de entrada.
+function formMessageView(message) {
+  return {
+    id: message.id,
+    formId: message.formId,
+    name: message.name,
+    email: message.email || '',
+    subject: message.subject || '',
+    message: message.message,
+    pageUrl: message.pageUrl || '',
+    pageTitle: message.pageTitle || '',
+    status: message.status,
+    createdAt: message.createdAt,
+  };
 }
 
 // Guarda o aviso na fila antes de responder e tenta enviá-lo a seguir: se a
@@ -216,7 +259,9 @@ async function serveStatic(res, relative) {
   res.writeHead(200, {
     'content-type': MIME[path.extname(clean).toLowerCase()] || 'application/octet-stream',
     'content-length': body.length,
-    'cache-control': 'public, max-age=300',
+    // O painel não pode ficar em cache partilhada: um proxy ou um disco
+    // partilhado guardaria a página (e o formulário de login) para o próximo.
+    'cache-control': clean === 'admin.html' ? 'no-store' : 'public, max-age=300',
     'x-content-type-options': 'nosniff',
   });
   res.end(res.headOnly ? undefined : body);
@@ -286,6 +331,7 @@ export async function handle(req, res) {
 
       // O IP é o do visitante (X-Forwarded-For atrás do proxy), não o do proxy
       // do alojamento — senão todos os visitantes partilhavam o mesmo limite.
+      requireIpSecret();
       const ipHash = hashIp(clientIp(req));
       const recent = await countRecentByIpHash(ipHash);
       if (recent >= RATE_LIMIT) {
@@ -366,6 +412,95 @@ export async function handle(req, res) {
       pending: updated.status !== 'approved',
       comment: publicComment(updated),
     }, cors);
+  }
+
+  // ---------------------------------------------------- formulário de contacto
+  // POST /api/forms/<id>: guarda a mensagem; ela aparece na caixa de entrada do
+  // painel (/admin/), através da API de administração. O visitante só recebe
+  // ok:true — não se confirma quem enviou o quê.
+  if (parts[0] === 'api' && parts[1] === 'forms' && parts[2] && parts.length === 3) {
+    if (method !== 'POST') throw fail(405, 'Método não permitido.');
+    if (!originAllowed(req)) throw fail(403, 'Origem não autorizada.');
+    requireIpSecret();
+    const body = await readJson(req);
+
+    // Campo armadilha: só os bots o preenchem. Responde como se tivesse sido
+    // guardado, para o bot não tentar outra vez.
+    if (text(body.website, 100)) return sendJson(res, 201, { ok: true }, cors);
+
+    const formId = text(parts[2], MAX_FORM_ID);
+    const name = text(body.name, MAX_FORM_NAME);
+    const email = text(body.email, MAX_FORM_EMAIL);
+    const subject = text(body.subject, MAX_FORM_SUBJECT);
+    const content = textMultiline(body.message, MAX_FORM_MESSAGE);
+
+    if (!name) throw fail(400, 'Indique um nome.');
+    if (email && !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) {
+      throw fail(400, 'O email parece inválido.');
+    }
+    if (!content) throw fail(400, 'Escreva uma mensagem.');
+
+    const ipHash = hashIp(clientIp(req));
+    const recent = await countRecentFormsByIpHash(ipHash);
+    if (recent >= FORM_RATE_LIMIT) {
+      throw fail(429, 'Já enviou várias mensagens seguidas. Tente daqui a pouco.', {
+        'retry-after': String(Math.ceil(RATE_WINDOW_MS / 1000)),
+      });
+    }
+
+    const saved = await insertFormMessage({
+      id: crypto.randomUUID(),
+      formId,
+      name,
+      email,
+      subject,
+      message: content,
+      pageUrl: text(body.pageUrl, 1000),
+      pageTitle: text(body.pageTitle, 300),
+      status: 'unread',
+      ipHash,
+      createdAt: new Date().toISOString(),
+    });
+    // O aviso por email não atrasa a resposta e não a pode falhar: a
+    // mensagem já está guardada e continua no painel mesmo que o email falhe.
+    background(() => sendFormEmail(saved));
+    return sendJson(res, 201, { ok: true, id: saved.id }, cors);
+  }
+
+  // ------------------------------------------ mensagens do formulário (admin)
+  if (parts[0] === 'api' && parts[1] === 'admin' && parts[2] === 'forms') {
+    requireAdmin(req);
+
+    if (method === 'GET' && parts.length === 3) {
+      const status = (url.searchParams.get('status') || 'unread').toLowerCase();
+      const list = await listFormMessages(status);
+      return sendJson(res, 200, { messages: list.map(formMessageView), total: list.length }, cors);
+    }
+
+    // Os ids das mensagens são UUID: um id com outra forma não corresponde a
+    // nenhuma linha, por isso é recusado antes de chegar ao armazenamento.
+    if ((method === 'PATCH' || method === 'DELETE') && parts[3] && !UUID_RE.test(parts[3])) {
+      throw fail(400, 'ID da mensagem inválido.');
+    }
+
+    if (method === 'PATCH' && parts[3]) {
+      const body = await readJson(req);
+      const status = String(body.status || '').toLowerCase();
+      if (!['unread', 'read'].includes(status)) {
+        throw fail(400, 'status tem de ser "unread" ou "read".');
+      }
+      const updated = await setFormMessageStatus(parts[3], status);
+      if (!updated) throw fail(404, 'Mensagem não encontrada.');
+      return sendJson(res, 200, { ok: true, message: formMessageView(updated) }, cors);
+    }
+
+    if (method === 'DELETE' && parts[3]) {
+      const removed = await deleteFormMessage(parts[3]);
+      if (!removed) throw fail(404, 'Mensagem não encontrada.');
+      return sendJson(res, 200, { ok: true }, cors);
+    }
+
+    throw fail(405, 'Método não permitido.');
   }
 
   // ---------------------------------------------------------- administração
@@ -457,26 +592,19 @@ export async function handle(req, res) {
   if (route === '/health' || route === '/api/health') {
     if (method !== 'GET') throw fail(405, 'Método não permitido.');
     const counts = await stats();
-    // O último erro da fila, para se ver aqui porque é que os avisos não estão
-    // a sair. Sem o chat: esta rota é pública.
-    let telegramLastError = null;
-    if (telegramEnabled) {
-      try {
-        telegramLastError = await lastTelegramError();
-      } catch (err) {
-        console.error(`[telegram] não foi possível ler o último erro: ${err.message}`);
-      }
-    }
+    // Esta rota é pública: só devolve o estado genérico. A lista de origens e o
+    // último erro do Telegram (com o chat e o motivo da falha) ficam na API de
+    // administração (/api/admin/telegram), para não exporem aqui a configuração
+    // do serviço a quem visite o URL.
     return sendJson(res, 200, {
       ok: true,
       comments: counts.comments,
       approving: MODERATION,
       moderation: MODERATION,
       telegram: telegramEnabled,
-      telegramLastError,
+      email: emailEnabled,
       appIdConfigured: Boolean(APP_ID),
       store: counts.driver,
-      origins: ALLOWED_ORIGINS,
     }, cors);
   }
 
