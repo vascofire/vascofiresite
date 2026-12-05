@@ -20,8 +20,9 @@
 
 .tpl-aurora .grid--2 { gap: 2.25rem 2rem; }
 
-.tpl-aurora .card-style-soft { background: transparent; }
-.tpl-aurora .card-style-soft .card__body { padding-inline: 0; }
+.tpl-aurora .card-style-soft { background: transparent; box-shadow: none; }
+.tpl-aurora .card-style-soft:hover { transform: none; box-shadow: none; border-color: transparent; }
+.tpl-aurora .card-style-soft .card__body { padding-inline: 1.4rem; }
 .tpl-aurora .card__media img { aspect-ratio: 3 / 2; border-radius: var(--radius); }
 .tpl-aurora .card__title { font-size: 1.28rem; }
 

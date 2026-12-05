@@ -402,8 +402,9 @@ main { display: block; }
 .card:hover { transform: translateY(-3px); box-shadow: var(--shadow); }
 
 .card-style-soft { background: var(--surface); }
-.card-style-flat { background: transparent; }
-.card-style-flat .card__body { padding-inline: 0; }
+.card-style-flat { background: transparent; box-shadow: none; }
+.card-style-flat:hover { transform: none; box-shadow: none; border-color: transparent; }
+.card-style-flat .card__body { padding-inline: 1.4rem; }
 .card-style-bordered { background: var(--bg); border-color: var(--border); }
 
 .card__media { display: block; overflow: hidden; background: var(--surface-2); }
@@ -725,6 +726,61 @@ main { display: block; }
 }
 .comments #cusdis_thread { min-height: 120px; }
 .comments-off { margin-top: 3rem; font-size: .9rem; color: var(--muted); }
+
+/* ---------- Formulário de contacto ---------- */
+.contact { margin-top: 4rem; padding-top: 2rem; border-top: 1px solid var(--border); }
+.contact__title {
+  font-size: var(--step-1);
+  font-weight: 600;
+  letter-spacing: .01em;
+  text-transform: uppercase;
+  margin-bottom: 1rem;
+}
+.contact__hint { color: var(--muted); font-size: .88rem; margin-bottom: 1.25rem; }
+.contact__form { display: grid; gap: 1rem; max-width: 36rem; }
+.contact__field { display: grid; gap: .35rem; }
+.contact__field label {
+  font-size: .8rem;
+  letter-spacing: .06em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+.contact__field input,
+.contact__field textarea {
+  width: 100%;
+  font: inherit;
+  color: var(--text);
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: .75rem 1rem;
+  transition: border-color .18s ease, box-shadow .18s ease;
+}
+.contact__field textarea { resize: vertical; min-height: 9rem; }
+.contact__field input:focus,
+.contact__field textarea:focus {
+  outline: none;
+  border-color: var(--accent);
+  box-shadow: 0 0 0 4px color-mix(in srgb, var(--accent) 18%, transparent);
+}
+/* Campo armadilha: fora do ecrã, mas presente para os bots. */
+.contact__trap { position: absolute; left: -9999px; width: 1px; height: 1px; overflow: hidden; }
+.contact__submit {
+  justify-self: start;
+  font: inherit;
+  font-weight: 600;
+  color: var(--accent-on);
+  background: var(--accent);
+  border: 0;
+  border-radius: var(--radius);
+  padding: .7rem 1.4rem;
+  cursor: pointer;
+  transition: opacity .18s ease, transform .18s ease;
+}
+.contact__submit:hover { transform: translateY(-1px); }
+.contact__submit:disabled { opacity: .6; cursor: progress; transform: none; }
+.contact__status { margin: 0; min-height: 1.2em; font-size: .9rem; color: var(--muted); }
+.contact__status.is-error { color: #b42318; }
 
 /* ---------- Pesquisa ---------- */
 .search {

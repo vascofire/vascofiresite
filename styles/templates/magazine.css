@@ -50,8 +50,9 @@
 .tpl-magazine .lead__sub { margin-top: .8rem; font-size: 1.05rem; opacity: .88; max-width: 52ch; }
 .tpl-magazine .lead__body .meta { color: rgba(255, 255, 255, .78); margin-top: .9rem; }
 
-.tpl-magazine .card-style-soft { background: transparent; border-top: 2px solid var(--text); border-radius: 0; }
-.tpl-magazine .card-style-soft .card__body { padding-inline: 0; }
+.tpl-magazine .card-style-soft { background: transparent; border-top: 2px solid var(--text); border-radius: 0; box-shadow: none; }
+.tpl-magazine .card-style-soft:hover { transform: none; box-shadow: none; border-color: var(--text); }
+.tpl-magazine .card-style-soft .card__body { padding-inline: 1.4rem; }
 .tpl-magazine .card { border-radius: 0; }
 .tpl-magazine .card:hover { transform: none; box-shadow: none; }
 .tpl-magazine .card__media img { border-radius: 0; aspect-ratio: 4 / 3; }
