@@ -590,7 +590,7 @@ collections:
                 { label: "Journal — caderno literário com datas à margem", value: "journal" },
                 { label: "Split — painel fixo e caderno lateral", value: "split" },
                 { label: "Grid — matriz modular de catálogo", value: "grid" },
-                { label: "Gallery — duas colunas de imagens", value: "gallery" },
+                { label: "Gallery — dípticos alternados com legenda", value: "gallery" },
                 { label: "Minimal — lista sem imagens", value: "minimal" },
                 { label: "Timeline — cronologia por ano", value: "timeline" },
               ]
