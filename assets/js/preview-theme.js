@@ -285,13 +285,22 @@
 
   function applyShape(params) {
     var html = document.documentElement
-    var radius = RADIUS[params.get('r')]
+    var radiusKey = params.get('r')
+    var radius = RADIUS[radiusKey]
     if (radius) {
       html.style.setProperty('--radius', radius[0])
       html.style.setProperty('--radius-lg', radius[1])
+    } else if (radiusKey) {
+      html.style.setProperty('--radius', radiusKey)
+      html.style.setProperty('--radius-lg', radiusKey)
     }
-    var width = WIDTHS[params.get('w')]
-    if (width) html.style.setProperty('--wrap', width)
+    var widthKey = params.get('w')
+    var width = WIDTHS[widthKey]
+    if (width) {
+      html.style.setProperty('--wrap', width)
+    } else if (widthKey) {
+      html.style.setProperty('--wrap', widthKey)
+    }
   }
 
   function applyCardStyle(key) {

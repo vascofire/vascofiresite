@@ -75,7 +75,6 @@ collections:
           name: "tags",
           widget: "select",
           multiple: true,
-          max: 4,
           required: false,
           options:
             [
@@ -252,7 +251,7 @@ collections:
         widget: "select"
         options: [Jogos, Aplicativos, Ferramentas, Educação, Utilidades, Experiências]
         hint: "Organiza a galeria em filtros."
-      - { label: "Temas", name: "tags", widget: "select", multiple: true, max: 4, required: false, options: [Design, Fotografia, Cultura, Viagens, Código, Livros, Cozinha, Pessoal, Ciência, Música, Entretenimento, Jogos, Aplicativos, Programação, Educação, Sociedade, Desporto, Tecnologia, Saúde, Negócios, Política, Opinião], hint: "Etiquetas opcionais; usam o mesmo vocabulário dos artigos." }
+      - { label: "Temas", name: "tags", widget: "select", multiple: true,  required: false, options: [Design, Fotografia, Cultura, Viagens, Código, Livros, Cozinha, Pessoal, Ciência, Música, Entretenimento, Jogos, Aplicativos, Programação, Educação, Sociedade, Desporto, Tecnologia, Saúde, Negócios, Política, Opinião], hint: "Etiquetas opcionais; usam o mesmo vocabulário dos artigos." }
       - { label: "Ligação", name: "url", widget: "string", hint: "Jogável: /apps/<endereço>/ (com barras). Transferível: link do ficheiro num Release do GitHub." }
       - label: "Plataforma"
         name: "plataforma"
@@ -381,6 +380,12 @@ collections:
             default_language: "html"
             required: false
             hint: "Cole o bloco <script>…</script> fornecido pelo Google. É inserido uma única vez no <head> de todas as páginas e artigos. Deixe vazio para desativar."
+          - label: "Código <noscript> do Google Tag Manager"
+            name: "analytics_noscript"
+            widget: "code"
+            default_language: "html"
+            required: false
+            hint: "Cole o bloco <noscript>…</noscript> fornecido pelo Google. É inserido logo após o <body> em todas as páginas. Deixe vazio para não usar."
           - label: "Autor"
             name: "author"
             widget: "string"
@@ -446,16 +451,9 @@ collections:
             hint: "Cor do texto que aparece sobre a imagem do cabeçalho."
           - label: "Altura do cabeçalho"
             name: "bannerheight"
-            hint: "Altura da imagem grande do cabeçalho (o *hero*), de 40vh a 100vh. Não é a altura do menu do topo: essa define-se em Tema e aspeto, em Altura da barra de navegação."
-            widget: "select"
-            options:
-              [
-                { label: "Baixo (40vh)", value: "40vh" },
-                { label: "Médio (52vh)", value: "52vh" },
-                { label: "Alto (70vh)", value: "70vh" },
-                { label: "Ecrã inteiro (100vh)", value: "100vh" },
-              ]
+            widget: "string"
             default: "52vh"
+            hint: "Qualquer altura CSS para a imagem grande do cabeçalho (o hero): 40vh, 52vh, 480px, 70vh. Não é a altura do menu do topo; essa define-se em Tema e aspeto."
           - label: "Ampliar imagens ao clicar?"
             name: "upzoom"
             widget: "boolean"
@@ -474,7 +472,7 @@ collections:
             name: "items"
             widget: "list"
             required: false
-            hint: "Até 5 ligações. As páginas com 'Mostrar no menu' ligado aparecem a seguir."
+            hint: "As páginas com 'Mostrar no menu' ligado aparecem a seguir."
             fields:
               - { label: "Nome", name: "name", widget: "string", hint: "Nome que aparece no menu." }
               - { label: "Ligação", name: "siteurl", widget: "string", hint: "Endereço da página ou link externo." }
@@ -623,7 +621,7 @@ collections:
                 { label: "🎨 Personalizar — fundo, texto e destaques à escolha", value: "personalizar" },
               ]
             default: "oceano"
-            hint: "Cada paleta define o fundo principal e os destaques que combinam com ele, em modo claro e escuro. O quadrado colorido é a amostra. Personalizar usa as cores escolhidas abaixo no modo claro; o modo escuro nasce delas, numa escala equilibrada de preto e cinza."
+            hint: "Cada paleta define o fundo principal e os destaques que combinam com ele, em modo claro e escuro. O quadrado colorido é a amostra. Personalizar usa as cores escolhidas abaixo; os campos do modo escuro, se preenchidos, substituem a escala derivada."
           # Personalizar: só aparece quando a paleta "Personalizar" está
           # escolhida; o admin/preview.js esconde estas opções nas outras
           # paletas. As superfícies, o texto suave e as bordas derivam-se
@@ -708,24 +706,14 @@ collections:
             hint: "Opcional. Substitui a cor principal da paleta. Fica escondida na paleta Personalizar, que tem o seu próprio destaque."
           - label: "Cantos"
             name: "radius"
-            widget: "select"
-            options:
-              [
-                { label: "Retos", value: "sharp" },
-                { label: "Suaves", value: "soft" },
-                { label: "Arredondados", value: "round" },
-              ]
+            widget: "string"
             default: "soft"
+            hint: "Use sharp, soft ou round, ou qualquer valor CSS (ex. 10px)."
           - label: "Largura do conteúdo"
             name: "width"
-            widget: "select"
-            options:
-              [
-                { label: "Estreita", value: "narrow" },
-                { label: "Normal", value: "normal" },
-                { label: "Larga", value: "wide" },
-              ]
+            widget: "string"
             default: "normal"
+            hint: "Use narrow, normal ou wide, ou qualquer largura CSS (ex. 1100px)."
           - label: "Tipo de letra do texto"
             name: "font_body"
             widget: "select"
@@ -774,15 +762,9 @@ collections:
             default: "fraunces"
           - label: "Altura da barra de navegação"
             name: "navbarheight"
-            hint: "Altura do menu do topo (a barra com o logótipo e as ligações), em píxeis. A imagem grande do cabeçalho tem uma altura própria, em Definições › Geral."
-            widget: "select"
-            options:
-              [
-                { label: "Compacta (56px)", value: "56px" },
-                { label: "Normal (64px)", value: "64px" },
-                { label: "Ampla (76px)", value: "76px" },
-              ]
+            widget: "string"
             default: "64px"
+            hint: "Qualquer altura CSS para o menu do topo: 56px, 64px, 4rem. A imagem grande do cabeçalho tem uma altura própria, em Definições › Geral."
           - label: "Tipo de barra de navegação"
             name: "navbar_layout"
             widget: "select"

@@ -131,10 +131,15 @@ Para apps completos e independentes, continue a usar a galeria `/apps/`.
 ### Google Analytics / Tag Manager
 
 Em **Definições › Geral → Código do Google Analytics / Tag Manager**, cole o
-bloco `<script>…</script>` fornecido pelo Google. O código é inserido uma única
-vez no `<head>` de todas as páginas e artigos. Se o campo estiver vazio, o site
-não carrega analytics; se existir um ID antigo em `google_analytics` no
-`_config.yml`, o código colado tem prioridade e o bloco antigo não é repetido.
+bloco `<script>…</script>` fornecido pelo Google. Há um segundo campo,
+**Código `<noscript>` do Google Tag Manager**, para o bloco `<noscript>` que o
+Google manda colocar logo após o `<body>`.
+
+O código do `<head>` é inserido uma única vez em todas as páginas e artigos; o
+`<noscript>` é inserido logo após o `<body>`. Se o campo do `<head>` estiver
+vazio, o site não carrega analytics; se existir um ID antigo em
+`google_analytics` no `_config.yml`, o código colado tem prioridade e o bloco
+antigo não é repetido.
 
 | Opção | Valores | Efeito |
 | --- | --- | --- |
@@ -142,8 +147,8 @@ não carrega analytics; se existir um ID antigo em `google_analytics` no
 | `palette` | `oceano`, `floresta`, `ambar`, `violeta`, `grafite`, `rosa`, `petroleo`, `indigo`, `naval`, `vinho`, `oliva`, `ardosia`, `branco`, `preto`, `personalizar` | Fundo principal e destaques que combinam com ele (claro e escuro) |
 | `accent` | qualquer hex, ex. `#ff5c35` | Substitui a cor da paleta |
 | `mode` | `auto`, `light`, `dark` | Modo de cor inicial (o visitante pode alternar) |
-| `radius` | `sharp`, `soft`, `round` | Cantos dos cartões e imagens |
-| `width` | `narrow`, `normal`, `wide` | Largura máxima do conteúdo |
+| `radius` | `sharp`, `soft`, `round` ou qualquer valor CSS | Cantos dos cartões e imagens |
+| `width` | `narrow`, `normal`, `wide` ou qualquer largura CSS | Largura máxima do conteúdo |
 | `font_body` / `font_headings` | ver `_data/fonts.yml` | Tipografia (Google Fonts) |
 | `hero_style` | `auto`, `image`, `split`, `centered`, `minimal`, `plain`, `none` | Cabeçalho da página inicial |
 | `card_style` | `soft`, `flat`, `bordered` | Aspeto dos cartões |
@@ -157,6 +162,9 @@ não carrega analytics; se existir um ID antigo em `google_analytics` no
 | `show_progress` | `true` / `false` | Barra de progresso de leitura |
 | `image_zoom` | `true` / `false` | Ampliar imagens ao clicar |
 | `comments_default` | `true` / `false` | Comentários ligados por omissão |
+
+Os campos `radius`, `width`, `bannerheight` e `navbarheight` aceitam os valores
+predefinidos ou qualquer valor CSS (ex. `10px`, `1100px`, `480px`, `4rem`).
 
 O ícone do olho em **Definições › Tema e aspeto** abre
 `/pre-visualizacao/template/`, uma janela com o site real onde se trocam o

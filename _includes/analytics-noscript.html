@@ -1,0 +1,4 @@
+{%- assign analytics_noscript = site.data.settings.analytics_noscript | default: "" | strip -%}
+{%- if analytics_noscript != "" -%}
+{{ analytics_noscript }}
+{%- endif -%}

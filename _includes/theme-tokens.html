@@ -140,16 +140,20 @@
   {%- assign accent_2_on_dark = accent_on_dark -%}
 {%- endif -%}
 
-{%- case t.radius -%}
+{%- assign radius_value = t.radius | default: "soft" -%}
+{%- case radius_value -%}
   {%- when "sharp" -%}{%- assign radius = "2px" -%}{%- assign radius_lg = "4px" -%}
   {%- when "round" -%}{%- assign radius = "18px" -%}{%- assign radius_lg = "28px" -%}
-  {%- else -%}{%- assign radius = "12px" -%}{%- assign radius_lg = "20px" -%}
+  {%- when "soft" -%}{%- assign radius = "12px" -%}{%- assign radius_lg = "20px" -%}
+  {%- else -%}{%- assign radius = radius_value -%}{%- assign radius_lg = t.radius_lg | default: radius_value -%}
 {%- endcase -%}
 
-{%- case t.width -%}
+{%- assign width_value = t.width | default: "normal" -%}
+{%- case width_value -%}
   {%- when "narrow" -%}{%- assign wrap = "760px" -%}
   {%- when "wide" -%}{%- assign wrap = "1280px" -%}
-  {%- else -%}{%- assign wrap = "1080px" -%}
+  {%- when "normal" -%}{%- assign wrap = "1080px" -%}
+  {%- else -%}{%- assign wrap = width_value -%}
 {%- endcase -%}
 
 {%- assign bf = site.data.fonts.fonts[t.font_body] | default: site.data.fonts.fonts.inter -%}
