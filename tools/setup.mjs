@@ -179,7 +179,7 @@ Sem argumentos, o programa pergunta cada valor.
       args.description ||
       getKey(settingsText, 'description') ||
       getKey(configText, 'description') ||
-      'Um site pessoal feito com Jekyll.',
+      'Um site pessoal com um gestor de conteúdos no navegador.',
     author: args.author || getKey(settingsText, 'author') || 'O meu nome',
     url:
       normaliseUrl(args.url || getKey(configText, 'url') || '') ||
@@ -323,7 +323,7 @@ Sem argumentos, o programa pergunta cada valor.
   )
   console.log(`  CMS:         GitHub · login em ${values.cmsProxy || 'sem Worker definido'}`)
   console.log('\nPróximos passos:')
-  console.log('  1. npm run dev                → ver em http://127.0.0.1:4000')
+  console.log('  1. npm run dev                → ver em http://127.0.0.1:3000')
   console.log('  2. git add -A && git commit -m "Configuração inicial"')
   console.log(`  3. git remote add origin https://github.com/${values.repo}.git && git push -u origin ${values.branch}`)
   console.log('  4. Cloudflare → Workers & Pages → Create → Pages → Connect to Git')

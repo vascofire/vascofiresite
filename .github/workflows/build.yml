@@ -11,14 +11,15 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
-      - uses: ruby/setup-ruby@v1
+      - uses: oven-sh/setup-bun@v2
         with:
-          # "3.3" (não 3.3.4): as imagens ubuntu-26.04 só trazem o último patch da série
-          ruby-version: "3.3"
-          bundler-cache: true
+          bun-version: latest
+
+      - name: Instalar dependências
+        run: bun install --frozen-lockfile
 
       - name: Construir o site
-        run: bundle exec jekyll build
+        run: bun run build
 
       - name: Confirmar que o resultado existe
         run: test -f _site/index.html

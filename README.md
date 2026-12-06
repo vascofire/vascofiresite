@@ -3,7 +3,7 @@
 Um projeto completo para publicar um site pessoal ou blog sem base de dados,
 sem servidor de aplicação e sem mensalidades obrigatórias:
 
-- **Jekyll** gera o site estático a partir de Markdown.
+- **Node.js** gera o site estático a partir de Markdown (Liquid + marked).
 - **Decap CMS** permite escrever e configurar tudo pelo navegador, com login
   pelo GitHub.
 - **Cloudflare Pages** constrói e publica o site a cada `git push`.
@@ -30,16 +30,20 @@ sem servidor de aplicação e sem mensalidades obrigatórias:
 
 ### 1. Preparar o projeto
 
-Precisa de **Ruby 3.3+**, **Bundler** e **Node 18+**.
+Precisa de **Node 18+** (recomendado Node 20 ou superior). O projeto inclui
+`bun.lock`; pode usar **Bun** ou **npm** indiferentemente.
 
 ```bash
 git clone <este-repositório> o-meu-site
 cd o-meu-site
 
-bundle install          # instala o Jekyll e os plugins
+bun install             # ou: npm install
 npm run setup           # pergunta nome, autor, domínio, template, comentários…
-npm run dev             # http://127.0.0.1:4000
+npm run dev             # http://127.0.0.1:3000
 ```
+
+O `npm run dev` arranca o servidor local em `0.0.0.0:3000`. Para o limitar ao
+seu computador, use `HOST=127.0.0.1 npm run dev`; o porta muda com `PORT`.
 
 O `npm run setup` escreve `_config.yml`, `_data/settings.yml`,
 `_data/theme.yml`, `_data/comments.yml` e `admin/config.yml` — sem mexer no
@@ -65,16 +69,12 @@ git push -u origin main
 
 1. Em [dash.cloudflare.com](https://dash.cloudflare.com), **Workers & Pages →
    Create → Pages → Connect to Git** e escolha o repositório.
-2. Nas definições do build (preset **Jekyll**), indique:
+2. Nas definições do build escolha o preset **None** (o projeto não usa um
+   framework de front-end) e indique:
    - **Build command**: `npm run build:cloudflare`
    - **Build output directory**: `_site`
-   - **Variáveis de ambiente**: `JEKYLL_ENV=production`. **Não** defina
-     `RUBY_VERSION` nem acrescente `.ruby-version`: o repositório não fixa
-     versão de Ruby e o build usa a que já vem instalada na imagem do Pages.
-     Fixar uma versão que a imagem não traz (por exemplo 3.3.4) obriga o build a
-     **compilar o Ruby**, o que acrescenta cerca de 7 minutos a cada deploy -
-     um deploy normal demora cerca de 30 segundos. Qualquer Ruby 3.3 ou 3.4
-     serve: o `Gemfile` só pede `jekyll ~> 4.3`.
+   - **Variáveis de ambiente**: `NODE_VERSION=20` (opcional; qualquer Node 18+
+     serve).
 3. **Save and Deploy**. O site fica em `https://<projeto>.pages.dev`.
 4. Ajuste o endereço final: `npm run setup -- --url https://<projeto>.pages.dev`
    (escreve `url` em `_config.yml` e `site_url` em `admin/config.yml`).
@@ -82,8 +82,9 @@ git push -u origin main
    GitHub, com um proxy OAuth publicado como Worker (`cms-oauth/`) — veja
    [Gestor de conteúdos](#gestor-de-conteúdos).
 
-O comando `build:cloudflare` faz o build do Jekyll e copia `cloudflare/_headers`
-para a raiz do site publicado (cabeçalhos de segurança e cache).
+O comando `build:cloudflare` corre `node build.mjs` e copia `cloudflare/_headers`
+para a raiz do site publicado (cabeçalhos de segurança e cache). O build gera
+também `sitemap.xml`, `robots.txt`, `feed.xml` e `search.json`.
 
 ---
 
@@ -94,14 +95,14 @@ Escolha-se em **CMS → Definições → Tema e aspeto → Template**, ou em
 
 | Template | Carácter | Ideal para |
 | --- | --- | --- |
-| `aurora` | Editorial minimal: hero amplo, artigo em destaque e grelha de dois | Blogs pessoais, ensaios |
-| `magazine` | Revista: manchete em overlay, grelha de três colunas, regras fortes | Publicações com muitos artigos |
-| `portfolio` | Mosaico de imagens com legendas em hover, navegação discreta | Fotografia, design, portfólio |
-| `studio` | Tipografia enorme, índice numerado, rodapé invertido | Estúdios, agências, projetos |
-| `journal` | Coluna estreita, datas à margem, ritmo de leitura calmo | Diários, newsletters |
-| `split` | Duas colunas: manchete fixa à esquerda, lista à direita | Blogs com destaque forte |
-| `grid` | Grelha uniforme de três colunas, cartões planos com regra fina | Portefólios, catálogos |
-| `gallery` | Duas colunas de imagens grandes com legenda e tema | Fotografia, viagens |
+| `aurora` | Editorial horizontal sereno: hero amplo, destaque e grelha | Blogs pessoais, ensaios |
+| `magazine` | Revista em 3 colunas: manchete em overlay e regras fortes | Publicações com muitos artigos |
+| `portfolio` | Galeria visual em placas, com legendas e navegação discreta | Fotografia, design, portfólio |
+| `studio` | Dossier arquitetónico com índice numerado e rodapé invertido | Estúdios, agências, projetos |
+| `journal` | Caderno literário com datas à margem e ritmo calmo | Diários, newsletters |
+| `split` | Painel fixo à esquerda e caderno lateral à direita | Blogs com destaque forte |
+| `grid` | Matriz modular de catálogo, com cartões planos | Portefólios, catálogos |
+| `gallery` | Dípticos alternados de imagens grandes com legenda | Fotografia, viagens |
 | `minimal` | Lista sem imagens, muito espaço branco | Ensaios, texto longo |
 | `timeline` | Cronologia por ano, com linha e marcas | Arquivos, diários extensos |
 
@@ -130,14 +131,16 @@ Para apps completos e independentes, continue a usar a galeria `/apps/`.
 | Opção | Valores | Efeito |
 | --- | --- | --- |
 | `template` | `aurora`, `magazine`, `portfolio`, `studio`, `journal`, `split`, `grid`, `gallery`, `minimal`, `timeline` | Estrutura das páginas |
-| `palette` | `oceano`, `floresta`, `ambar`, `violeta`, `grafite`, `rosa`, `petroleo`, `indigo`, `naval`, `vinho`, `oliva`, `ardosia`, `branco`, `preto` | Fundo principal e destaques que combinam com ele (claro e escuro) |
+| `palette` | `oceano`, `floresta`, `ambar`, `violeta`, `grafite`, `rosa`, `petroleo`, `indigo`, `naval`, `vinho`, `oliva`, `ardosia`, `branco`, `preto`, `personalizar` | Fundo principal e destaques que combinam com ele (claro e escuro) |
 | `accent` | qualquer hex, ex. `#ff5c35` | Substitui a cor da paleta |
 | `mode` | `auto`, `light`, `dark` | Modo de cor inicial (o visitante pode alternar) |
 | `radius` | `sharp`, `soft`, `round` | Cantos dos cartões e imagens |
 | `width` | `narrow`, `normal`, `wide` | Largura máxima do conteúdo |
 | `font_body` / `font_headings` | ver `_data/fonts.yml` | Tipografia (Google Fonts) |
-| `hero_style` | `auto`, `image`, `plain`, `none` | Cabeçalho da página inicial |
+| `hero_style` | `auto`, `image`, `split`, `centered`, `minimal`, `plain`, `none` | Cabeçalho da página inicial |
 | `card_style` | `soft`, `flat`, `bordered` | Aspeto dos cartões |
+| `navbar_layout` | `bar`, `floating`, `minimal`, `pill` | Desenho da barra de navegação |
+| `footer_style` | `simple`, `centered`, `minimal`, `statement` | Disposição do rodapé |
 | `show_reading_time` | `true` / `false` | Tempo estimado de leitura |
 | `show_author` | `true` / `false` | Autor nos artigos |
 | `show_tags` | `true` / `false` | Temas e etiquetas |
@@ -166,6 +169,16 @@ terracota). Duas são a preto e branco: `branco` (fundo branco-puro com destaque
 pretos) e `preto` (fundo preto-puro com destaques brancos), cada uma com as
 versões clara e escura.
 
+A paleta **Personalizar** permite escolher o fundo principal, o fundo
+secundário, as superfícies, o texto, o texto secundário, as bordas e dois
+destaques. Há também campos próprios para o modo escuro (`custom_bg_dark`,
+`custom_surface_dark`, `custom_text_dark`); os campos vazios derivam
+automaticamente para manter contraste.
+
+O catálogo de tipografias em `_data/fonts.yml` inclui, além das anteriores,
+**Plus Jakarta Sans**, **Outfit**, **Bricolage Grotesque**, **Manrope**,
+**Cormorant Garamond** e **Source Serif 4**.
+
 Outros ficheiros de configuração:
 
 - `_data/settings.yml` — nome, descrição, autor, logótipo, favicon, imagem do
@@ -180,9 +193,10 @@ Quer outro template? Copie `styles/templates/minimal.css`, crie
 `_includes/home/o-seu-nome.html` e acrescente o nome em cinco sítios:
 `admin/config.yml` (opções do CMS), `tools/setup.mjs` (`TEMPLATES`),
 `_includes/head.html` e `_layouts/blog.html` (um `{%- when "o-seu-nome" -%}`
-em cada) e `_data/theme.yml` (comentário). Uma paleta nova é um bloco em `_data/palettes.yml`, a opção no CMS e o nome
-em `tools/setup.mjs`. O `_includes/theme-tokens.html` lê o catálogo e injeta
-os tokens; não é preciso mexer em CSS.
+em cada) e `_data/theme.yml` (comentário). Uma paleta nova é um bloco em
+`_data/palettes.yml`, a opção no CMS e o nome em `tools/setup.mjs`. O
+`_includes/theme-tokens.html` lê o catálogo e injeta os tokens; não é preciso
+mexer em CSS.
 
 ## Galeria de apps, jogos e documentos
 
@@ -197,8 +211,8 @@ item real:
 | `.exe`, `.apk` ou ficheiro grande | **GitHub Releases** do repositório (até 2 GiB por ficheiro) | **Transferir** (com plataforma e tamanho) |
 | Documento PDF, EPUB ou Markdown | `documentos/` se tiver menos de 25 MiB; maior em Releases ou R2 | **Abrir documento** |
 
-O HTML não passa pelo Jekyll: `apps/<endereço>/` é copiado tal e qual, por
-isso um jogo pode ter os seus próprios CSS, JS, imagens e `.wasm`. Regras:
+O HTML não passa pelo build: `apps/<endereço>/` é copiado tal e qual, por isso
+um jogo pode ter os seus próprios CSS, JS, imagens e `.wasm`. Regras:
 
 - O jogo vive em `apps/<endereço>/index.html`; **nunca** crie `apps/index.html`,
   que colide com a página da galeria.
@@ -218,6 +232,7 @@ isso um jogo pode ter os seus próprios CSS, JS, imagens e `.wasm`. Regras:
   sistema (o ficheiro não é assinado); mostre sempre a versão e o tamanho no
   cartão.
 
+## Comentários
 
 Os comentários são servidos pelo serviço em `comments-server/`, compatível com o
 widget que `_includes/comments.html` carrega. Corre como função serverless na
@@ -266,7 +281,8 @@ Também é possível desligar os comentários num artigo específico (campo
 ## Gestor de conteúdos
 
 - Endereço: `/admin/`.
-- **Artigos** — título, subtítulo, imagem, legenda, temas, comentários e corpo.
+- **Artigos** — título, subtítulo, imagem (ou SVG), legenda, temas,
+  comentários e corpo.
 - **Páginas** — Sobre, Contactos, etc.; o campo *Mostrar no menu* coloca-as na
   navegação.
 - **Blocos da página inicial** — cartões da página `/inicio/`.
@@ -294,7 +310,7 @@ Para editar localmente sem publicar:
 
 ```bash
 npx decap-server     # terminal 1
-npm run dev          # terminal 2 → http://127.0.0.1:4000/admin/
+npm run dev          # terminal 2 → http://127.0.0.1:3000/admin/
 ```
 
 ## Estrutura do projeto
@@ -305,17 +321,23 @@ cms-oauth/             proxy OAuth do login do CMS (Worker do Cloudflare)
 form-mailer/           aviso por email do formulário (Worker do Cloudflare)
 _data/                 configuração editável (settings, theme, comments, fonts, ui…)
 _includes/             componentes (head, nav, hero, cartões, comentários, formulário, home/*)
-_layouts/              default, blog, post, page, home, tags, search, feed
+_layouts/              default, blog, post, page, home, tags, search, preview, custom, feed
 _posts/                artigos em Markdown
 pages/                 páginas fixas
 styles/
   theme.css            tokens e componentes comuns
   templates/*.css      um ficheiro por template
-assets/js/site.js      menu, modo claro/escuro, progresso, lightbox
+assets/js/site.js      menu, modo claro/escuro, progresso, lightbox e SVG
 assets/js/form.js      envia o formulário de contacto sem recarregar
 assets/js/search.js    pesquisa no navegador (índice em /search.json)
+build.mjs              gera o site em _site/ (inclui sitemap.xml e robots.txt)
+server.mjs             servidor local (Express) que renderiza a cada pedido
+lib/jekyll.mjs         motor de build: Liquid, Markdown, coleções, paginação
 tools/setup.mjs        configuração guiada
 search.json            índice de pesquisa gerado no build
+feed.xml               RSS gerado no build
+sitemap.xml            gerado em _site/sitemap.xml
+robots.txt             gerado em _site/robots.txt
 cloudflare/_headers    cabeçalhos do Cloudflare Pages
 tools/pages-files.mjs  copia cloudflare/* para _site
 ```
@@ -325,12 +347,13 @@ tools/pages-files.mjs  copia cloudflare/* para _site
 | Comando | O que faz |
 | --- | --- |
 | `npm run setup` | Configuração guiada (site, CMS, tema, comentários) |
-| `npm run dev` | Servidor local com recarregamento em `127.0.0.1:4000` |
+| `npm run dev` | Servidor local em `127.0.0.1:3000` (mude com `HOST`/`PORT`) |
 | `npm run build` | Gera o site em `_site/` |
 | `npm run build:cloudflare` | Build + ficheiros do Cloudflare Pages (`_headers`) |
+| `npm run lint` | Verifica a sintaxe de `server.mjs`, `build.mjs` e `lib/jekyll.mjs` |
 | `npm run cms` | Servidor local do CMS (usar com `npm run dev`) |
-| `npm test` | Testes do proxy OAuth do CMS (`node:test`); os do serviço correm em `comments-server` (`npm test` lá) |
-| `npm run clean` | Limpa `_site/` e caches |
+| `npm test` | Testes do proxy OAuth do CMS e do Worker de email (`node:test`); os do serviço correm em `comments-server` (`npm test` lá) |
+| `npm run clean` | Limpa `_site/` |
 
 ## Publicar e atualizar
 
@@ -349,7 +372,8 @@ tools/pages-files.mjs  copia cloudflare/* para _site
 - Estrutura original do projeto por Chris Jennings
   ([publisha/blogbldr](https://github.com/publisha/blogbldr)), reorganizada e
   atualizada nesta versão.
-- [Jekyll](https://jekyllrb.com), [Decap CMS](https://decapcms.org),
+- [LiquidJS](https://liquidjs.com), [marked](https://marked.js.org),
+  [Decap CMS](https://decapcms.org),
   [Cloudflare Pages](https://pages.cloudflare.com).
 - [Cusdis](https://github.com/djyde/cusdis), de Randy Lu (GPLv3), base do
   servidor de comentários incluído.

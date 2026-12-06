@@ -1,8 +1,8 @@
 {
-  "name": "site-jekyll-templates",
+  "name": "vascofiresite",
   "version": "2.0.0",
   "private": true,
-  "description": "Site e blog com Jekyll, 10 templates, 14 paletas de cor e uma personalizada, CMS no navegador e comentários próprios (Cusdis).",
+  "description": "Site e blog com 10 templates, 14 paletas de cor e uma personalizada, CMS no navegador e comentários próprios (Cusdis).",
   "scripts": {
     "setup": "node tools/setup.mjs",
     "dev": "node server.mjs",

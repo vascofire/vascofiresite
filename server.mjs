@@ -15,7 +15,7 @@ const HOST = process.env.HOST || '0.0.0.0';
 const app = express();
 app.disable('x-powered-by');
 
-// Static directories preserved from Jekyll structure
+// Static directories copied by the build
 const STATIC_DIRS = ['uploads', 'assets', 'styles', 'apps', 'admin', 'aboutme', 'documentos'];
 for (const dir of STATIC_DIRS) {
   app.use(`/${dir}`, express.static(path.join(ROOT, dir)));

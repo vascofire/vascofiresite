@@ -3,7 +3,7 @@
  * Copia para _site os ficheiros que o Cloudflare Pages lê na raiz do site
  * publicado (por agora, `_headers`).
  *
- * O Jekyll não publica pastas nem ficheiros que comecem por "_", por isso estes
+ * O build só copia as pastas estáticas conhecidas, por isso estes
  * ficheiros vivem em `cloudflare/` e são copiados depois do build:
  *
  *   npm run build:cloudflare

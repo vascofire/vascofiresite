@@ -1,6 +1,6 @@
 # comments-server
 
-Serviço de comentários do site Jekyll. Substitui a instância Cusdis original
+Serviço de comentários do site. Substitui a instância Cusdis original
 mantendo o **mesmo contrato** que `_includes/comments.html` já usa:
 
 - serve o widget em `/js/cusdis.es.js`;
@@ -117,7 +117,7 @@ export APP_ID="$(npm run --silent app-id)"
 export ADMIN_TOKEN="$(npm run --silent token)"
 export IP_HASH_SECRET="$(npm run --silent token)"
 export MODERATION=on
-export ALLOWED_ORIGINS="http://127.0.0.1:4000"
+export ALLOWED_ORIGINS="http://127.0.0.1:3000"
 export DATA_DIR="$PWD/data"
 npm start
 ```

@@ -3,7 +3,7 @@
   "configVersion": 1,
   "workspaces": {
     "": {
-      "name": "site-jekyll-templates",
+      "name": "vascofiresite",
       "dependencies": {
         "express": "^5.3.0",
         "gray-matter": "^4.0.3",

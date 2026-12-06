@@ -2,7 +2,7 @@
 # Estes valores podem ser alterados automaticamente com: npm run setup
 
 title: "Vascofire.eu.org"
-description: Um site pessoal feito com Jekyll e um gestor de conteúdos no navegador.
+description: Um site pessoal com um gestor de conteúdos no navegador.
 author: "Vasco Bondo"
 
 baseurl: ""
@@ -10,9 +10,6 @@ url: "https://vascofire.eu.org"
 repository: vascofire/vascofiresite
 
 lang: pt-PT
-timezone: Europe/Lisbon
-
-rss: true
 
 # Scripts / Features
 google_analytics: ""
@@ -36,46 +33,6 @@ post_navigation: true
 
 # PAGINAÇÃO
 paginate: 8
-paginate_path: "page:num"
 
-# Coleções
-collections:
-  homepageitems:
-    output: true
-    layout: page
-  apps:
-    output: false
-  docs:
-    output: false
-
-# BUILD
-kramdown:
-  input: GFM
-  syntax_highlighter: rouge
-  parse_block_html: true
-  syntax_highlighter_opts:
-    css_class: "codehilite"
-    block:
-      line_numbers: true
-      start_line: 1
-
-permalink: pretty
-
-plugins:
-  - jekyll-paginate
-  - jekyll-seo-tag
-  - jekyll-sitemap
-
-exclude:
-  - .jekyll-cache
-  - Gemfile
-  - Gemfile.lock
-  - package.json
-  - cloudflare
-  - cms-oauth
-  - wrangler.toml
-  - README.md
-  - node_modules
-  - vendor
-  - comments-server
-  - tools
+# Coleções carregadas pelo build (ver lib/jekyll.mjs):
+# _apps e _docs (sem página própria) e _homepageitems (com página própria).

@@ -2,22 +2,13 @@
 .DS_Store
 Thumbs.db
 
-# Jekyll
+# Build
 _site/
-.jekyll-cache/
-.jekyll-metadata
-.sass-cache/
-
-# Ruby / Bundler
-.bundle/
-vendor/
-# Sem versão fixa de Ruby: no Cloudflare Pages, fixar uma versão que a imagem
-# não traz obriga a compilar o Ruby e acrescenta ~7 minutos ao build.
-.ruby-version
 
 # Node
 node_modules/
 npm-debug.log*
+bun-debug.log*
 
 # Segredos e ficheiros locais
 .env

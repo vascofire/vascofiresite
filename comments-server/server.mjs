@@ -4,7 +4,7 @@
 //
 //   npm start
 //   PORT=8787 APP_ID=dev ADMIN_TOKEN=dev MODERATION=off \
-//     ALLOWED_ORIGINS=http://127.0.0.1:4000 node server.mjs
+//     ALLOWED_ORIGINS=http://127.0.0.1:3000 node server.mjs
 
 import http from 'node:http';
 import {
