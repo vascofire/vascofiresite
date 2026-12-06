@@ -128,6 +128,14 @@ Uso recomendado:
 
 Para apps completos e independentes, continue a usar a galeria `/apps/`.
 
+### Google Analytics / Tag Manager
+
+Em **Definições › Geral → Código do Google Analytics / Tag Manager**, cole o
+bloco `<script>…</script>` fornecido pelo Google. O código é inserido uma única
+vez no `<head>` de todas as páginas e artigos. Se o campo estiver vazio, o site
+não carrega analytics; se existir um ID antigo em `google_analytics` no
+`_config.yml`, o código colado tem prioridade e o bloco antigo não é repetido.
+
 | Opção | Valores | Efeito |
 | --- | --- | --- |
 | `template` | `aurora`, `magazine`, `portfolio`, `studio`, `journal`, `split`, `grid`, `gallery`, `minimal`, `timeline` | Estrutura das páginas |

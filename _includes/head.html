@@ -80,7 +80,10 @@
 
   {%- include metadata.html -%}
 
-  {%- if site.google_analytics and site.google_analytics != "" -%}
+  {%- assign analytics_code = s.analytics_code | default: "" | strip -%}
+  {%- if analytics_code != "" -%}
+  {{ analytics_code }}
+  {%- elsif site.google_analytics and site.google_analytics != "" -%}
   <script async src="https://www.googletagmanager.com/gtag/js?id={{ site.google_analytics }}"></script>
   <script>
     window.dataLayer = window.dataLayer || [];

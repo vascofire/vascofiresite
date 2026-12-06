@@ -375,6 +375,12 @@ collections:
             widget: "text"
             required: false
             hint: "Usada nos motores de busca e nas partilhas."
+          - label: "Código do Google Analytics / Tag Manager"
+            name: "analytics_code"
+            widget: "code"
+            default_language: "html"
+            required: false
+            hint: "Cole o bloco <script>…</script> fornecido pelo Google. É inserido uma única vez no <head> de todas as páginas e artigos. Deixe vazio para desativar."
           - label: "Autor"
             name: "author"
             widget: "string"
