@@ -1,0 +1,721 @@
+/* =========================================================
+   theme-studio.css — experiência do Estúdio de Tema.
+
+   Estilos próprios, injetados por theme-studio.js. Não dependem das
+   classes geradas pelo Decap. Se o JS não correr, nada disto aparece.
+   ========================================================= */
+
+.tstudio-bar {
+  --tstudio-accent: #2563eb;
+  position: static;
+  z-index: auto;
+  margin: 0 0 14px;
+  padding: 10px 12px;
+  border: 1px solid #e3e6ec;
+  border-radius: 14px;
+  background: rgba(255, 255, 255, .96);
+  box-shadow: 0 6px 18px -16px rgba(16, 20, 30, .35);
+  color: #14171d;
+  font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+}
+
+.tstudio-bar__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.tstudio-eyebrow {
+  margin: 0 0 4px;
+  color: var(--tstudio-accent);
+  font-size: 11px;
+  font-weight: 750;
+  letter-spacing: .12em;
+  text-transform: uppercase;
+}
+
+
+.tstudio-bar__summary {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 2px;
+}
+
+.tstudio-bar__summary-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.tstudio-bar__toggle {
+  min-height: 30px;
+  padding: 5px 10px;
+}
+
+.tstudio-bar__body {
+  margin-top: 10px;
+  padding-top: 10px;
+  border-top: 1px solid #e8ebf1;
+}
+
+.tstudio-bar__body[hidden] {
+  display: none;
+}
+
+.tstudio-bar h2 {
+  margin: 0;
+  font-size: clamp(19px, 2vw, 25px);
+  line-height: 1.12;
+  letter-spacing: -.02em;
+}
+
+.tstudio-bar__lede {
+  max-width: 64ch;
+  margin: 6px 0 0;
+  color: #596274;
+  font-size: 13px;
+  line-height: 1.45;
+}
+
+.tstudio-count {
+  flex: none;
+  padding: 7px 11px;
+  border-radius: 999px;
+  background: #f1f4f9;
+  color: #3d4654;
+  font-size: 12px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.tstudio-context {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 7px;
+  margin-top: 14px;
+}
+
+.tstudio-chip {
+  display: inline-flex;
+  align-items: center;
+  min-height: 28px;
+  padding: 4px 10px;
+  border: 1px solid #e1e5ec;
+  border-radius: 999px;
+  background: #fbfcfe;
+  color: #2a3340;
+  font-size: 12px;
+  font-weight: 650;
+}
+
+.tstudio-chip--muted {
+  color: #657083;
+  font-weight: 550;
+}
+
+.tstudio-bar__actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin-top: 14px;
+}
+
+.tstudio-button {
+  min-height: 34px;
+  padding: 7px 12px;
+  border: 1px solid #d8dee8;
+  border-radius: 10px;
+  background: #fff;
+  color: #26303d;
+  font: 650 12px/1.2 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  cursor: pointer;
+  transition: background .16s ease, border-color .16s ease, color .16s ease, transform .16s ease;
+}
+
+.tstudio-button:hover:not(:disabled),
+.tstudio-button:focus-visible {
+  border-color: var(--tstudio-accent);
+  background: #f7f9ff;
+  color: var(--tstudio-accent);
+}
+
+.tstudio-button:active:not(:disabled) {
+  transform: translateY(1px);
+}
+
+.tstudio-button:disabled {
+  opacity: .45;
+  cursor: not-allowed;
+}
+
+.tstudio-button--strong {
+  border-color: var(--tstudio-accent);
+  background: var(--tstudio-accent);
+  color: #fff;
+}
+
+.tstudio-button--strong:hover:not(:disabled),
+.tstudio-button--strong:focus-visible {
+  background: #1d4ed8;
+  color: #fff;
+}
+
+.tstudio-help-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 34px;
+  margin-left: 4px;
+  color: #596274;
+  font: 550 12px/1.2 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  cursor: pointer;
+}
+
+.tstudio-help-toggle input {
+  width: 15px;
+  height: 15px;
+  accent-color: var(--tstudio-accent);
+}
+
+.tstudio-confirm {
+  margin-top: 13px;
+  padding: 12px 14px;
+  border: 1px solid #f0d7a7;
+  border-radius: 12px;
+  background: #fffaf0;
+  color: #4a3a1f;
+  font-size: 13px;
+}
+
+.tstudio-confirm p {
+  margin: 0 0 10px;
+}
+
+.tstudio-confirm__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+/* ---------------------------------------------------------- grupos */
+
+.tstudio-group {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  margin: 26px 0 10px;
+  padding: 14px 16px;
+  border: 1px solid #e8ebf1;
+  border-radius: 14px;
+  background: linear-gradient(180deg, #fbfcfe, #f6f8fb);
+  color: #14171d;
+  font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+}
+
+.tstudio-group__index {
+  display: inline-grid;
+  place-items: center;
+  flex: none;
+  width: 30px;
+  height: 30px;
+  border-radius: 9px;
+  background: var(--tstudio-accent, #2563eb);
+  color: #fff;
+  font: 750 11px/1 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  letter-spacing: .04em;
+}
+
+.tstudio-group__text h3 {
+  margin: 0;
+  font-size: 14px;
+  line-height: 1.25;
+  letter-spacing: -.01em;
+}
+
+.tstudio-group__text p {
+  margin: 3px 0 0;
+  color: #657083;
+  font-size: 12px;
+  line-height: 1.4;
+}
+
+/* ----------------------------------------------------- campo/ações */
+
+.tstudio-field label {
+  display: inline-flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 5px;
+}
+
+.tstudio-field-actions {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  vertical-align: middle;
+}
+
+.tstudio-icon-button {
+  display: inline-grid;
+  place-items: center;
+  width: 21px;
+  height: 21px;
+  padding: 0;
+  border: 1px solid #dbe1ea;
+  border-radius: 50%;
+  background: #fff;
+  color: #5b6678;
+  font: 750 11px/1 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  cursor: pointer;
+  transition: background .15s ease, border-color .15s ease, color .15s ease;
+}
+
+.tstudio-icon-button:hover,
+.tstudio-icon-button:focus-visible {
+  border-color: var(--tstudio-accent, #2563eb);
+  background: #f3f6ff;
+  color: var(--tstudio-accent, #2563eb);
+}
+
+.tstudio-icon-button:disabled {
+  opacity: .35;
+  cursor: default;
+}
+
+.tstudio-native-hint {
+  display: none !important;
+}
+
+.tstudio-help-on .tstudio-native-hint {
+  display: block !important;
+}
+
+/* ---------------------------------------------------------- cartões */
+
+.tstudio-cards {
+  display: grid;
+  gap: 9px;
+  width: 100%;
+  margin: 9px 0 4px;
+}
+
+.tstudio-cards--templates {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.tstudio-cards--palettes {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+.tstudio-card {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 58px;
+  padding: 8px 10px;
+  border: 1px solid #e0e5ed;
+  border-radius: 11px;
+  background: #fff;
+  color: #202a37;
+  text-align: left;
+  font: 550 12px/1.25 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  cursor: pointer;
+  transition: border-color .15s ease, box-shadow .15s ease, background .15s ease, transform .15s ease;
+}
+
+.tstudio-card:hover,
+.tstudio-card:focus-visible {
+  border-color: var(--tstudio-accent, #2563eb);
+  box-shadow: 0 4px 14px -10px rgba(16, 20, 30, .45);
+}
+
+.tstudio-card:active {
+  transform: translateY(1px);
+}
+
+.tstudio-card.is-selected {
+  border-color: var(--tstudio-accent, #2563eb);
+  background: #f7f9ff;
+  box-shadow: 0 0 0 2px color-mix(in srgb, var(--tstudio-accent, #2563eb) 16%, transparent);
+}
+
+.tstudio-card__body {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.tstudio-card__body strong {
+  font-size: 12px;
+  line-height: 1.2;
+}
+
+.tstudio-card__description {
+  color: #6a7587;
+  font-size: 11px;
+  font-weight: 450;
+  line-height: 1.3;
+}
+
+.tstudio-swatch {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  flex: none;
+  width: 58px;
+  height: 26px;
+  overflow: hidden;
+  border-radius: 7px;
+  border: 1px solid rgba(16, 20, 30, .08);
+}
+
+.tstudio-swatch span {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.tstudio-native-hidden {
+  position: absolute !important;
+  width: 1px !important;
+  height: 1px !important;
+  margin: -1px !important;
+  padding: 0 !important;
+  overflow: hidden !important;
+  clip: rect(0 0 0 0) !important;
+  white-space: nowrap !important;
+  border: 0 !important;
+  opacity: 0 !important;
+}
+
+/* mini-esquemas de template: quatro blocos que mudam de composição */
+
+.tstudio-mini {
+  display: grid;
+  flex: none;
+  width: 74px;
+  aspect-ratio: 16 / 10;
+  grid-template-columns: repeat(4, 1fr);
+  grid-auto-rows: 1fr;
+  gap: 2px;
+  padding: 4px;
+  overflow: hidden;
+  border-radius: 7px;
+  background: #eef1f6;
+  color: #344052;
+}
+
+.tstudio-mini > span {
+  display: block;
+  min-width: 0;
+  min-height: 0;
+  border-radius: 1.5px;
+  background: currentColor;
+  opacity: .2;
+}
+
+.tstudio-mini--aurora > span:first-child,
+.tstudio-mini--magazine > span:first-child,
+.tstudio-mini--portfolio > span:first-child,
+.tstudio-mini--gallery > span:first-child,
+.tstudio-mini--minimal > span:first-child {
+  grid-column: 1 / -1;
+}
+
+.tstudio-mini--aurora > span:first-child {
+  grid-row: span 2;
+  opacity: .3;
+}
+
+.tstudio-mini--magazine > span:nth-child(2) {
+  grid-row: span 2;
+  opacity: .3;
+}
+
+.tstudio-mini--portfolio > span:nth-child(2),
+.tstudio-mini--portfolio > span:nth-child(3) {
+  grid-column: span 2;
+}
+
+.tstudio-mini--studio > span:first-child {
+  grid-row: span 4;
+  opacity: .3;
+}
+
+.tstudio-mini--journal > span:first-child {
+  grid-column: 1 / 2;
+  grid-row: span 4;
+  opacity: .3;
+}
+
+.tstudio-mini--split > span:first-child {
+  grid-row: span 4;
+  opacity: .3;
+}
+
+.tstudio-mini--split > span:nth-child(2) {
+  grid-column: span 3;
+}
+
+.tstudio-mini--grid > span {
+  grid-column: span 2;
+}
+
+.tstudio-mini--minimal > span {
+  grid-column: 1 / -1;
+  opacity: .14;
+}
+
+.tstudio-mini--timeline > span {
+  grid-column: 2 / -1;
+}
+
+.tstudio-mini--timeline > span:first-child {
+  grid-column: 1 / -1;
+  opacity: .3;
+}
+
+/* ---------------------------------------------------------- tooltip */
+
+.tstudio-tooltip {
+  position: fixed;
+  z-index: 2147483000;
+  max-width: 290px;
+  padding: 9px 11px;
+  border-radius: 9px;
+  background: #111720;
+  color: #f4f7fb;
+  box-shadow: 0 12px 30px -12px rgba(0, 0, 0, .55);
+  font: 450 12px/1.4 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  pointer-events: none;
+}
+
+/* ------------------------------------------------------------ toast */
+
+.tstudio-toast {
+  position: fixed;
+  left: 50%;
+  bottom: 20px;
+  z-index: 2147483000;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  max-width: min(92vw, 560px);
+  padding: 10px 12px 10px 16px;
+  border: 1px solid #2c3644;
+  border-radius: 12px;
+  background: #111720;
+  color: #f4f7fb;
+  box-shadow: 0 18px 48px -20px rgba(0, 0, 0, .7);
+  font: 500 12px/1.4 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  transform: translateX(-50%);
+}
+
+.tstudio-toast .tstudio-button {
+  border-color: #4a5668;
+  background: transparent;
+  color: #fff;
+}
+
+/* --------------------------------------------------- preview toolbar */
+
+.tstudio-preview {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  min-height: 560px;
+  background: #eef1f5;
+  font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+}
+
+.tstudio-preview__bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 7px 9px;
+  border-bottom: 1px solid #dde2ea;
+  background: rgba(255, 255, 255, .94);
+}
+
+.tstudio-preview__chips,
+.tstudio-preview__devices {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px;
+}
+
+.tstudio-preview__chip {
+  display: inline-flex;
+  align-items: center;
+  min-height: 25px;
+  padding: 3px 8px;
+  border-radius: 999px;
+  background: #f0f3f8;
+  color: #3f4a5a;
+  font-size: 11px;
+  font-weight: 650;
+}
+
+.tstudio-preview__device {
+  min-width: 29px;
+  min-height: 27px;
+  padding: 3px 7px;
+  border: 1px solid #d9dfe8;
+  border-radius: 7px;
+  background: #fff;
+  color: #4b5666;
+  font: 650 11px/1 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  cursor: pointer;
+}
+
+.tstudio-preview__device.is-active {
+  border-color: #2563eb;
+  background: #2563eb;
+  color: #fff;
+}
+
+.tstudio-preview__tools {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+}
+
+.tstudio-preview__group {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  padding: 2px;
+  border: 1px solid #d9dfe8;
+  border-radius: 8px;
+  background: #f4f6fa;
+}
+
+.tstudio-preview__tool {
+  display: inline-grid;
+  place-items: center;
+  width: 27px;
+  height: 25px;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  color: #4b5666;
+  cursor: pointer;
+  transition: background .15s ease, color .15s ease;
+}
+
+.tstudio-preview__tool:hover,
+.tstudio-preview__tool:focus-visible {
+  background: #e7ecf6;
+  color: #2563eb;
+}
+
+.tstudio-preview__tool.is-active {
+  background: #2563eb;
+  color: #fff;
+}
+
+.tstudio-preview__tool.is-active:focus-visible,
+.tstudio-preview__tool.is-active:focus {
+  background: #2563eb;
+  color: #fff;
+  outline: 2px solid #2563eb;
+  outline-offset: 2px;
+}
+
+.tstudio-preview__device.is-active:focus-visible,
+.tstudio-preview__device.is-active:focus {
+  background: #2563eb;
+  color: #fff;
+  outline: 2px solid #2563eb;
+  outline-offset: 2px;
+}
+
+.tstudio-preview__icon {
+  width: 15px;
+  height: 15px;
+  display: block;
+}
+
+.tstudio-preview__open {
+  display: inline-flex;
+  align-items: center;
+  min-height: 27px;
+  padding: 3px 8px;
+  color: #2563eb;
+  font-size: 11px;
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.tstudio-preview__stage {
+  display: flex;
+  justify-content: center;
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
+  padding: 0;
+}
+
+.tstudio-preview__stage iframe {
+  display: block;
+  width: 100%;
+  min-height: 560px;
+  border: 0;
+  background: #fff;
+}
+
+/* ------------------------------------------------------------ mobile */
+
+@media (max-width: 760px) {
+  .tstudio-bar {
+    padding: 15px;
+    border-radius: 14px;
+  }
+
+  .tstudio-bar__head {
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  .tstudio-count {
+    align-self: flex-start;
+  }
+
+  .tstudio-cards--templates,
+  .tstudio-cards--palettes {
+    grid-template-columns: 1fr;
+  }
+
+  .tstudio-card {
+    min-height: 54px;
+  }
+
+  .tstudio-mini {
+    width: 64px;
+  }
+
+  .tstudio-group {
+    padding: 12px;
+  }
+
+  .tstudio-preview__bar {
+    align-items: flex-start;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tstudio-button,
+  .tstudio-card,
+  .tstudio-icon-button {
+    transition: none;
+  }
+}

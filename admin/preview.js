@@ -90,7 +90,11 @@
     ['cacc2', 'custom_accent_2'],
     ['cbgd', 'custom_bg_dark'],
     ['csurfaced', 'custom_surface_dark'],
-    ['ctextd', 'custom_text_dark']
+    ['ctextd', 'custom_text_dark'],
+    ['ss', 'show_share'],
+    ['srel', 'show_related'],
+    ['sprog', 'show_progress'],
+    ['zoom', 'image_zoom']
   ]
 
   function read(entry, key) {
@@ -131,30 +135,145 @@
   var origin = window.location.origin
 
   if (typeof h === 'function' && typeof createClass === 'function') {
-    function frame(title, search, refCallback) {
-      return h('iframe', {
-        ref: refCallback,
-        title: title,
-        src: PREVIEW + '?' + search,
-        style: {
-          width: '100%',
-          height: '100%',
-          minHeight: '520px',
-          border: '0',
-          display: 'block',
-          background: '#fff'
-        }
-      })
+    function previewLabel(kind, value) {
+      var catalog = window.ThemeStudioData
+      if (!catalog) return value
+      var list = kind === 'template' ? catalog.templates : catalog.palettes
+      for (var i = 0; i < list.length; i++) {
+        if (list[i].value === value) return list[i].label
+      }
+      return value
+    }
+
+    var ICONS = {
+      desktop: 'M3 4h18a1 1 0 0 1 1 1v11a1 1 0 0 1-1 1H3a1 1 0 0 1-1-1V5a1 1 0 0 1 1-1zm-2 15h22',
+      tablet: 'M7 2h10a2 2 0 0 1 2 2v16a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2zm5 17h.01',
+      mobile: 'M8 2h8a2 2 0 0 1 2 2v16a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2zm4 17h.01',
+      home: 'M3 11l9-8 9 8v9a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1v-9z',
+      article: 'M6 3h9l5 5v13a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1zm3 8h6m-6 4h6m-6 4h4'
+    }
+
+    function svgIcon(name) {
+      return h(
+        'svg',
+        {
+          className: 'tstudio-preview__icon',
+          viewBox: '0 0 24 24',
+          width: '15',
+          height: '15',
+          fill: 'none',
+          stroke: 'currentColor',
+          'stroke-width': '1.8',
+          'stroke-linecap': 'round',
+          'stroke-linejoin': 'round',
+          'aria-hidden': 'true',
+          focusable: 'false'
+        },
+        h('path', { d: ICONS[name] || '' })
+      )
+    }
+
+    function frame(title, iframeSrc, linkSearch, refCallback, loadCallback, device, onDevice, view, onView, origin, template, palette) {
+      var widths = { desktop: '100%', tablet: '768px', mobile: '390px' }
+      function toolButton(label, key, icon, active, onClick) {
+        return h(
+          'button',
+          {
+            type: 'button',
+            className: 'tstudio-preview__tool' + (active ? ' is-active' : ''),
+            title: label,
+            'aria-label': label,
+            'aria-pressed': active ? 'true' : 'false',
+            onClick: onClick
+          },
+          svgIcon(icon)
+        )
+      }
+      return h(
+        'div',
+        { className: 'tstudio-preview' },
+        h(
+          'div',
+          { className: 'tstudio-preview__bar' },
+          h(
+            'div',
+            { className: 'tstudio-preview__chips' },
+            h('span', { className: 'tstudio-preview__chip' }, 'Template: ' + previewLabel('template', template)),
+            h('span', { className: 'tstudio-preview__chip' }, 'Paleta: ' + previewLabel('palette', palette))
+          ),
+          h(
+            'div',
+            { className: 'tstudio-preview__tools' },
+            h(
+              'div',
+              { className: 'tstudio-preview__group', role: 'group', 'aria-label': 'Página' },
+              toolButton('Home', 'home', 'home', view === 'home', function () { onView('home') }),
+              toolButton('Artigo', 'article', 'article', view === 'article', function () { onView('article') })
+            ),
+            h(
+              'div',
+              { className: 'tstudio-preview__group', role: 'group', 'aria-label': 'Dispositivo' },
+              toolButton('Desktop', 'desktop', 'desktop', device === 'desktop', function () { onDevice('desktop') }),
+              toolButton('Tablet', 'tablet', 'tablet', device === 'tablet', function () { onDevice('tablet') }),
+              toolButton('Telemóvel', 'mobile', 'mobile', device === 'mobile', function () { onDevice('mobile') })
+            ),
+            h(
+              'a',
+              {
+                className: 'tstudio-preview__open',
+                href: origin + PREVIEW + '?' + linkSearch,
+                target: '_blank',
+                rel: 'noopener'
+              },
+              'Abrir em nova janela'
+            )
+          )
+        ),
+        h(
+          'div',
+          { className: 'tstudio-preview__stage' },
+          h('iframe', {
+            ref: refCallback,
+            onLoad: loadCallback,
+            title: title,
+            src: PREVIEW + '?' + iframeSrc,
+            style: {
+              width: widths[device] || '100%',
+              maxWidth: '100%',
+              height: '100%',
+              minHeight: '560px',
+              border: '0',
+              display: 'block',
+              background: '#fff'
+            }
+          })
+        )
+      )
     }
 
     /* Definições → Tema e aspeto: a janela abre já com as escolhas e, a cada
        mudança, recebe-as sem recarregar. */
     var ThemePreview = createClass({
       getInitialState: function () {
+        var base = buildParams(this.props.entry).toString()
         return {
-          src: buildParams(this.props.entry).toString(),
-          template: read(this.props.entry, 'template')
+          src: base,
+          iframeSrc: base + '&view=home',
+          template: read(this.props.entry, 'template'),
+          device: 'desktop',
+          view: 'home'
         }
+      },
+
+      setDevice: function (device) {
+        this.setState({ device: device })
+      },
+
+      setView: function (view) {
+        var self = this
+        this.setState({ view: view }, function () {
+          self.push(true)
+        })
       },
 
       componentDidMount: function () {
@@ -165,31 +284,59 @@
         var newTemplate = read(this.props.entry, 'template')
         if (newTemplate !== this.state.template) {
           /* Mudança de template: recarrega a janela com o novo layout. */
-          this.setState({ src: buildParams(this.props.entry).toString(), template: newTemplate })
+          var base = buildParams(this.props.entry).toString()
+          var view = this.state.view || 'home'
+          this.sent = ''
+          this.setState({ src: base, iframeSrc: base + '&view=' + view, template: newTemplate })
           return
         }
-        /* Outras escolhas: aplicam-se por postMessage, sem recarregar. */
+        /* Outras escolhas (incluindo a vista): aplicam-se sem recarregar. */
         this.push(false)
       },
 
       push: function (force) {
-        var search = buildParams(this.props.entry).toString()
+        var search = buildParams(this.props.entry).toString() + '&view=' + (this.state.view || 'home')
         if (!force && search === this.sent) return
-        this.sent = search
         var frame = this.frame
         if (!frame || !frame.contentWindow) return
         try {
           frame.contentWindow.postMessage({ type: 'preview-theme', search: search }, origin)
+          this.sent = search
         } catch (error) {
           /* sem janela acessível: fica o endereço com que a página abriu */
         }
       },
 
+      onFrameLoad: function () {
+        /* O iframe pode carregar depois do primeiro push; reenviar garante
+           que a vista escolhida (Home/Artigo) fica aplicada. */
+        this.push(true)
+      },
+
       render: function () {
         var self = this
-        return frame('Pré-visualização do tema', this.state.src, function (el) {
-          self.frame = el
-        })
+        var template = read(this.props.entry, 'template')
+        var palette = read(this.props.entry, 'palette')
+        var view = this.state.view || 'home'
+        var linkSearch = this.state.src + '&view=' + view
+        return frame(
+          'Pré-visualização do tema',
+          this.state.iframeSrc || (this.state.src + '&view=' + view),
+          linkSearch,
+          function (el) {
+            self.frame = el
+          },
+          function () {
+            self.onFrameLoad()
+          },
+          this.state.device,
+          function (device) { self.setDevice(device) },
+          this.state.view || 'home',
+          function (view) { self.setView(view) },
+          origin,
+          template,
+          palette
+        )
       }
     })
 
@@ -197,6 +344,7 @@
       // Coleção "Tema e aspeto" (name: theme). "Geral" fica na coleção settings com a pré-visualização normal do Decap.
       CMS.registerPreviewTemplate('theme', ThemePreview)
       CMS.registerPreviewStyle('/styles/theme.css')
+      CMS.registerPreviewStyle('/admin/theme-studio.css')
     } catch (error) {
       console.error('preview.js: register failed', error)
     }
@@ -204,13 +352,23 @@
 
   /* -------------------------------------------------- campos condicionais */
 
+  function cleanLabel(label) {
+    var clone = label.cloneNode(true)
+    var actions = clone.querySelector('.tstudio-field-actions')
+    if (actions) actions.remove()
+    /* O Decap junta "(optional)" e asteriscos ao texto do label; o Estúdio
+       acrescenta os botões i/↺. Comparamos só o texto humano do campo. */
+    return (clone.textContent || '')
+      .replace(/\s+/g, ' ')
+      .trim()
+      .replace(/\s*\*+$/, '')
+      .replace(/\s*\(optional\)\s*$/i, '')
+  }
+
   function fieldByLabel(text) {
     var labels = document.querySelectorAll('label')
     for (var i = 0; i < labels.length; i++) {
-      /* O Decap junta um asterisco aos campos obrigatórios; comparamos o texto
-         exato para "Cor da barra" não apanhar "Cor da barra de navegação". */
-      var label = (labels[i].textContent || '').replace(/\s+/g, ' ').trim().replace(/\s*\*+$/, '')
-      if (label !== text) continue
+      if (cleanLabel(labels[i]) !== text) continue
       var node = labels[i].parentElement
       for (var depth = 0; depth < 4 && node && node !== document.body; depth++) {
         var controls = node.querySelectorAll('input, select, textarea')
@@ -244,11 +402,16 @@
     CUSTOM_FIELDS.forEach(function (text) { toggle(text, custom) })
     toggle('Cor de destaque personalizada', !custom)
 
-    toggle('Cor da barra', true)
-    toggle('Segunda cor do degradê', true)
-    toggle('Sombra da barra', true)
-    toggle('Cor da sombra', true)
+    var navMode = fieldValue('Cor da barra de navegação').toLowerCase()
+    var solid = navMode.indexOf('cor única') !== -1 || navMode.indexOf('degradê') !== -1
+    var gradient = navMode.indexOf('degradê') !== -1
+    toggle('Cor da barra', solid)
+    toggle('Segunda cor do degradê', gradient)
+    toggle('Cor do texto na barra', true)
     toggle('Arredondamento da barra', true)
+
+    var shadow = fieldValue('Sombra da barra').toLowerCase()
+    toggle('Cor da sombra', shadow.indexOf('sem sombra') === -1)
   }
 
   function watchConditionalFields() {

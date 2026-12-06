@@ -65,6 +65,7 @@ collections:
           label: "Imagem em código SVG",
           name: "image_svg",
           widget: "code",
+          output_code_only: true,
           default_language: "xml",
           required: false,
           hint: "Opcional. Cole aqui código <svg>...</svg> (estático ou animado) para usar no cartão e no topo do artigo em vez da imagem acima.",
@@ -137,6 +138,7 @@ collections:
           label: "HTML embutido",
           name: "html_embed",
           widget: "code",
+          output_code_only: true,
           default_language: "html",
           required: false,
           hint: "HTML, CSS e JavaScript autocontidos para mini-jogos, mini-apps ou widgets. Renderizado num iframe isolado. Apenas conteúdo do autor.",
@@ -184,6 +186,7 @@ collections:
           label: "Imagem de topo em código SVG",
           name: "image_svg",
           widget: "code",
+          output_code_only: true,
           default_language: "xml",
           required: false,
           hint: "Opcional. Código <svg>...</svg> (estático ou animado) para o topo da página.",
@@ -200,6 +203,7 @@ collections:
           label: "HTML embutido",
           name: "html_embed",
           widget: "code",
+          output_code_only: true,
           default_language: "html",
           required: false,
           hint: "HTML, CSS e JavaScript autocontidos para mini-jogos, mini-apps ou widgets. Renderizado num iframe isolado. Apenas conteúdo do autor.",
@@ -232,6 +236,7 @@ collections:
           label: "Miniatura em código SVG",
           name: "image_svg",
           widget: "code",
+          output_code_only: true,
           default_language: "xml",
           required: false,
           hint: "Opcional. Código <svg>...</svg> (estático ou animado) para a miniatura do cartão.",
@@ -298,6 +303,7 @@ collections:
           label: "Capa em código SVG",
           name: "image_svg",
           widget: "code",
+          output_code_only: true,
           default_language: "xml",
           required: false,
           hint: "Opcional. Código <svg>...</svg> (estático ou animado) para a capa.",
@@ -341,224 +347,12 @@ collections:
           label: "Imagem em código SVG",
           name: "image_svg",
           widget: "code",
+          output_code_only: true,
           default_language: "xml",
           required: false,
           hint: "Opcional. Código <svg>...</svg> (estático ou animado) para o cartão.",
         }
       - { label: "Texto", name: "body", widget: "markdown", hint: "Texto descritivo do cartão." }
-
-  # ---------------------------------------------------------------- Definições
-  - label: "Definições"
-    name: "settings"
-    description: "Definições globais do site: identidade, comentários e redes sociais. O template, a paleta e os detalhes visuais estão em Tema e aspeto."
-    editor:
-      # pré-visualização normal do Decap (lista de campos)
-      preview: true
-    files:
-      # ------------------------------------------------------------ Geral
-      - label: "Geral"
-        name: "general"
-        file: "_data/settings.yml"
-        fields:
-          - label: "Nome do site"
-            name: "title"
-            widget: "string"
-            hint: "Curto, aparece no topo e nos metadados."
-          - label: "Frase de apoio"
-            name: "tagline"
-            widget: "string"
-            required: false
-            hint: "Frase curta que aparece por baixo do nome do site."
-          - label: "Descrição"
-            name: "description"
-            widget: "text"
-            required: false
-            hint: "Usada nos motores de busca e nas partilhas."
-          - label: "Código do Google Analytics / Tag Manager"
-            name: "analytics_code"
-            widget: "code"
-            default_language: "html"
-            required: false
-            hint: "Cole o bloco <script>…</script> fornecido pelo Google. É inserido uma única vez no <head> de todas as páginas e artigos. Deixe vazio para desativar."
-          - label: "Código <noscript> do Google Tag Manager"
-            name: "analytics_noscript"
-            widget: "code"
-            default_language: "html"
-            required: false
-            hint: "Cole o bloco <noscript>…</noscript> fornecido pelo Google. É inserido logo após o <body> em todas as páginas. Deixe vazio para não usar."
-          - label: "Autor"
-            name: "author"
-            widget: "string"
-            required: false
-            hint: "Nome do autor do site, usado nos artigos e metadados."
-          - label: "Biografia do autor"
-            name: "author_bio"
-            widget: "text"
-            required: false
-            hint: "Aparece no fim de cada artigo."
-          - label: "Fotografia do autor"
-            name: "author_image"
-            widget: "image"
-            required: false
-            hint: "Fotografia do autor, aparece nos artigos e na página Sobre."
-          - label: "Texto do rodapé"
-            name: "footer_text"
-            widget: "string"
-            hint: "Normalmente o aviso de copyright."
-          - label: "Logótipo"
-            name: "logo"
-            widget: "image"
-            required: false
-            hint: "Imagem ou ficheiro SVG do logótipo do site, aparece no topo da página."
-          - label: "Logótipo em código SVG"
-            name: "logo_svg"
-            widget: "code"
-            default_language: "xml"
-            required: false
-            hint: "Opcional. Código <svg>...</svg> (estático ou animado) para o logótipo no topo."
-          - label: "Favicon"
-            name: "favicon"
-            widget: "image"
-            required: false
-            hint: "Ficheiro .ico, .png ou .svg quadrado."
-          - label: "Imagem do cabeçalho"
-            name: "header_feature_image"
-            widget: "image"
-            required: false
-            hint: "Imagem ou ficheiro SVG grande da página inicial. Mínimo 1600 px de largura."
-          - label: "SVG do cabeçalho (código)"
-            name: "header_feature_svg"
-            widget: "code"
-            default_language: "xml"
-            required: false
-            hint: "Opcional. Código <svg>...</svg> (estático ou animado) para o hero. Se preenchido, tem prioridade sobre a imagem do cabeçalho."
-          - label: "Título no cabeçalho"
-            name: "header_text"
-            widget: "string"
-            required: false
-            hint: "Título grande que aparece sobre a imagem do cabeçalho."
-          - label: "Frase por baixo do título"
-            name: "header_sub"
-            widget: "string"
-            required: false
-            hint: "Subtítulo que aparece por baixo do título do cabeçalho."
-          - label: "Cor do texto sobre a imagem"
-            name: "header_text_color"
-            widget: "color"
-            allowInput: true
-            default: "#ffffff"
-            required: false
-            hint: "Cor do texto que aparece sobre a imagem do cabeçalho."
-          - label: "Altura do cabeçalho"
-            name: "bannerheight"
-            widget: "string"
-            default: "52vh"
-            hint: "Qualquer altura CSS para a imagem grande do cabeçalho (o hero): 40vh, 52vh, 480px, 70vh. Não é a altura do menu do topo; essa define-se em Tema e aspeto."
-          - label: "Ampliar imagens ao clicar?"
-            name: "upzoom"
-            widget: "boolean"
-            default: true
-            required: false
-          - label: "Botão do cabeçalho"
-            name: "cta_label"
-            widget: "string"
-            required: false
-            hint: "Deixe vazio para esconder o botão."
-          - label: "Ligação do botão"
-            name: "cta_url"
-            widget: "string"
-            required: false
-          - label: "Menu do topo"
-            name: "items"
-            widget: "list"
-            required: false
-            hint: "As páginas com 'Mostrar no menu' ligado aparecem a seguir."
-            fields:
-              - { label: "Nome", name: "name", widget: "string", hint: "Nome que aparece no menu." }
-              - { label: "Ligação", name: "siteurl", widget: "string", hint: "Endereço da página ou link externo." }
-              - {
-                  label: "Abrir noutro separador?",
-                  name: "tab",
-                  widget: "boolean",
-                  default: false,
-                  required: false,
-                }
-
-      # ------------------------------------------------------------ Comentários
-      - label: "Comentários"
-        name: "comments"
-        file: "_data/comments.yml"
-        fields:
-          - { label: "Ativar comentários", name: "enabled", widget: "boolean", default: true, hint: "Ligue ou desligue os comentários em todo o site." }
-          - label: "Servidor de comentários"
-            name: "host"
-            widget: "string"
-            required: false
-            hint: "Endereço do serviço de comentários, ex.: https://vascofire-comentarios.vercel.app (sem barra no fim)."
-          - label: "App ID"
-            name: "app_id"
-            widget: "string"
-            required: false
-            hint: "O mesmo valor de APP_ID definido na Vercel; gere com: npm run --silent app-id."
-          - label: "Idioma do widget"
-            name: "lang"
-            widget: "select"
-            options:
-              [
-                { label: "Português (Brasil)", value: "pt-br" },
-                { label: "Português (Portugal)", value: "pt-pt" },
-                { label: "English", value: "en" },
-                { label: "Español", value: "es" },
-                { label: "Français", value: "fr" },
-              ]
-            default: "pt-pt"
-
-      # ------------------------------------------------------------ Formulário
-      - label: "Formulário de contacto"
-        name: "forms"
-        file: "_data/forms.yml"
-        fields:
-          - label: "Ativar formulário"
-            name: "enabled"
-            widget: "boolean"
-            default: true
-            hint: "Desligado, as páginas com «Formulário de contacto?» ligado ficam sem a caixa."
-          - label: "Servidor do formulário"
-            name: "host"
-            widget: "string"
-            required: false
-            hint: "O mesmo endereço do serviço dos comentários (pasta comments-server), sem barra no fim."
-
-      # ------------------------------------------------------------ Redes sociais
-      - label: "Redes sociais"
-        name: "social"
-        file: "_data/social.yml"
-        fields:
-          - { label: "Twitter / X", name: "twitter", widget: "string", required: false, hint: "Sem o @" }
-          - { label: "Instagram", name: "instagram", widget: "string", required: false, hint: "Nome de utilizador (sem o @)." }
-          - { label: "Facebook", name: "facebook", widget: "string", required: false, hint: "Endereço da página do Facebook." }
-          - { label: "YouTube", name: "youtube", widget: "string", required: false, hint: "Endereço do canal do YouTube." }
-          - { label: "LinkedIn", name: "linkedin", widget: "string", required: false, hint: "Endereço do perfil do LinkedIn." }
-          - { label: "GitHub", name: "github", widget: "string", required: false, hint: "utilizador/repositorio" }
-          - { label: "Pinterest", name: "pinterest", widget: "string", required: false, hint: "Endereço do perfil do Pinterest." }
-          - { label: "Tumblr", name: "tumblr", widget: "string", required: false, hint: "Endereço do blog do Tumblr." }
-          - { label: "Flickr", name: "flickr", widget: "string", required: false, hint: "Endereço do perfil do Flickr." }
-          - { label: "SoundCloud", name: "soundcloud", widget: "string", required: false, hint: "Endereço do perfil do SoundCloud." }
-          - { label: "Email", name: "email_address", widget: "string", required: false, hint: "Endereço de email para contacto." }
-
-      # ------------------------------------------------------------ Partilha
-      - label: "Botões de partilha"
-        name: "share"
-        file: "_data/share_buttons.yml"
-        fields:
-          - { label: "Facebook", name: "facebook", widget: "boolean", default: true }
-          - { label: "Twitter / X", name: "twitter", widget: "boolean", default: true }
-          - { label: "LinkedIn", name: "linkedin", widget: "boolean", default: true }
-          - { label: "WhatsApp", name: "whatsapp", widget: "boolean", default: true }
-          - { label: "Telegram", name: "telegram", widget: "boolean", default: false }
-          - { label: "Pinterest", name: "pinterest", widget: "boolean", default: false }
-          - { label: "Tumblr", name: "tumblr", widget: "boolean", default: false }
-          - { label: "Email", name: "email", widget: "boolean", default: true }
 
   # ---------------------------------------------------------------- Tema e aspeto
   - label: "Tema e aspeto"
@@ -737,6 +531,7 @@ collections:
                 { label: "Fonte do sistema", value: "system" },
               ]
             default: "inter"
+            hint: "Fonte usada no corpo dos artigos, cartões e menus. Todas as opções são carregadas pelo site."
           - label: "Tipo de letra dos títulos"
             name: "font_headings"
             widget: "select"
@@ -760,6 +555,7 @@ collections:
                 { label: "Fonte do sistema", value: "system" },
               ]
             default: "fraunces"
+            hint: "Fonte usada nos títulos e cabeçalhos. Pode ser igual à do texto ou contrastar com ela."
           - label: "Altura da barra de navegação"
             name: "navbarheight"
             widget: "string"
@@ -844,6 +640,7 @@ collections:
             widget: "boolean"
             default: true
             required: false
+            hint: "Mantém a barra do topo visível enquanto se faz scroll. Desligado, a barra acompanha a página."
           - label: "Cabeçalho inicial"
             name: "hero_style"
             widget: "select"
@@ -869,6 +666,7 @@ collections:
                 { label: "Com contorno", value: "bordered" },
               ]
             default: "soft"
+            hint: "Suave usa sombra; plano usa só o fundo; com contorno acrescenta uma linha. Alguns templates usam listas em vez de cartões."
           - label: "Estilo do rodapé"
             name: "footer_style"
             widget: "select"
@@ -913,4 +711,221 @@ collections:
           - { label: "Barra de progresso de leitura", name: "show_progress", widget: "boolean", default: true, hint: "Mostra uma barra de progresso ao ler artigos longos." }
           - { label: "Ampliar imagens (lightbox)", name: "image_zoom", widget: "boolean", default: true, hint: "Permite ampliar as imagens dos artigos ao clicar." }
           - { label: "Comentários ligados por omissão", name: "comments_default", widget: "boolean", default: true, hint: "Define se os novos artigos têm comentários ligados por padrão." }
+
+  # ---------------------------------------------------------------- Definições
+  - label: "Definições"
+    name: "settings"
+    description: "Definições globais do site: identidade, comentários e redes sociais. O template, a paleta e os detalhes visuais estão em Tema e aspeto."
+    editor:
+      # pré-visualização normal do Decap (lista de campos)
+      preview: true
+    files:
+      # ------------------------------------------------------------ Geral
+      - label: "Geral"
+        name: "general"
+        file: "_data/settings.yml"
+        fields:
+          - label: "Nome do site"
+            name: "title"
+            widget: "string"
+            hint: "Curto, aparece no topo e nos metadados."
+          - label: "Frase de apoio"
+            name: "tagline"
+            widget: "string"
+            required: false
+            hint: "Frase curta que aparece por baixo do nome do site."
+          - label: "Descrição"
+            name: "description"
+            widget: "text"
+            required: false
+            hint: "Usada nos motores de busca e nas partilhas."
+          - label: "Código do Google Analytics / Tag Manager"
+            name: "analytics_code"
+            widget: "code"
+            output_code_only: true
+            default_language: "html"
+            required: false
+            hint: "Cole o bloco <script>…</script> fornecido pelo Google. É inserido uma única vez no <head> de todas as páginas e artigos. Deixe vazio para desativar."
+          - label: "Código <noscript> do Google Tag Manager"
+            name: "analytics_noscript"
+            widget: "code"
+            output_code_only: true
+            default_language: "html"
+            required: false
+            hint: "Cole o bloco <noscript>…</noscript> fornecido pelo Google. É inserido logo após o <body> em todas as páginas. Deixe vazio para não usar."
+          - label: "Autor"
+            name: "author"
+            widget: "string"
+            required: false
+            hint: "Nome do autor do site, usado nos artigos e metadados."
+          - label: "Biografia do autor"
+            name: "author_bio"
+            widget: "text"
+            required: false
+            hint: "Aparece no fim de cada artigo."
+          - label: "Fotografia do autor"
+            name: "author_image"
+            widget: "image"
+            required: false
+            hint: "Fotografia do autor, aparece nos artigos e na página Sobre."
+          - label: "Texto do rodapé"
+            name: "footer_text"
+            widget: "string"
+            hint: "Normalmente o aviso de copyright."
+          - label: "Logótipo"
+            name: "logo"
+            widget: "image"
+            required: false
+            hint: "Imagem ou ficheiro SVG do logótipo do site, aparece no topo da página."
+          - label: "Logótipo em código SVG"
+            name: "logo_svg"
+            widget: "code"
+            output_code_only: true
+            default_language: "xml"
+            required: false
+            hint: "Opcional. Código <svg>...</svg> (estático ou animado) para o logótipo no topo."
+          - label: "Favicon"
+            name: "favicon"
+            widget: "image"
+            required: false
+            hint: "Ficheiro .ico, .png ou .svg quadrado."
+          - label: "Imagem do cabeçalho"
+            name: "header_feature_image"
+            widget: "image"
+            required: false
+            hint: "Imagem ou ficheiro SVG grande da página inicial. Mínimo 1600 px de largura."
+          - label: "SVG do cabeçalho (código)"
+            name: "header_feature_svg"
+            widget: "code"
+            output_code_only: true
+            default_language: "xml"
+            required: false
+            hint: "Opcional. Código <svg>...</svg> (estático ou animado) para o hero. Se preenchido, tem prioridade sobre a imagem do cabeçalho."
+          - label: "Título no cabeçalho"
+            name: "header_text"
+            widget: "string"
+            required: false
+            hint: "Título grande que aparece sobre a imagem do cabeçalho."
+          - label: "Frase por baixo do título"
+            name: "header_sub"
+            widget: "string"
+            required: false
+            hint: "Subtítulo que aparece por baixo do título do cabeçalho."
+          - label: "Cor do texto sobre a imagem"
+            name: "header_text_color"
+            widget: "color"
+            allowInput: true
+            default: "#ffffff"
+            required: false
+            hint: "Cor do texto que aparece sobre a imagem do cabeçalho."
+          - label: "Altura do cabeçalho"
+            name: "bannerheight"
+            widget: "string"
+            default: "52vh"
+            hint: "Qualquer altura CSS para a imagem grande do cabeçalho (o hero): 40vh, 52vh, 480px, 70vh. Não é a altura do menu do topo; essa define-se em Tema e aspeto."
+          - label: "Ampliar imagens ao clicar?"
+            name: "upzoom"
+            widget: "boolean"
+            default: true
+            required: false
+          - label: "Botão do cabeçalho"
+            name: "cta_label"
+            widget: "string"
+            required: false
+            hint: "Deixe vazio para esconder o botão."
+          - label: "Ligação do botão"
+            name: "cta_url"
+            widget: "string"
+            required: false
+          - label: "Menu do topo"
+            name: "items"
+            widget: "list"
+            required: false
+            hint: "As páginas com 'Mostrar no menu' ligado aparecem a seguir."
+            fields:
+              - { label: "Nome", name: "name", widget: "string", hint: "Nome que aparece no menu." }
+              - { label: "Ligação", name: "siteurl", widget: "string", hint: "Endereço da página ou link externo." }
+              - {
+                  label: "Abrir noutro separador?",
+                  name: "tab",
+                  widget: "boolean",
+                  default: false,
+                  required: false,
+                }
+
+      # ------------------------------------------------------------ Comentários
+      - label: "Comentários"
+        name: "comments"
+        file: "_data/comments.yml"
+        fields:
+          - { label: "Ativar comentários", name: "enabled", widget: "boolean", default: true, hint: "Ligue ou desligue os comentários em todo o site." }
+          - label: "Servidor de comentários"
+            name: "host"
+            widget: "string"
+            required: false
+            hint: "Endereço do serviço de comentários, ex.: https://vascofire-comentarios.vercel.app (sem barra no fim)."
+          - label: "App ID"
+            name: "app_id"
+            widget: "string"
+            required: false
+            hint: "O mesmo valor de APP_ID definido na Vercel; gere com: npm run --silent app-id."
+          - label: "Idioma do widget"
+            name: "lang"
+            widget: "select"
+            options:
+              [
+                { label: "Português (Brasil)", value: "pt-br" },
+                { label: "Português (Portugal)", value: "pt-pt" },
+                { label: "English", value: "en" },
+                { label: "Español", value: "es" },
+                { label: "Français", value: "fr" },
+              ]
+            default: "pt-pt"
+
+      # ------------------------------------------------------------ Formulário
+      - label: "Formulário de contacto"
+        name: "forms"
+        file: "_data/forms.yml"
+        fields:
+          - label: "Ativar formulário"
+            name: "enabled"
+            widget: "boolean"
+            default: true
+            hint: "Desligado, as páginas com «Formulário de contacto?» ligado ficam sem a caixa."
+          - label: "Servidor do formulário"
+            name: "host"
+            widget: "string"
+            required: false
+            hint: "O mesmo endereço do serviço dos comentários (pasta comments-server), sem barra no fim."
+
+      # ------------------------------------------------------------ Redes sociais
+      - label: "Redes sociais"
+        name: "social"
+        file: "_data/social.yml"
+        fields:
+          - { label: "Twitter / X", name: "twitter", widget: "string", required: false, hint: "Sem o @" }
+          - { label: "Instagram", name: "instagram", widget: "string", required: false, hint: "Nome de utilizador (sem o @)." }
+          - { label: "Facebook", name: "facebook", widget: "string", required: false, hint: "Endereço da página do Facebook." }
+          - { label: "YouTube", name: "youtube", widget: "string", required: false, hint: "Endereço do canal do YouTube." }
+          - { label: "LinkedIn", name: "linkedin", widget: "string", required: false, hint: "Endereço do perfil do LinkedIn." }
+          - { label: "GitHub", name: "github", widget: "string", required: false, hint: "utilizador/repositorio" }
+          - { label: "Pinterest", name: "pinterest", widget: "string", required: false, hint: "Endereço do perfil do Pinterest." }
+          - { label: "Tumblr", name: "tumblr", widget: "string", required: false, hint: "Endereço do blog do Tumblr." }
+          - { label: "Flickr", name: "flickr", widget: "string", required: false, hint: "Endereço do perfil do Flickr." }
+          - { label: "SoundCloud", name: "soundcloud", widget: "string", required: false, hint: "Endereço do perfil do SoundCloud." }
+          - { label: "Email", name: "email_address", widget: "string", required: false, hint: "Endereço de email para contacto." }
+
+      # ------------------------------------------------------------ Partilha
+      - label: "Botões de partilha"
+        name: "share"
+        file: "_data/share_buttons.yml"
+        fields:
+          - { label: "Facebook", name: "facebook", widget: "boolean", default: true }
+          - { label: "Twitter / X", name: "twitter", widget: "boolean", default: true }
+          - { label: "LinkedIn", name: "linkedin", widget: "boolean", default: true }
+          - { label: "WhatsApp", name: "whatsapp", widget: "boolean", default: true }
+          - { label: "Telegram", name: "telegram", widget: "boolean", default: false }
+          - { label: "Pinterest", name: "pinterest", widget: "boolean", default: false }
+          - { label: "Tumblr", name: "tumblr", widget: "boolean", default: false }
+          - { label: "Email", name: "email", widget: "boolean", default: true }
 

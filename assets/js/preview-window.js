@@ -31,6 +31,18 @@
     return keys.indexOf(siteTemplate) !== -1 ? siteTemplate : keys[0]
   }
 
+  function pickView(search) {
+    var params = new URLSearchParams(search || window.location.search)
+    var v = params.get('view')
+    return v === 'article' ? 'article' : (v === 'home' ? 'home' : '')
+  }
+
+  function applyView(view) {
+    document.body.classList.remove('preview-view-home', 'preview-view-article')
+    if (view === 'home') document.body.classList.add('preview-view-home')
+    else if (view === 'article') document.body.classList.add('preview-view-article')
+  }
+
   function showTemplate(key) {
     Array.prototype.slice.call(document.body.classList).forEach(function (cls) {
       if (cls.indexOf('tpl-') === 0) document.body.classList.remove(cls)
@@ -49,11 +61,13 @@
   }
 
   showTemplate(pickTemplate())
+  applyView(pickView())
 
   window.addEventListener('message', function (event) {
     if (event.origin !== window.location.origin) return
     var message = event.data
     if (!message || message.type !== 'preview-theme' || typeof message.search !== 'string') return
     showTemplate(pickTemplate(message.search))
+    applyView(pickView(message.search))
   })
 })()

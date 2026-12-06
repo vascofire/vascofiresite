@@ -581,6 +581,12 @@
     setGroup('[data-reading-time]', 'srt', site ? site.readingTime : true)
     setGroup('[data-tag-item]', 'stags', site ? site.tags : true)
     setGroup('[data-author-info]', 'sauth', site ? site.author : true)
+    setGroup('[data-preview-share]', 'ss', true)
+    setGroup('[data-preview-related]', 'srel', true)
+    setGroup('[data-preview-progress]', 'sprog', true)
+
+    var zoom = params.get('zoom')
+    if (zoom !== null) document.body.setAttribute('data-zoom', zoom === 'true' ? 'true' : 'false')
   }
 
   /* ------------------------------------------------------- conjunto */

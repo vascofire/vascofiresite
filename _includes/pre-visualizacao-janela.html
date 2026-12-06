@@ -2,9 +2,9 @@
 {%- assign sample = site.posts | first -%}
 
 <div class="prev prev__window" id="prev-window">
-  {%- include hero.html -%}
+  <div class="prev__home-only">{%- include hero.html -%}</div>
 
-  <main id="main" class="wrap listing">
+  <main id="main" class="wrap listing prev__home-only">
     {%- for item in templates -%}
       {%- assign parts = item | split: "|" -%}
       {%- assign key = parts[0] -%}
@@ -15,19 +15,25 @@
     {%- endfor -%}
   </main>
 
-  <div class="prev__split" role="separator" aria-label="Fim da página inicial. A partir daqui começa um artigo de exemplo.">
+  <div class="prev__split prev__combined-only" role="separator" aria-label="Fim da página inicial. A partir daqui começa um artigo de exemplo.">
     <p class="prev__split-label">Fim da página inicial</p>
     <p class="prev__split-note">A seguir começa um artigo de exemplo, com outro cabeçalho e outra largura de leitura.</p>
   </div>
 
-  <article class="post">
+  <article class="post prev__article-only">
+    <div class="prev__progress prev__article-only" data-preview-progress aria-hidden="true"><span></span></div>
     <header class="post__head">
       <p class="eyebrow">Exemplo de artigo</p>
       <h1 class="post__title">Um título de exemplo, com o tamanho real</h1>
       <p class="post__sub">Um subtítulo curto, para comparar com o título.</p>
       <div class="post-info meta">
-        <time datetime="2026-12-03">3 de dezembro de 2026</time> · <span>3 min de leitura</span>
+        <time datetime="2026-12-03">3 de dezembro de 2026</time> · <span data-reading-time>3 min de leitura</span>
+        <span data-author-info> · Vasco Bondo</span>
       </div>
+      <ul class="post-tags prev__tags" data-tag-item>
+        <li>Exemplo</li>
+        <li>Leitura</li>
+      </ul>
     </header>
     {%- if sample and sample.image_svg and sample.image_svg != "" -%}
     <figure class="post__hero">
@@ -44,7 +50,29 @@
         <p>A imagem, o título, os temas e os comentários seguem esta mesma coluna, pelo que nada fica desalinhado.</p>
       </div>
     </div>
+
+    <div class="prev__share prev__article-only" data-preview-share>
+      <span class="prev__share-label">Partilhar</span>
+      <span class="prev__share-button">Facebook</span>
+      <span class="prev__share-button">X</span>
+      <span class="prev__share-button">LinkedIn</span>
+      <span class="prev__share-button">Email</span>
+    </div>
   </article>
+
+  <section class="prev__related prev__article-only" data-preview-related>
+    <p class="eyebrow">Artigos relacionados</p>
+    <div class="prev__related-grid">
+      <article>
+        <span class="prev__related-tag">Livros</span>
+        <strong>Uma biblioteca de bolso</strong>
+      </article>
+      <article>
+        <span class="prev__related-tag">Design</span>
+        <strong>Design simples é design honesto</strong>
+      </article>
+    </div>
+  </section>
 
   <script src="{{ '/assets/js/preview-window.js' | relative_url }}" defer></script>
 </div>

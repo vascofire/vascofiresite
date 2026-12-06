@@ -308,6 +308,31 @@ Também é possível desligar os comentários num artigo específico (campo
 O fluxo editorial está ativo: *Save* → *Set status: Ready* → *Publish*. Cada
 publicação faz commit no GitHub e o Cloudflare Pages reconstrói o site.
 
+### Estúdio de Tema
+
+Em **Tema e aspeto**, o formulário nativo do Decap continua a ser a fonte de
+verdade, mas ganha uma camada de experiência por cima:
+
+- **Template e paleta em cartões**, com mini-esquemas de layout e amostras de
+  cor. A escolha atual fica marcada e a pré-visualização reage logo.
+- **Grupos** (Base, Cores, Forma, Tipografia, Navegação, Cabeçalho, Rodapé e
+  Conteúdo visível) em vez de uma lista plana.
+- **Ajuda contextual**: o botão `i` ao lado de cada opção mostra a descrição;
+  há também um interruptor “Ajuda sempre visível”.
+- **Reset por campo** (`↺`) e três ações no topo: **Restaurar template**,
+  **Restaurar paleta** e **Restaurar tudo**. O template e a paleta escolhidos
+  mantêm-se; os resets só limpam personalizações e podem ser desfeitos durante
+  10 segundos.
+- **Pré-visualização** com tamanhos desktop/tablet/telemóvel e ligação para
+  abrir a janela real. Os toggles de partilha, relacionados, progresso e zoom
+  também aparecem na amostra.
+
+O fluxo editorial não muda: os resets apenas alteram valores no formulário;
+guardar, marcar como pronto e publicar continuam a ser ações explícitas. Se a
+camada JavaScript falhar, o formulário nativo do Decap continua a funcionar;
+`/admin/?studio=0` desliga-a para diagnóstico. Para validar o catálogo e os
+defaults contra os YAML, corra `node tools/check-theme-studio.mjs`.
+
 ### Autenticação (login) no CMS
 
 O `admin/config.yml` usa o backend `github` do Decap: o login é feito com uma
