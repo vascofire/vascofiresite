@@ -15,9 +15,13 @@ layout: default
     {%- endif -%}
   </header>
 
-  {%- if page.image and page.image != "" -%}
+  {%- if page.image_svg and page.image_svg != "" -%}
   <figure class="post__hero wrap">
-    <img src="{{ page.image | relative_url }}" alt="" width="1400" height="900">
+    {%- include media.html svg=page.image_svg src=page.image alt=page.title width="1400" height="900" -%}
+  </figure>
+  {%- elsif page.image and page.image != "" -%}
+  <figure class="post__hero wrap">
+    {%- include media.html src=page.image alt=page.title width="1400" height="900" -%}
   </figure>
   {%- endif -%}
 

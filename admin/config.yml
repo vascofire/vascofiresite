@@ -59,7 +59,15 @@ collections:
           name: "image",
           widget: "image",
           required: false,
-          hint: "Aparece na listagem e no topo do artigo. Proporção recomendada: 16:9.",
+          hint: "Aparece na listagem e no topo do artigo (aceita PNG, JPG, WebP ou ficheiro SVG). Proporção recomendada: 16:9.",
+        }
+      - {
+          label: "Imagem em código SVG",
+          name: "image_svg",
+          widget: "code",
+          default_language: "xml",
+          required: false,
+          hint: "Opcional. Cole aqui código <svg>...</svg> (estático ou animado) para usar no cartão e no topo do artigo em vez da imagem acima.",
         }
       - { label: "Legenda da imagem", name: "caption", widget: "string", required: false, hint: "Texto que aparece por baixo da imagem de destaque." }
       - {
@@ -172,7 +180,15 @@ collections:
           hint: "Só aparece no formulário. O servidor guarda-o para separar os formulários (por omissão: contacto).",
         }
       - { label: "Data", name: "date", widget: "datetime", required: false }
-      - { label: "Imagem de topo", name: "image", widget: "image", required: false, hint: "Imagem que aparece no topo da página." }
+      - { label: "Imagem de topo", name: "image", widget: "image", required: false, hint: "Imagem ou ficheiro SVG que aparece no topo da página." }
+      - {
+          label: "Imagem de topo em código SVG",
+          name: "image_svg",
+          widget: "code",
+          default_language: "xml",
+          required: false,
+          hint: "Opcional. Código <svg>...</svg> (estático ou animado) para o topo da página.",
+        }
       - {
           label: "Mostrar no menu?",
           name: "show",
@@ -212,7 +228,15 @@ collections:
       - { label: "Título", name: "title", widget: "string", hint: "Nome do app ou jogo, aparece no cartão e na aba do navegador." }
       - { label: "Subtítulo", name: "subtitle", widget: "string", required: false, hint: "Uma linha de apoio por baixo do título." }
       - { label: "Data", name: "date", widget: "datetime", hint: "Data de publicação do cartão na galeria." }
-      - { label: "Miniatura", name: "image", widget: "image", required: false, hint: "Imagem do cartão, proporção 16:9 (cerca de 1200×675 px)." }
+      - { label: "Miniatura", name: "image", widget: "image", required: false, hint: "Imagem ou ficheiro SVG do cartão, proporção 16:9 (cerca de 1200×675 px)." }
+      - {
+          label: "Miniatura em código SVG",
+          name: "image_svg",
+          widget: "code",
+          default_language: "xml",
+          required: false,
+          hint: "Opcional. Código <svg>...</svg> (estático ou animado) para a miniatura do cartão.",
+        }
       - label: "Tipo"
         name: "tipo"
         widget: "select"
@@ -270,7 +294,15 @@ collections:
       - { label: "Título", name: "title", widget: "string" }
       - { label: "Subtítulo", name: "subtitle", widget: "string", required: false }
       - { label: "Data", name: "date", widget: "datetime" }
-      - { label: "Capa", name: "image", widget: "image", required: false, hint: "Capa do documento, 3:4 ou 16:9." }
+      - { label: "Capa", name: "image", widget: "image", required: false, hint: "Capa do documento (imagem ou ficheiro SVG), 3:4 ou 16:9." }
+      - {
+          label: "Capa em código SVG",
+          name: "image_svg",
+          widget: "code",
+          default_language: "xml",
+          required: false,
+          hint: "Opcional. Código <svg>...</svg> (estático ou animado) para a capa.",
+        }
       - label: "Categoria"
         name: "categoria"
         widget: "select"
@@ -296,14 +328,24 @@ collections:
     label: "Blocos da página inicial"
     label_singular: "Bloco"
     folder: "_homepageitems/"
-    create: false
-    delete: false
-    description: "Os cartões (blocos) que aparecem na página inicial alternativa (/inicio/). Cada cartão tem um título, uma imagem e um texto. Edite-os aqui para personalizar a página de entrada."
+    create: true
+    delete: true
+    sortable_fields: ["order", "date", "title"]
+    description: "Os cartões (blocos) que aparecem na página inicial alternativa (/inicio/). Cada cartão tem um título, uma imagem, uma ordem e um texto."
     fields:
       - { label: "Layout", name: "layout", widget: "hidden", default: "page" }
       - { label: "Título", name: "title", widget: "string", hint: "Título que aparece no cartão da página inicial." }
+      - { label: "Ordem", name: "order", widget: "number", value_type: "int", required: false, hint: "Menor aparece primeiro." }
       - { label: "Data", name: "date", widget: "datetime", hint: "Data de publicação do bloco." }
-      - { label: "Imagem", name: "image", widget: "image", required: false, hint: "Imagem do cartão. Proporção recomendada: 16:9." }
+      - { label: "Imagem", name: "image", widget: "image", required: false, hint: "Imagem ou ficheiro SVG do cartão. Proporção recomendada: 16:9." }
+      - {
+          label: "Imagem em código SVG",
+          name: "image_svg",
+          widget: "code",
+          default_language: "xml",
+          required: false,
+          hint: "Opcional. Código <svg>...</svg> (estático ou animado) para o cartão.",
+        }
       - { label: "Texto", name: "body", widget: "markdown", hint: "Texto descritivo do cartão." }
 
   # ---------------------------------------------------------------- Definições
@@ -356,17 +398,29 @@ collections:
             name: "logo"
             widget: "image"
             required: false
-            hint: "Imagem do logótipo do site, aparece no topo da página."
+            hint: "Imagem ou ficheiro SVG do logótipo do site, aparece no topo da página."
+          - label: "Logótipo em código SVG"
+            name: "logo_svg"
+            widget: "code"
+            default_language: "xml"
+            required: false
+            hint: "Opcional. Código <svg>...</svg> (estático ou animado) para o logótipo no topo."
           - label: "Favicon"
             name: "favicon"
             widget: "image"
             required: false
-            hint: "Ficheiro .ico ou .png quadrado."
+            hint: "Ficheiro .ico, .png ou .svg quadrado."
           - label: "Imagem do cabeçalho"
             name: "header_feature_image"
             widget: "image"
             required: false
-            hint: "Imagem grande da página inicial. Mínimo 1600 px de largura."
+            hint: "Imagem ou ficheiro SVG grande da página inicial. Mínimo 1600 px de largura."
+          - label: "SVG do cabeçalho (código)"
+            name: "header_feature_svg"
+            widget: "code"
+            default_language: "xml"
+            required: false
+            hint: "Opcional. Código <svg>...</svg> (estático ou animado) para o hero. Se preenchido, tem prioridade sobre a imagem do cabeçalho."
           - label: "Título no cabeçalho"
             name: "header_text"
             widget: "string"
@@ -529,13 +583,13 @@ collections:
             widget: "select"
             options:
               [
-                { label: "Aurora — editorial minimal", value: "aurora" },
-                { label: "Magazine — revista com grelha", value: "magazine" },
-                { label: "Portfolio — mosaico de imagens", value: "portfolio" },
-                { label: "Studio — tipografia grande", value: "studio" },
-                { label: "Journal — leitura calma", value: "journal" },
-                { label: "Split — manchete fixa e lista lateral", value: "split" },
-                { label: "Grid — grelha uniforme de três colunas", value: "grid" },
+                { label: "Aurora — editorial horizontal sereno", value: "aurora" },
+                { label: "Magazine — revista em 3 colunas", value: "magazine" },
+                { label: "Portfolio — galeria visual e placas", value: "portfolio" },
+                { label: "Studio — dossier arquitetónico e índice", value: "studio" },
+                { label: "Journal — caderno literário com datas à margem", value: "journal" },
+                { label: "Split — painel fixo e caderno lateral", value: "split" },
+                { label: "Grid — matriz modular de catálogo", value: "grid" },
                 { label: "Gallery — duas colunas de imagens", value: "gallery" },
                 { label: "Minimal — lista sem imagens", value: "minimal" },
                 { label: "Timeline — cronologia por ano", value: "timeline" },
@@ -568,36 +622,78 @@ collections:
           # escolhida; o admin/preview.js esconde estas opções nas outras
           # paletas. As superfícies, o texto suave e as bordas derivam-se
           # destas cores (ver _includes/theme-tokens.html).
-          - label: "Fundo da página"
+          - label: "Fundo principal (modo claro)"
             name: "custom_bg"
             widget: "color"
             allowInput: true
             required: false
-            hint: "O fundo do modo claro. O modo escuro tem uma escala própria de preto e cinza. Vazio usa a reserva da paleta Personalizar."
-          - label: "Cor das superfícies"
+            hint: "Cor do fundo principal da página no modo claro. Vazio usa a reserva da paleta Personalizar."
+          - label: "Fundo secundário / superfícies (modo claro)"
             name: "custom_surface"
             widget: "color"
             allowInput: true
             required: false
-            hint: "Cartões, blocos e faixas do modo claro. Vazio deriva do fundo e do texto."
-          - label: "Cor do texto"
+            hint: "Cor dos cartões, faixas, blocos e rodapé no modo claro. Vazio deriva do fundo principal e do texto."
+          - label: "Fundo terciário / realces (modo claro)"
+            name: "custom_surface_2"
+            widget: "color"
+            allowInput: true
+            required: false
+            hint: "Opcional. Fundo das caixas de imagem e realces sutis. Vazio deriva do fundo secundário."
+          - label: "Cor do texto (modo claro)"
             name: "custom_text"
             widget: "color"
             allowInput: true
             required: false
-            hint: "Títulos e corpo do texto, no modo claro. Vazio usa um tom escuro sobre o fundo."
-          - label: "Cor de destaque"
+            hint: "Títulos e corpo do texto no modo claro. Vazio usa um tom escuro legível."
+          - label: "Cor do texto secundário"
+            name: "custom_muted"
+            widget: "color"
+            allowInput: true
+            required: false
+            hint: "Opcional. Datas, legendas e descrições. Vazio mistura o texto com o fundo principal."
+          - label: "Cor das bordas e divisórias"
+            name: "custom_border"
+            widget: "color"
+            allowInput: true
+            required: false
+            hint: "Opcional. Linhas divisórias e contornos dos cartões. Vazio deriva do texto e do fundo."
+          - label: "Cor de destaque principal"
             name: "custom_accent"
             widget: "color"
             allowInput: true
             required: false
-            hint: "Ligações, botões e etiquetas nos dois modos; o modo escuro usa o mesmo destaque. Vazio usa a reserva da paleta."
+            hint: "Ligações, botões e etiquetas nos dois modos."
           - label: "Texto sobre o destaque"
             name: "custom_accent_on"
             widget: "color"
             allowInput: true
             required: false
-            hint: "Cor do texto por cima dos botões e das etiquetas nos dois modos. Vazio usa branco no claro e preto no escuro."
+            hint: "Cor do texto por cima dos botões e etiquetas de destaque."
+          - label: "Cor de destaque secundária"
+            name: "custom_accent_2"
+            widget: "color"
+            allowInput: true
+            required: false
+            hint: "Opcional. Índices editoriais e detalhes secundários. Vazio segue o destaque principal."
+          - label: "Fundo principal (modo escuro)"
+            name: "custom_bg_dark"
+            widget: "color"
+            allowInput: true
+            required: false
+            hint: "Opcional. Cor do fundo principal quando o visitante usa o modo escuro. Vazio usa preto neutro."
+          - label: "Fundo secundário (modo escuro)"
+            name: "custom_surface_dark"
+            widget: "color"
+            allowInput: true
+            required: false
+            hint: "Opcional. Cor dos cartões e faixas no modo escuro. Vazio deriva do fundo escuro."
+          - label: "Cor do texto (modo escuro)"
+            name: "custom_text_dark"
+            widget: "color"
+            allowInput: true
+            required: false
+            hint: "Opcional. Cor do texto no modo escuro. Vazio usa branco suave."
           - label: "Cor de destaque personalizada"
             name: "accent"
             widget: "color"
@@ -629,15 +725,21 @@ collections:
             widget: "select"
             options:
               [
+                { label: "Plus Jakarta Sans", value: "plus-jakarta" },
+                { label: "Manrope", value: "manrope" },
                 { label: "Inter", value: "inter" },
                 { label: "DM Sans", value: "dm-sans" },
+                { label: "Outfit", value: "outfit" },
                 { label: "Work Sans", value: "work-sans" },
-                { label: "Space Grotesk", value: "space-grotesk" },
-                { label: "Fraunces", value: "fraunces" },
-                { label: "Newsreader", value: "newsreader" },
-                { label: "Lora", value: "lora" },
-                { label: "Playfair Display", value: "playfair" },
                 { label: "IBM Plex Sans", value: "ibm-plex" },
+                { label: "Source Serif 4", value: "source-serif" },
+                { label: "Lora", value: "lora" },
+                { label: "Newsreader", value: "newsreader" },
+                { label: "Fraunces", value: "fraunces" },
+                { label: "Playfair Display", value: "playfair" },
+                { label: "Cormorant Garamond", value: "cormorant" },
+                { label: "Bricolage Grotesque", value: "bricolage" },
+                { label: "Space Grotesk", value: "space-grotesk" },
                 { label: "Fonte do sistema", value: "system" },
               ]
             default: "inter"
@@ -647,9 +749,15 @@ collections:
             options:
               [
                 { label: "Fraunces", value: "fraunces" },
+                { label: "Cormorant Garamond", value: "cormorant" },
                 { label: "Playfair Display", value: "playfair" },
+                { label: "Source Serif 4", value: "source-serif" },
                 { label: "Newsreader", value: "newsreader" },
                 { label: "Lora", value: "lora" },
+                { label: "Bricolage Grotesque", value: "bricolage" },
+                { label: "Outfit", value: "outfit" },
+                { label: "Plus Jakarta Sans", value: "plus-jakarta" },
+                { label: "Manrope", value: "manrope" },
                 { label: "Inter", value: "inter" },
                 { label: "DM Sans", value: "dm-sans" },
                 { label: "Work Sans", value: "work-sans" },
@@ -723,26 +831,26 @@ collections:
                 { label: "Cápsula", value: "pill" },
               ]
             default: "default"
-            hint: "Nota-se sobretudo na barra flutuante; use o ícone do olho para ver o resultado sem guardar."
+            hint: "Aplica-se a qualquer tipo de barra de navegação; use a pré-visualização para ver o resultado."
           - label: "Sombra da barra"
             name: "navbar_shadow"
             widget: "select"
             options:
               [
-                { label: "Padrão (só a barra flutuante)", value: "default" },
+                { label: "Padrão", value: "default" },
                 { label: "Sem sombra", value: "none" },
                 { label: "Suave", value: "soft" },
                 { label: "Média", value: "medium" },
                 { label: "Forte", value: "strong" },
               ]
             default: "default"
-            hint: "Só se aplica à barra flutuante; os campos aparecem quando esse tipo está escolhido."
+            hint: "Aplica-se a todos os tipos de barra de navegação."
           - label: "Cor da sombra"
             name: "navbar_shadow_color"
             widget: "color"
             allowInput: true
             required: false
-            hint: "Opcional. Vazio usa preto. Só se aplica à barra flutuante."
+            hint: "Opcional. Vazio usa preto. Aplica-se a qualquer barra com sombra."
           - label: "Fixe a navegação no topo?"
             name: "fixednavbar"
             widget: "boolean"
@@ -753,12 +861,16 @@ collections:
             widget: "select"
             options:
               [
-                { label: "Automático", value: "auto" },
-                { label: "Com imagem", value: "image" },
-                { label: "Só texto", value: "plain" },
+                { label: "Automático (imagem/SVG se existir)", value: "auto" },
+                { label: "Capa com imagem ou SVG de fundo", value: "image" },
+                { label: "Dividido (texto + imagem/SVG ao lado)", value: "split" },
+                { label: "Centrado", value: "centered" },
+                { label: "Minimal editorial (compacto sem imagem)", value: "minimal" },
+                { label: "Só texto (alinhado à esquerda)", value: "plain" },
                 { label: "Sem cabeçalho", value: "none" },
               ]
             default: "auto"
+            hint: "Muda a estrutura do cabeçalho inicial em todos os templates."
           - label: "Estilo dos cartões"
             name: "card_style"
             widget: "select"

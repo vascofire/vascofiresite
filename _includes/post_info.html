@@ -7,6 +7,6 @@
 
 <div class="post-info meta">
   <time datetime="{{ post.date | date_to_xmlschema }}">{% include date.html date=post.date %}</time>
-  {%- if t.show_author and post_author and post_author != "" %} · <span class="post-info__author">{{ ui.by }} {{ post_author }}</span>{% endif -%}
-  {%- if t.show_reading_time %} · <span>{% include reading-time.html content=post.content %} {{ ui.read_time }}</span>{% endif -%}
+  {%- if post_author and post_author != "" -%}<span class="post-info__author" data-author-info{% unless t.show_author %} hidden{% endunless %}> · {{ ui.by }} {{ post_author }}</span>{%- endif -%}
+  <span data-reading-time{% unless t.show_reading_time %} hidden{% endunless %}> · {% include reading-time.html content=post.content %} {{ ui.read_time }}</span>
 </div>

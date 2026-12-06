@@ -165,10 +165,15 @@
   function apply(colors, mode) {
     if (!colors) return
     var html = document.documentElement
+    var resolved = Object.assign({}, colors)
+    if (!resolved.accent_2) resolved.accent_2 = resolved.accent
+    if (!resolved.accent_2_strong) resolved.accent_2_strong = resolved.accent_strong || resolved.accent
+    if (!resolved.accent_2_on) resolved.accent_2_on = resolved.accent_on
     Object.keys(TOKENS).forEach(function (token) {
-      if (colors[token]) html.style.setProperty(TOKENS[token], colors[token])
+      if (resolved[token]) html.style.setProperty(TOKENS[token], resolved[token])
     })
     html.style.colorScheme = mode
+    html.setAttribute('data-mode', mode)
   }
 
   /* Mistura duas cores: `weight`% da primeira e o resto da segunda. É o que
@@ -181,10 +186,12 @@
 
   function applyPalette(params) {
     var data = load()
+    var activePalette = params.get('palette') || (data && data.palette)
+    var choice = null
     if (data) {
-      var choice = resolve(
+      choice = resolve(
         data.palettes,
-        params.get('palette') || data.palette,
+        activePalette,
         params.get('mode') || data.mode
       )
       if (choice) apply(choice.colors, choice.mode)
@@ -193,41 +200,52 @@
     /* A cor de destaque escolhida no editor substitui a da paleta. */
     var accent = params.get('acc')
     if (accent) {
-      document.documentElement.style.setProperty('--accent', accent)
-      document.documentElement.style.setProperty('--accent-strong', accent)
+      var html = document.documentElement
+      var textTone = (choice && choice.colors && choice.colors.text) || '#14161c'
+      var strong = mix(accent, textTone, 84)
+      html.style.setProperty('--accent', accent)
+      html.style.setProperty('--accent-strong', strong)
+      if (!choice || !choice.colors || !choice.colors.accent_2) {
+        html.style.setProperty('--accent-2', accent)
+        html.style.setProperty('--accent-2-strong', strong)
+      }
     }
 
-    if (params.get('palette') === 'personalizar') applyCustom(params, data)
+    if (activePalette === 'personalizar') applyCustom(params, data)
   }
 
-  /* Paleta "Personalizar": no modo claro, o fundo, o texto e o destaque vêm
-     do editor e as superfícies, o texto suave e as bordas derivam-se deles.
-     No modo escuro fica a escala neutra de preto e cinza com os mesmos
-     destaques. Sem cor escolhida fica a paleta de reserva. */
+  /* Paleta "Personalizar": aplica todas as cores definidas (fundo principal,
+     fundo secundário, terciário, texto, suave, bordas, destaques e modo escuro
+     opcional) e deriva as restantes por contraste. */
   function applyCustom(params, data) {
     var pal = data && data.palettes ? data.palettes.personalizar : null
     var mode = resolveMode(params.get('mode') || (data && data.mode) || 'auto')
     var fallback = pal && (pal[mode] || pal.light)
-    var accent = params.get('cacc') || (fallback && fallback.accent)
-    var on = params.get('con') || (fallback && fallback.accent_on)
-    if (!accent) return
+    var accent = params.get('cacc') || (fallback && fallback.accent) || '#334155'
+    var on = params.get('con') || (fallback && fallback.accent_on) || '#ffffff'
+    var accent2 = params.get('cacc2') || accent
 
     if (mode === 'dark') {
+      var bgDark = params.get('cbgd') || DARK.bg
+      var textDark = params.get('ctextd') || DARK.text
+      var surfaceDark = params.get('csurfaced') || mix(bgDark, textDark, 92)
+      var accentDarkStrong = mix(accent, textDark, 84)
+      var accent2DarkStrong = mix(accent2, textDark, 84)
       apply(
         {
-          bg: DARK.bg,
-          surface: DARK.surface,
-          surface_2: DARK.surface_2,
-          text: DARK.text,
-          muted: DARK.muted,
-          border: DARK.border,
-          code_bg: DARK.code_bg,
+          bg: bgDark,
+          surface: surfaceDark,
+          surface_2: mix(surfaceDark, textDark, 88),
+          text: textDark,
+          muted: mix(textDark, bgDark, 64),
+          border: mix(textDark, bgDark, 16),
+          code_bg: surfaceDark,
           accent: accent,
-          accent_strong: accent,
+          accent_strong: accentDarkStrong,
           accent_on: on,
-          accent_2: (fallback && fallback.accent_2) || accent,
-          accent_2_strong: (fallback && (fallback.accent_2_strong || fallback.accent_2)) || accent,
-          accent_2_on: (fallback && fallback.accent_2_on) || on
+          accent_2: accent2,
+          accent_2_strong: accent2DarkStrong,
+          accent_2_on: on
         },
         mode
       )
@@ -236,23 +254,28 @@
 
     var background = params.get('cbg') || (fallback && fallback.bg) || '#ffffff'
     var text = params.get('ctext') || (fallback && fallback.text) || '#14161c'
-    var surface = params.get('csurface') || mix(background, text, 94)
+    var surface = params.get('csurface') || mix(background, text, 93)
+    var surface2 = params.get('csurface2') || mix(surface, text, 88)
+    var muted = params.get('cmuted') || mix(text, background, 62)
+    var border = params.get('cborder') || mix(text, background, 16)
+    var accentStrong = mix(accent, text, 84)
+    var accent2Strong = mix(accent2, text, 84)
 
     apply(
       {
         bg: background,
         surface: surface,
-        surface_2: mix(surface, text, 88),
+        surface_2: surface2,
         text: text,
-        muted: mix(text, background, 62),
-        border: mix(text, background, 15),
+        muted: muted,
+        border: border,
         code_bg: surface,
         accent: accent,
-        accent_strong: accent,
+        accent_strong: accentStrong,
         accent_on: on,
-        accent_2: (fallback && fallback.accent_2) || accent,
-        accent_2_strong: (fallback && (fallback.accent_2_strong || fallback.accent_2)) || accent,
-        accent_2_on: (fallback && fallback.accent_2_on) || on
+        accent_2: accent2,
+        accent_2_strong: accent2Strong,
+        accent_2_on: on
       },
       mode
     )
@@ -322,9 +345,29 @@
       base[name] = (styles.getPropertyValue(name) || '').trim()
     })
 
-    site = { nav: '', footer: '', footerHighlight: null, hero: null }
+    site = {
+      nav: '',
+      navColorMode: 'palette',
+      footer: '',
+      footerHighlight: null,
+      hero: null,
+      fixedNav: false,
+      readingTime: true,
+      tags: true,
+      author: true
+    }
     var nav = document.querySelector('.nav')
-    if (nav) site.nav = nav.className
+    if (nav) {
+      site.nav = nav.className
+      site.navColorMode = nav.getAttribute('data-nav-color') || 'palette'
+      site.fixedNav = nav.classList.contains('nav--fixed')
+    }
+    var firstRt = document.querySelector('[data-reading-time]')
+    if (firstRt) site.readingTime = !firstRt.hasAttribute('hidden')
+    var firstTag = document.querySelector('[data-tag-item]')
+    if (firstTag) site.tags = !firstTag.hasAttribute('hidden')
+    var firstAuthor = document.querySelector('[data-author-info]')
+    if (firstAuthor) site.author = !firstAuthor.hasAttribute('hidden')
 
     var footer = document.querySelector('.footer')
     if (footer) {
@@ -339,13 +382,11 @@
         element: section,
         classes: section.className,
         display: section.style.display,
+        hasMedia: section.classList.contains('hero--has-media'),
         inner: inner,
         color: inner ? inner.style.color : '',
-        image: section.querySelector('.hero__img'),
-        scrim: section.querySelector('.hero__scrim')
+        defaultColor: (inner && inner.style.color) || '#ffffff'
       }
-      if (site.hero.image) site.hero.imageDisplay = site.hero.image.style.display
-      if (site.hero.scrim) site.hero.scrimDisplay = site.hero.scrim.style.display
     }
     return base
   }
@@ -392,18 +433,19 @@
     snapshot()
 
     var nav = document.querySelector('.nav')
+    var mode = params.get('navmode')
     if (nav) {
       if (site && site.nav) nav.className = site.nav
       NAV_LAYOUTS.forEach(function (name) { nav.classList.remove('nav--' + name) })
       var layout = params.get('nav')
       if (NAV_LAYOUTS.indexOf(layout) !== -1) nav.classList.add('nav--' + layout)
+      nav.setAttribute('data-nav-color', mode || (site && site.navColorMode) || 'palette')
     }
 
     var html = document.documentElement
     var height = params.get('navh')
     if (height && /^\d+(\.\d+)?px$/.test(height)) html.style.setProperty('--nav-h', height)
 
-    var mode = params.get('navmode')
     var from = params.get('navc1')
     var to = params.get('navc2')
     var navText = params.get('navtext')
@@ -411,8 +453,7 @@
     var shadow = params.get('navs')
     var shadowColor = params.get('navsc')
 
-    /* A cor vale para todos os tipos de barra: --nav-bg é o fundo da base e
-       --nav-surface o dos templates que fixam um fundo liso. */
+    /* As cores, o arredondamento e a sombra valem para todos os tipos de barra. */
     if (mode === 'solid' && from) {
       html.style.setProperty('--nav-bg', from)
       html.style.setProperty('--nav-surface', from)
@@ -434,7 +475,6 @@
 
     if (radius) html.style.setProperty('--nav-radius', radius)
 
-    /* A sombra é só da barra flutuante e pode ter a cor escolhida. */
     if (shadow) {
       var tint = shadowColor || '#000000'
       var shadows = {
@@ -450,30 +490,88 @@
 
   /* -------------------------------------------------------- cabeçalho */
 
+  var HERO_MODES = ['hero--image', 'hero--split', 'hero--centered', 'hero--minimal', 'hero--plain', 'hero--none']
+
   function applyHero(key) {
     snapshot()
     if (!site || !site.hero) return
     var hero = site.hero
     var section = hero.element
-    section.style.display = hero.display
-    section.className = hero.classes
-    if (hero.inner) hero.inner.style.color = hero.color
-    if (hero.image) hero.image.style.display = hero.imageDisplay || ''
-    if (hero.scrim) hero.scrim.style.display = hero.scrimDisplay || ''
+
+    if (!key) {
+      section.style.display = hero.display
+      section.className = hero.classes
+      if (hero.inner) hero.inner.style.color = hero.color
+      return
+    }
 
     if (key === 'none') {
       section.style.display = 'none'
       return
     }
-    if (key !== 'image' && key !== 'plain') return
 
-    section.classList.remove(key === 'image' ? 'hero--plain' : 'hero--image')
-    section.classList.add(key === 'image' ? 'hero--image' : 'hero--plain')
-    var hide = key === 'plain'
-    if (hero.image) hero.image.style.display = hide ? 'none' : ''
-    if (hero.scrim) hero.scrim.style.display = hide ? 'none' : ''
-    if (hero.inner && key === 'plain') hero.inner.style.color = ''
-    if (hero.inner && key === 'image' && !hero.inner.style.color) hero.inner.style.color = '#ffffff'
+    section.style.display = ''
+    HERO_MODES.forEach(function (cls) { section.classList.remove(cls) })
+
+    var hasMedia = hero.hasMedia
+    if (key === 'split') {
+      section.classList.add('hero--split')
+      if (hero.inner) hero.inner.style.color = ''
+    } else if (key === 'minimal') {
+      section.classList.add('hero--minimal')
+      if (hero.inner) hero.inner.style.color = ''
+    } else if (key === 'plain') {
+      section.classList.add('hero--plain')
+      if (hero.inner) hero.inner.style.color = ''
+    } else if (key === 'centered') {
+      section.classList.add('hero--centered')
+      if (hasMedia) {
+        section.classList.add('hero--image')
+        if (hero.inner) hero.inner.style.color = hero.defaultColor
+      } else {
+        if (hero.inner) hero.inner.style.color = ''
+      }
+    } else {
+      if (hasMedia) {
+        section.classList.add('hero--image')
+        if (hero.inner) hero.inner.style.color = hero.defaultColor
+      } else {
+        section.classList.add('hero--plain')
+        if (hero.inner) hero.inner.style.color = ''
+      }
+    }
+
+    var heroSvg = section.querySelector('.hero__media .media-svg svg')
+    if (heroSvg && heroSvg.getAttribute('data-auto-par') === '1') {
+      if (section.classList.contains('hero--image')) {
+        heroSvg.setAttribute('preserveAspectRatio', 'xMidYMid slice')
+      } else {
+        heroSvg.removeAttribute('preserveAspectRatio')
+      }
+    }
+  }
+
+  function applyToggles(params) {
+    snapshot()
+    var nav = document.querySelector('.nav')
+    var navFix = params.get('navfix')
+    if (nav && navFix !== null) {
+      nav.classList.toggle('nav--fixed', navFix === 'true')
+    }
+
+    function setGroup(selector, paramName, fallback) {
+      var val = params.get(paramName)
+      var show = val === null ? fallback : val === 'true'
+      var els = document.querySelectorAll(selector)
+      Array.prototype.forEach.call(els, function (el) {
+        if (show) el.removeAttribute('hidden')
+        else el.setAttribute('hidden', '')
+      })
+    }
+
+    setGroup('[data-reading-time]', 'srt', site ? site.readingTime : true)
+    setGroup('[data-tag-item]', 'stags', site ? site.tags : true)
+    setGroup('[data-author-info]', 'sauth', site ? site.author : true)
   }
 
   /* ------------------------------------------------------- conjunto */
@@ -488,6 +586,7 @@
     applyFooter(params)
     applyNav(params)
     applyHero(params.get('hero'))
+    applyToggles(params)
   }
 
   window.PreviewTheme = {

@@ -1,4 +1,5 @@
 {%- assign t = site.data.theme -%}
+{%- assign s = site.data.settings -%}
 {%- assign ui = site.data.ui -%}
 {%- assign posts = paginator.posts | default: site.posts -%}
 {%- assign is_first_page = true -%}
@@ -9,48 +10,106 @@
 {%- if posts.size == 0 -%}
   <p class="empty">{{ ui.empty }}</p>
 {%- else -%}
-  <div class="split{% unless is_first_page %} split--list{% endunless %}">
+  <div class="split-layout{% unless is_first_page %} split-layout--single{% endunless %}">
     {%- if is_first_page -%}
       {%- assign featured = posts | first -%}
-      <aside class="split__lead">
-        <p class="eyebrow">{{ ui.featured }}</p>
-        {%- if featured.image and featured.image != "" -%}
-        <a class="split__media" href="{{ featured.url | relative_url }}" tabindex="-1" aria-hidden="true">
-          <img src="{{ featured.image | relative_url }}" alt="{{ featured.title | escape }}" loading="eager" width="900" height="1100">
+      {%- assign feat_author = featured.author -%}
+      {%- if feat_author == nil or feat_author == "" -%}{%- assign feat_author = s.author -%}{%- endif -%}
+      {%- assign feat_alt = featured.caption | default: featured.title -%}
+      <aside class="split-anchor card-style-{{ t.card_style | default: 'soft' }}" aria-label="{{ ui.featured }}">
+        {%- if featured.image_svg and featured.image_svg != "" -%}
+        <a class="split-anchor__media" href="{{ featured.url | relative_url }}" tabindex="-1" aria-hidden="true">
+          {%- include media.html svg=featured.image_svg src=featured.image alt=feat_alt loading="eager" width="900" height="1050" -%}
+        </a>
+        {%- elsif featured.image and featured.image != "" -%}
+        <a class="split-anchor__media" href="{{ featured.url | relative_url }}" tabindex="-1" aria-hidden="true">
+          {%- include media.html src=featured.image alt=feat_alt loading="eager" width="900" height="1050" -%}
         </a>
         {%- endif -%}
-        <h2 class="split__title"><a href="{{ featured.url | relative_url }}">{{ featured.title }}</a></h2>
-        <p class="lede">{{ featured.excerpt | strip_html | normalize_whitespace | truncatewords: 32 }}</p>
-        <p class="meta">
-          <time datetime="{{ featured.date | date_to_xmlschema }}">{% include date.html date=featured.date %}</time>
-          {%- if t.show_reading_time %} · {% include reading-time.html content=featured.content %} {{ ui.read_time }}{% endif -%}
-        </p>
-        <a class="btn btn--solid" href="{{ featured.url | relative_url }}">{{ ui.read_more }} <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
+
+        <div class="split-anchor__body">
+          <div class="split-anchor__kicker">
+            <span class="split-index" aria-hidden="true">01</span>
+            <p class="eyebrow">
+              <span>{{ ui.featured }}</span>
+              {%- if featured.tags.size > 0 -%}
+                <span data-tag-item{% unless t.show_tags %} hidden{% endunless %}><span aria-hidden="true"> · </span>{{ featured.tags | first }}</span>
+              {%- endif -%}
+            </p>
+          </div>
+          <h2 class="split-anchor__title"><a href="{{ featured.url | relative_url }}">{{ featured.title }}</a></h2>
+          <p class="split-anchor__excerpt">{{ featured.excerpt | strip_html | normalize_whitespace | truncatewords: 30 }}</p>
+          <div class="split-anchor__foot">
+            <p class="meta">
+              <time datetime="{{ featured.date | date_to_xmlschema }}">{% include date.html date=featured.date %}</time>
+              {%- if feat_author and feat_author != "" -%}
+              <span data-author-info{% unless t.show_author %} hidden{% endunless %}> · {{ feat_author }}</span>
+              {%- endif -%}
+              <span data-reading-time{% unless t.show_reading_time %} hidden{% endunless %}> · {% include reading-time.html content=featured.content %} {{ ui.read_time }}</span>
+            </p>
+            <a class="btn btn--solid" href="{{ featured.url | relative_url }}">{{ ui.read_more }} <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
+          </div>
+        </div>
       </aside>
     {%- endif -%}
 
-    <div class="split__list" id="artigos">
-      <div class="section-head">
-        <h2>{{ ui.latest }}</h2>
+    {%- assign rest_count = posts.size | minus: offset -%}
+    {%- if rest_count > 0 -%}
+    <section class="split-feed" id="artigos" aria-label="{{ ui.latest }}">
+      <div class="section-head section-head--rule">
+        <div class="split-feed__heading">
+          <h2>{{ ui.latest }}</h2>
+          <span class="split-feed__count">{{ rest_count }}</span>
+        </div>
         <a class="section-head__link" href="{{ '/tags/' | relative_url }}">{{ ui.all_posts }} <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
       </div>
-      {%- for post in posts offset: offset -%}
-      <article class="split__row">
-        <div class="split__row-body">
-          <h3 class="split__row-title"><a href="{{ post.url | relative_url }}">{{ post.title }}</a></h3>
-          <p class="split__row-excerpt">{{ post.excerpt | strip_html | normalize_whitespace | truncatewords: 22 }}</p>
-          <p class="meta">
-            <time datetime="{{ post.date | date_to_xmlschema }}">{% include date.html date=post.date %}</time>
-            {%- if t.show_reading_time %} · {% include reading-time.html content=post.content %} {{ ui.read_time }}{% endif -%}
-          </p>
-        </div>
-        {%- if post.image and post.image != "" -%}
-        <a class="split__row-thumb" href="{{ post.url | relative_url }}" tabindex="-1" aria-hidden="true">
-          <img src="{{ post.image | relative_url }}" alt="" loading="lazy" width="160" height="120">
-        </a>
-        {%- endif -%}
-      </article>
-      {%- endfor -%}
-    </div>
+
+      <div class="split-deck">
+        {%- for post in posts offset: offset -%}
+          {%- assign item_num = forloop.index | plus: offset -%}
+          {%- assign post_author = post.author -%}
+          {%- if post_author == nil or post_author == "" -%}{%- assign post_author = s.author -%}{%- endif -%}
+          {%- assign post_alt = post.caption | default: post.title -%}
+          {%- assign has_media = false -%}
+          {%- if post.image_svg and post.image_svg != "" -%}{%- assign has_media = true -%}{%- endif -%}
+          {%- if post.image and post.image != "" -%}{%- assign has_media = true -%}{%- endif -%}
+          <article class="split-item card-style-{{ t.card_style | default: 'soft' }}{% unless has_media %} split-item--no-media{% endunless %}">
+            {%- if post.image_svg and post.image_svg != "" -%}
+            <a class="split-item__thumb" href="{{ post.url | relative_url }}" tabindex="-1" aria-hidden="true">
+              {%- include media.html svg=post.image_svg src=post.image alt=post_alt loading="lazy" width="220" height="220" -%}
+            </a>
+            {%- elsif post.image and post.image != "" -%}
+            <a class="split-item__thumb" href="{{ post.url | relative_url }}" tabindex="-1" aria-hidden="true">
+              {%- include media.html src=post.image alt=post_alt loading="lazy" width="220" height="220" -%}
+            </a>
+            {%- endif -%}
+
+            <div class="split-item__body">
+              <div class="split-item__kicker">
+                <span class="split-index" aria-hidden="true">{{ item_num | prepend: "0" | slice: -2, 2 }}</span>
+                {%- if post.tags.size > 0 -%}
+                <span class="eyebrow" data-tag-item{% unless t.show_tags %} hidden{% endunless %}>{{ post.tags | first }}</span>
+                {%- endif -%}
+              </div>
+              <h3 class="split-item__title"><a href="{{ post.url | relative_url }}">{{ post.title }}</a></h3>
+              <p class="split-item__excerpt">{{ post.excerpt | strip_html | normalize_whitespace | truncatewords: 18 }}</p>
+              <div class="split-item__foot meta">
+                <div class="split-item__meta">
+                  <time datetime="{{ post.date | date_to_xmlschema }}">{% include date.html date=post.date %}</time>
+                  {%- if post_author and post_author != "" -%}
+                  <span data-author-info{% unless t.show_author %} hidden{% endunless %}> · {{ post_author }}</span>
+                  {%- endif -%}
+                  <span data-reading-time{% unless t.show_reading_time %} hidden{% endunless %}> · {% include reading-time.html content=post.content %} {{ ui.read_time }}</span>
+                </div>
+                <a class="split-item__arrow" href="{{ post.url | relative_url }}" aria-label="{{ ui.read_more }}: {{ post.title | escape }}">
+                  <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+                </a>
+              </div>
+            </div>
+          </article>
+        {%- endfor -%}
+      </div>
+    </section>
+    {%- endif -%}
   </div>
 {%- endif -%}

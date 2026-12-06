@@ -180,26 +180,28 @@ main { display: block; }
   color: var(--nav-text, var(--text));
   backdrop-filter: blur(12px);
   border-bottom: 1px solid var(--border);
+  border-radius: var(--nav-radius, 0px);
+  box-shadow: var(--nav-shadow, none);
 }
 .nav--fixed { position: sticky; top: 0; }
 
-/* Tipos de barra: flutuante, minimal e cápsula. A barra completa (bar) é
-   o desenho de base. */
+/* Tipos de barra: todos aceitam cor, arredondamento e sombra personalizados. */
 .nav--floating {
   width: calc(100% - 2rem);
   max-width: calc(var(--wrap, 1080px) + 3rem);
-  /* margem inferior: a barra flutuante deixa de tocar na imagem ou no
-     cabeçalho que vem logo a seguir */
   margin: .75rem auto 1.25rem;
   border-bottom: 0;
   border-radius: var(--nav-radius, var(--radius-lg, 20px));
   box-shadow: var(--nav-shadow, 0 10px 30px color-mix(in srgb, #000 18%, transparent));
 }
-.nav--minimal {
-  /* a barra minimal não tem fundo, mesmo nos templates que o fixam */
+.nav--minimal:not([data-nav-color="solid"]):not([data-nav-color="gradient"]) {
   --nav-surface: transparent;
   background: transparent;
   backdrop-filter: none;
+  border-bottom: 0;
+}
+.nav--minimal[data-nav-color="solid"],
+.nav--minimal[data-nav-color="gradient"] {
   border-bottom: 0;
 }
 .nav--pill .nav__link { padding: .4rem .85rem; border-radius: 999px; }
@@ -219,7 +221,10 @@ main { display: block; }
 
 .brand { display: inline-flex; align-items: center; gap: .65rem; flex: 0 0 auto; }
 .brand__logo {
-  width: 32px; height: 32px; border-radius: 8px; object-fit: cover;
+  width: 32px; height: 32px; border-radius: 8px; object-fit: cover; flex: 0 0 auto;
+}
+.brand__logo--svg svg {
+  width: 100%; height: 100%; display: block; border-radius: 8px;
 }
 .brand__name {
   font-family: var(--font-head);
@@ -276,29 +281,119 @@ main { display: block; }
   align-items: end;
   min-height: var(--hero-h, 52vh);
   overflow: hidden;
-  background: var(--surface);
+  background: linear-gradient(180deg, var(--surface) 0%, var(--bg) 100%);
 }
-.hero--image { color: #fff; }
-.hero__img {
-  position: absolute; inset: 0;
-  width: 100%; height: 100%;
-  object-fit: cover;
+.hero--image { color: #fff; background: var(--surface-2); }
+.hero__media {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
   z-index: 0;
+  overflow: hidden;
+}
+.hero__img,
+.hero__media .media-svg,
+.hero__media svg {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
 }
 .hero__scrim {
   position: absolute; inset: 0; z-index: 1;
   background:
-    linear-gradient(180deg, rgba(8, 10, 14, .25) 0%, rgba(8, 10, 14, .15) 35%, rgba(8, 10, 14, .72) 100%);
+    linear-gradient(180deg, rgba(8, 10, 14, .25) 0%, rgba(8, 10, 14, .18) 38%, rgba(8, 10, 14, .76) 100%);
 }
 .hero__inner {
   position: relative;
   z-index: 2;
-  padding-block: clamp(2.5rem, 6vw, 6rem);
-  max-width: 46rem;
+  padding-block: clamp(2.5rem, 6vw, 5.5rem);
   margin-inline: auto;
 }
-.hero--plain .hero__inner { color: var(--text); max-width: none; margin-inline: 0; text-align: left; }
-.hero--plain { background: var(--bg); min-height: 0; border-bottom: 1px solid var(--border); }
+.hero--plain { background: linear-gradient(180deg, var(--surface) 0%, var(--bg) 100%); min-height: 0; border-bottom: 1px solid var(--border); }
+.hero--plain .hero__inner { color: var(--text); max-width: none; margin-inline: auto; text-align: left; }
+.hero--plain .hero__media,
+.hero--plain .hero__scrim,
+.hero--minimal .hero__media,
+.hero--minimal .hero__scrim,
+.hero--centered:not(.hero--has-media) .hero__media,
+.hero--centered:not(.hero--has-media) .hero__scrim { display: none; }
+
+.hero--minimal {
+  background: var(--bg);
+  min-height: 0;
+  border-bottom: 1px solid var(--border);
+}
+.hero--minimal .hero__inner {
+  color: var(--text);
+  margin-inline: auto;
+  text-align: left;
+  padding-block: clamp(1.4rem, 3vw, 2.3rem);
+}
+.hero--minimal .hero__title {
+  font-size: clamp(1.85rem, 1.4rem + 1.8vw, 2.75rem);
+}
+.hero--minimal .btn--ghost { background: transparent; border-color: var(--border); color: var(--text); }
+.hero--minimal .btn--ghost:hover { background: var(--surface-2); }
+
+.hero--centered {
+  align-items: center;
+  text-align: center;
+}
+.hero--centered:not(.hero--has-media) {
+  min-height: 0;
+  border-bottom: 1px solid var(--border);
+}
+.hero--centered .hero__inner {
+  text-align: center;
+}
+.hero--centered .hero__title,
+.hero--centered .hero__sub {
+  margin-inline: auto;
+}
+.hero--centered .hero__actions {
+  justify-content: center;
+}
+.hero--centered:not(.hero--has-media) .btn--ghost { background: transparent; border-color: var(--border); color: var(--text); }
+.hero--centered:not(.hero--has-media) .btn--ghost:hover { background: var(--surface-2); }
+
+.hero--split {
+  min-height: 0;
+  align-items: center;
+  border-bottom: 1px solid var(--border);
+  background: linear-gradient(180deg, var(--surface) 0%, var(--bg) 100%);
+  color: var(--text);
+}
+.hero--split .hero__scrim { display: none; }
+.hero--split.hero--has-media {
+  grid-template-columns: minmax(0, 1.08fr) minmax(0, 1fr);
+  gap: clamp(1.75rem, 4vw, 3.5rem);
+  padding-inline: max(1.25rem, calc((100% - var(--wrap, 1080px)) / 2));
+  padding-block: clamp(2rem, 5vw, 3.75rem);
+}
+.hero--split.hero--has-media .hero__inner {
+  grid-column: 1;
+  grid-row: 1;
+  width: 100%;
+  margin-inline: 0;
+  padding-block: 0;
+  color: var(--text);
+}
+.hero--split.hero--has-media .hero__media {
+  grid-column: 2;
+  grid-row: 1;
+  position: relative;
+  inset: auto;
+  height: auto;
+  aspect-ratio: 16 / 10;
+  border-radius: var(--radius-lg);
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+  box-shadow: var(--shadow);
+}
+.hero--split .btn--ghost { background: transparent; border-color: var(--border); color: var(--text); }
+.hero--split .btn--ghost:hover { background: var(--surface-2); }
 
 .hero__eyebrow {
   font-size: .76rem;
@@ -929,11 +1024,15 @@ footer.footer .is-highlight { color: var(--accent); font-weight: 600; }
   transition: opacity .25s var(--ease);
 }
 .lightbox.is-open { opacity: 1; }
-.lightbox img { max-width: 100%; max-height: 92vh; border-radius: 6px; box-shadow: 0 30px 80px rgba(0, 0, 0, .5); }
+.lightbox img,
+.lightbox svg { max-width: min(92vw, 1100px); max-height: 92vh; width: auto; height: auto; border-radius: 6px; box-shadow: 0 30px 80px rgba(0, 0, 0, .5); }
 
 /* ---------- Responsivo ---------- */
 @media (max-width: 900px) {
   .hero__title { max-width: 26ch; }
+  .hero--split.hero--has-media { grid-template-columns: 1fr; }
+  .hero--split.hero--has-media .hero__media { grid-column: 1; grid-row: 1; }
+  .hero--split.hero--has-media .hero__inner { grid-column: 1; grid-row: 2; }
   .feature { grid-template-columns: 1fr; }
   .grid--3 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .footer__inner { grid-template-columns: 1fr 1fr; }
@@ -1023,6 +1122,8 @@ footer.footer .is-highlight { color: var(--accent); font-weight: 600; }
 
 /* ---------- Cartões modernos ---------- */
 .card { box-shadow: 0 1px 2px color-mix(in srgb, var(--text) 6%, transparent); }
+.card.card-style-flat,
+.card.card-style-flat:hover { box-shadow: none; }
 .card:hover { box-shadow: var(--shadow); border-color: var(--border); }
 .card__media::after {
   content: "";
@@ -1036,9 +1137,47 @@ footer.footer .is-highlight { color: var(--accent); font-weight: 600; }
 .card__media { position: relative; }
 .card:hover .card__media::after { opacity: 1; }
 
-/* ---------- Hero moderno ---------- */
-.hero { background: linear-gradient(180deg, var(--surface) 0%, var(--bg) 100%); }
-.hero--image { background: var(--surface-2); }
+/* ---------- Media SVG (ficheiros .svg e SVG inline/animado) ---------- */
+.media-svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+}
+.media-svg svg {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+.card__media .media-svg {
+  width: 100%;
+  height: auto;
+  aspect-ratio: 16 / 10;
+  background: var(--surface-2);
+  transition: transform .6s var(--ease);
+}
+.card:hover .card__media .media-svg { transform: scale(1.035); }
+.card__media img[src$=".svg"],
+.card__media img[src*=".svg?"] {
+  width: 100%;
+  height: auto;
+  object-fit: cover;
+}
+.post__hero .media-svg {
+  border-radius: var(--radius-lg);
+  background: var(--surface-2);
+  max-height: 70vh;
+}
+.post__hero .media-svg svg {
+  width: 100%;
+  height: auto;
+  max-height: 70vh;
+}
+.post__hero img[src$=".svg"],
+.post__hero img[src*=".svg?"] {
+  width: 100%;
+  background: var(--surface-2);
+}
 
 /* ---------- Tipografia de destaque ---------- */
 .lead__title, .feature__title { letter-spacing: -.03em; }

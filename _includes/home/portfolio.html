@@ -1,32 +1,107 @@
+{%- assign t = site.data.theme -%}
+{%- assign s = site.data.settings -%}
 {%- assign ui = site.data.ui -%}
 {%- assign posts = paginator.posts | default: site.posts -%}
+{%- assign is_first_page = true -%}
+{%- if paginator.page and paginator.page > 1 -%}{%- assign is_first_page = false -%}{%- endif -%}
+{%- assign list_offset = 1 -%}
+{%- unless is_first_page -%}{%- assign list_offset = 0 -%}{%- endunless -%}
 
 {%- if posts.size == 0 -%}
   <p class="empty">{{ ui.empty }}</p>
 {%- else -%}
-  <div class="section-band" id="artigos">
-    <div class="section-head">
-      <h2>{{ ui.latest }}</h2>
+
+  {%- if is_first_page -%}
+    {%- assign featured = posts | first -%}
+    {%- assign feat_author = featured.author -%}
+    {%- if feat_author == nil or feat_author == "" -%}{%- assign feat_author = s.author -%}{%- endif -%}
+    {%- assign feat_alt = featured.caption | default: featured.title -%}
+    <article class="port-stage card-style-{{ t.card_style | default: 'soft' }}">
+      <a class="port-stage__media" href="{{ featured.url | relative_url }}" tabindex="-1" aria-hidden="true">
+        {%- if featured.image_svg and featured.image_svg != "" -%}
+          {%- include media.html svg=featured.image_svg src=featured.image alt=feat_alt loading="eager" width="1600" height="820" -%}
+        {%- elsif featured.image and featured.image != "" -%}
+          {%- include media.html src=featured.image alt=feat_alt loading="eager" width="1600" height="820" -%}
+        {%- else -%}
+          <span class="port-media-blank" aria-hidden="true"></span>
+        {%- endif -%}
+      </a>
+      <div class="port-stage__plaque">
+        <div class="port-stage__kicker">
+          <span class="port-index" aria-hidden="true">01</span>
+          <p class="eyebrow">
+            <span>{{ ui.featured }}</span>
+            {%- if featured.tags.size > 0 -%}
+              <span data-tag-item{% unless t.show_tags %} hidden{% endunless %}><span aria-hidden="true"> · </span>{{ featured.tags | first }}</span>
+            {%- endif -%}
+          </p>
+        </div>
+        <h2 class="port-stage__title"><a href="{{ featured.url | relative_url }}">{{ featured.title }}</a></h2>
+        <div class="port-stage__footer">
+          <p class="meta">
+            <time datetime="{{ featured.date | date_to_xmlschema }}">{% include date.html date=featured.date %}</time>
+            {%- if feat_author and feat_author != "" -%}
+            <span data-author-info{% unless t.show_author %} hidden{% endunless %}> · {{ feat_author }}</span>
+            {%- endif -%}
+            <span data-reading-time{% unless t.show_reading_time %} hidden{% endunless %}> · {% include reading-time.html content=featured.content %} {{ ui.read_time }}</span>
+          </p>
+          <a class="port-cta" href="{{ featured.url | relative_url }}">{{ ui.read_more }} <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
+        </div>
+      </div>
+    </article>
+  {%- endif -%}
+
+  {%- assign rest_count = posts.size | minus: list_offset -%}
+  {%- if rest_count > 0 -%}
+  <section class="port-gallery" id="artigos" aria-label="{{ ui.latest }}">
+    <div class="section-head section-head--rule">
+      <div class="port-gallery__heading">
+        <h2>{{ ui.latest }}</h2>
+        <span class="port-gallery__count">{{ rest_count }}</span>
+      </div>
       <a class="section-head__link" href="{{ '/tags/' | relative_url }}">{{ ui.all_posts }} <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
     </div>
 
-    <div class="mosaic">
-    {%- for post in posts -%}
-    <article class="tile{% if post.image and post.image != '' %} tile--photo{% endif %}">
-      <a class="tile__link" href="{{ post.url | relative_url }}">
-        {%- if post.image and post.image != "" -%}
-        <img class="tile__img" src="{{ post.image | relative_url }}" alt="{{ post.caption | default: post.title | escape }}" loading="lazy" width="900" height="1100">
-        {%- endif -%}
-        <span class="tile__body">
-          {%- if post.tags.size > 0 -%}
-          <span class="tile__cat">{{ post.tags | first }}</span>
-          {%- endif -%}
-          <span class="tile__title">{{ post.title }}</span>
-          <span class="tile__meta">{% include date.html date=post.date %}</span>
-        </span>
-      </a>
-    </article>
-    {%- endfor -%}
-  </div>
-  </div>
+    <div class="port-grid">
+      {%- for post in posts offset: list_offset -%}
+        {%- assign card_num = forloop.index | plus: list_offset -%}
+        {%- assign post_author = post.author -%}
+        {%- if post_author == nil or post_author == "" -%}{%- assign post_author = s.author -%}{%- endif -%}
+        {%- assign post_alt = post.caption | default: post.title -%}
+        <article class="card port-plate card-style-{{ t.card_style | default: 'soft' }}">
+          <a class="card__media port-plate__media" href="{{ post.url | relative_url }}" tabindex="-1" aria-hidden="true">
+            {%- if post.image_svg and post.image_svg != "" -%}
+              {%- include media.html svg=post.image_svg src=post.image alt=post_alt loading="lazy" width="1000" height="800" -%}
+            {%- elsif post.image and post.image != "" -%}
+              {%- include media.html src=post.image alt=post_alt loading="lazy" width="1000" height="800" -%}
+            {%- else -%}
+              <span class="port-media-blank" aria-hidden="true"></span>
+            {%- endif -%}
+            <span class="port-plate__badge" aria-hidden="true">{{ card_num | prepend: "0" | slice: -2, 2 }}</span>
+          </a>
+          <div class="card__body port-plate__label">
+            <div class="port-plate__head">
+              {%- if post.tags.size > 0 -%}
+              <p class="eyebrow" data-tag-item{% unless t.show_tags %} hidden{% endunless %}>{{ post.tags | first }}</p>
+              {%- endif -%}
+              <h3 class="card__title port-plate__title"><a href="{{ post.url | relative_url }}">{{ post.title }}</a></h3>
+            </div>
+            <div class="port-plate__bar meta">
+              <div class="port-plate__meta">
+                <time datetime="{{ post.date | date_to_xmlschema }}">{% include date.html date=post.date %}</time>
+                {%- if post_author and post_author != "" -%}
+                <span data-author-info{% unless t.show_author %} hidden{% endunless %}> · {{ post_author }}</span>
+                {%- endif -%}
+                <span data-reading-time{% unless t.show_reading_time %} hidden{% endunless %}> · {% include reading-time.html content=post.content %} {{ ui.read_time }}</span>
+              </div>
+              <a class="port-plate__arrow" href="{{ post.url | relative_url }}" aria-label="{{ ui.read_more }}: {{ post.title | escape }}">
+                <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+              </a>
+            </div>
+          </div>
+        </article>
+      {%- endfor -%}
+    </div>
+  </section>
+  {%- endif -%}
 {%- endif -%}

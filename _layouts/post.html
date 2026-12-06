@@ -25,9 +25,17 @@ layout: default
     {%- include post_info.html post=page -%}
   </header>
 
-  {%- if page.image and page.image != "" -%}
+  {%- assign hero_alt = page.caption | default: page.title -%}
+  {%- if page.image_svg and page.image_svg != "" -%}
   <figure class="post__hero wrap">
-    <img src="{{ page.image | relative_url }}" alt="{{ page.caption | default: page.title | escape }}" width="1400" height="900" fetchpriority="high">
+    {%- include media.html svg=page.image_svg src=page.image alt=hero_alt width="1400" height="900" fetchpriority="high" -%}
+    {%- if page.caption and page.caption != "" -%}
+    <figcaption>{{ page.caption }}</figcaption>
+    {%- endif -%}
+  </figure>
+  {%- elsif page.image and page.image != "" -%}
+  <figure class="post__hero wrap">
+    {%- include media.html src=page.image alt=hero_alt width="1400" height="900" fetchpriority="high" -%}
     {%- if page.caption and page.caption != "" -%}
     <figcaption>{{ page.caption }}</figcaption>
     {%- endif -%}

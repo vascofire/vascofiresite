@@ -38,11 +38,18 @@
   }
 
   var CUSTOM_FIELDS = [
-    'Fundo da página',
-    'Cor das superfícies',
-    'Cor do texto',
-    'Cor de destaque',
-    'Texto sobre o destaque'
+    'Fundo principal (modo claro)',
+    'Fundo secundário / superfícies (modo claro)',
+    'Fundo terciário / realces (modo claro)',
+    'Cor do texto (modo claro)',
+    'Cor do texto secundário',
+    'Cor das bordas e divisórias',
+    'Cor de destaque principal',
+    'Texto sobre o destaque',
+    'Cor de destaque secundária',
+    'Fundo principal (modo escuro)',
+    'Fundo secundário (modo escuro)',
+    'Cor do texto (modo escuro)'
   ]
 
   /* Os valores do tema que a janela sabe aplicar. O primeiro nome é o do
@@ -67,12 +74,23 @@
     ['navc2', 'navbar_color_to'],
     ['navtext', 'navbar_text'],
     ['navh', 'navbarheight'],
+    ['navfix', 'fixednavbar'],
+    ['srt', 'show_reading_time'],
+    ['stags', 'show_tags'],
+    ['sauth', 'show_author'],
     ['acc', 'accent'],
     ['cbg', 'custom_bg'],
     ['csurface', 'custom_surface'],
+    ['csurface2', 'custom_surface_2'],
     ['ctext', 'custom_text'],
+    ['cmuted', 'custom_muted'],
+    ['cborder', 'custom_border'],
     ['cacc', 'custom_accent'],
-    ['con', 'custom_accent_on']
+    ['con', 'custom_accent_on'],
+    ['cacc2', 'custom_accent_2'],
+    ['cbgd', 'custom_bg_dark'],
+    ['csurfaced', 'custom_surface_dark'],
+    ['ctextd', 'custom_text_dark']
   ]
 
   function read(entry, key) {
@@ -178,6 +196,7 @@
     try {
       // Coleção "Tema e aspeto" (name: theme). "Geral" fica na coleção settings com a pré-visualização normal do Decap.
       CMS.registerPreviewTemplate('theme', ThemePreview)
+      CMS.registerPreviewStyle('/styles/theme.css')
     } catch (error) {
       console.error('preview.js: register failed', error)
     }
@@ -205,8 +224,12 @@
 
   function fieldValue(text) {
     var field = fieldByLabel(text)
-    var select = field ? field.querySelector('select') : null
-    return select ? select.value : ''
+    if (!field) return ''
+    var select = field.querySelector('select')
+    if (select) return select.value
+    var single = field.querySelector('[class*="singleValue"], [class*="SingleValue"]')
+    if (single) return (single.textContent || '').replace(/\s+/g, ' ').trim()
+    return ''
   }
 
   function toggle(text, show) {
@@ -215,21 +238,17 @@
   }
 
   function syncConditionalFields() {
-    var palette = fieldValue('Paleta de cores')
-    var custom = palette === 'personalizar'
+    var palette = fieldValue('Paleta de cores').toLowerCase()
+    var custom = palette.indexOf('personalizar') !== -1
 
     CUSTOM_FIELDS.forEach(function (text) { toggle(text, custom) })
     toggle('Cor de destaque personalizada', !custom)
 
-    var colorMode = fieldValue('Cor da barra de navegação')
-    toggle('Cor da barra', colorMode === 'solid' || colorMode === 'gradient')
-    toggle('Segunda cor do degradê', colorMode === 'gradient')
-
-    var layout = fieldValue('Tipo de barra de navegação')
-    var floating = layout === 'floating'
-    toggle('Sombra da barra', floating)
-    toggle('Cor da sombra', floating)
-    toggle('Arredondamento da barra', layout !== 'minimal')
+    toggle('Cor da barra', true)
+    toggle('Segunda cor do degradê', true)
+    toggle('Sombra da barra', true)
+    toggle('Cor da sombra', true)
+    toggle('Arredondamento da barra', true)
   }
 
   function watchConditionalFields() {

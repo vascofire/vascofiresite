@@ -1,0 +1,12 @@
+{%- assign inline_svg = include.svg | default: "" | strip -%}
+{%- assign img_src = include.src | default: "" | strip -%}
+{%- if inline_svg == "" and img_src contains "<svg" -%}
+  {%- assign inline_svg = img_src -%}
+  {%- assign img_src = "" -%}
+{%- endif -%}
+
+{%- if inline_svg != "" -%}
+<span class="media-svg{% if include.wrapper_class %} {{ include.wrapper_class }}{% endif %}"{% if include.decorative %} aria-hidden="true"{% elsif include.alt and include.alt != "" %} role="img" aria-label="{{ include.alt | escape }}"{% endif %}>{{ inline_svg }}</span>
+{%- elsif img_src != "" -%}
+<img{% if include.class %} class="{{ include.class }}"{% endif %} src="{{ img_src | relative_url }}" alt="{{ include.alt | default: '' | escape }}"{% if include.width %} width="{{ include.width }}"{% endif %}{% if include.height %} height="{{ include.height }}"{% endif %}{% if include.loading %} loading="{{ include.loading }}"{% endif %}{% if include.fetchpriority %} fetchpriority="{{ include.fetchpriority }}"{% endif %}>
+{%- endif -%}

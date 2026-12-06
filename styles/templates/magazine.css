@@ -1,72 +1,494 @@
 /* =========================================================
-   MAGAZINE — denso, com destaque em overlay e grelha de 3 colunas
+   MAGAZINE — edição contemporânea em 3 níveis de destaque:
+   capa editorial assimétrica, faixa de temas, destaque
+   secundário horizontal e grelha editorial numerada
    ========================================================= */
 
-.tpl-magazine { --wrap: 1200px; --measure: 46rem; --measure-hero: 66rem; }
+.tpl-magazine { --measure: 45rem; --measure-hero: 64rem; }
 
-.tpl-magazine .nav { border-bottom: 2px solid var(--text); }
+/* ---------- Barra de navegação ---------- */
+.tpl-magazine .nav:not(.nav--floating):not(.nav--minimal) {
+  border-bottom: 1px solid var(--border);
+}
 .tpl-magazine .nav__link {
-  font-size: .78rem;
-  text-transform: uppercase;
-  letter-spacing: .1em;
+  font-size: .84rem;
+  font-weight: 500;
+  letter-spacing: .02em;
 }
 
-.tpl-magazine .hero--plain { border-bottom: 0; }
-.tpl-magazine .hero--plain .hero__inner { padding-block: 2.5rem 1rem; }
+/* ---------- Cabeçalho editorial (hero) ---------- */
+.tpl-magazine .hero--image {
+  border-bottom: 1px solid var(--border);
+}
+.tpl-magazine .hero--image .hero__scrim {
+  background: linear-gradient(180deg, rgba(8, 10, 14, .22) 0%, rgba(8, 10, 14, .44) 52%, rgba(8, 10, 14, .82) 100%);
+}
+.tpl-magazine .hero--image .hero__inner {
+  padding-block: clamp(2rem, 4.5vw, 3.5rem);
+}
+.tpl-magazine .hero--plain {
+  border-bottom: 1px solid var(--border);
+}
+.tpl-magazine .hero--plain .hero__inner {
+  padding-block: clamp(2.25rem, 4.5vw, 3.5rem) clamp(1.75rem, 3.5vw, 2.5rem);
+}
+.tpl-magazine .hero__eyebrow {
+  color: var(--accent);
+  opacity: 1;
+  font-weight: 600;
+  letter-spacing: .14em;
+}
+.tpl-magazine .hero--image .hero__eyebrow {
+  color: rgba(255, 255, 255, .86);
+}
 .tpl-magazine .hero__title {
-  font-size: clamp(2rem, 1.4rem + 2vw, 3rem);
-  text-transform: uppercase;
-  letter-spacing: -.02em;
+  font-size: clamp(2.1rem, 1.5rem + 2.4vw, 3.4rem);
+  line-height: 1.03;
+  letter-spacing: -.032em;
+  max-width: 22ch;
+  text-wrap: balance;
 }
-.tpl-magazine .hero__eyebrow { color: var(--accent); opacity: 1; font-weight: 600; }
+.tpl-magazine .hero__sub {
+  font-size: clamp(1rem, .95rem + .35vw, 1.18rem);
+  max-width: 52ch;
+}
 
-.tpl-magazine .lead {
-  position: relative;
+/* ---------- Nível 1: Capa editorial assimétrica ---------- */
+.tpl-magazine .mag-cover {
   display: grid;
-  align-items: end;
-  min-height: min(66vh, 620px);
-  margin-top: 2rem;
+  grid-template-columns: minmax(0, 1.38fr) minmax(0, 1fr);
+  align-items: stretch;
+  margin-top: clamp(1.75rem, 3.5vw, 2.75rem);
   border-radius: var(--radius-lg);
+  border: 1px solid transparent;
   overflow: hidden;
-  background: var(--surface-2);
+  transition: transform .2s var(--ease), border-color .2s var(--ease), box-shadow .2s var(--ease);
 }
-.tpl-magazine .lead__media { position: absolute; inset: 0; display: block; }
-.tpl-magazine .lead__media img { width: 100%; height: 100%; object-fit: cover; transition: transform .8s var(--ease); }
-.tpl-magazine .lead:hover .lead__media img { transform: scale(1.02); }
-.tpl-magazine .lead__scrim {
-  position: absolute; inset: 0;
-  background: linear-gradient(180deg, rgba(8, 10, 14, 0) 30%, rgba(8, 10, 14, .82) 100%);
+.tpl-magazine .mag-cover.card-style-soft {
+  background: var(--surface);
+  border-color: color-mix(in srgb, var(--border) 75%, transparent);
 }
-.tpl-magazine .lead__body {
+.tpl-magazine .mag-cover.card-style-bordered {
+  background: var(--bg);
+  border-color: var(--border);
+}
+.tpl-magazine .mag-cover.card-style-flat {
+  background: transparent;
+  border-radius: 0;
+  border-bottom: 1px solid var(--border);
+  padding-bottom: clamp(1.5rem, 3vw, 2.25rem);
+}
+.tpl-magazine .mag-cover.card-style-soft:hover,
+.tpl-magazine .mag-cover.card-style-bordered:hover {
+  transform: translateY(-2px);
+  box-shadow: var(--shadow);
+  border-color: color-mix(in srgb, var(--text) 18%, var(--border));
+}
+.tpl-magazine .mag-cover__media {
   position: relative;
-  z-index: 2;
-  padding: clamp(1.5rem, 4vw, 3rem);
-  color: #fff;
-  max-width: 46rem;
+  display: block;
+  min-height: 340px;
+  background: var(--surface-2);
+  overflow: hidden;
 }
-.tpl-magazine .lead__title { font-size: clamp(1.8rem, 1.3rem + 2.4vw, 3.1rem); line-height: 1.05; }
-.tpl-magazine .lead__title a:hover { opacity: .85; }
-.tpl-magazine .lead__body .eyebrow { color: #fff; opacity: .8; }
-.tpl-magazine .lead__sub { margin-top: .8rem; font-size: 1.05rem; opacity: .88; max-width: 52ch; }
-.tpl-magazine .lead__body .meta { color: rgba(255, 255, 255, .78); margin-top: .9rem; }
+.tpl-magazine .mag-cover.card-style-flat .mag-cover__media {
+  border-radius: var(--radius-lg);
+}
+.tpl-magazine .mag-cover__media img,
+.tpl-magazine .mag-cover__media .media-svg {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: transform .45s var(--ease);
+}
+.tpl-magazine .mag-cover:hover .mag-cover__media img,
+.tpl-magazine .mag-cover:hover .mag-cover__media .media-svg {
+  transform: scale(1.025);
+}
+.tpl-magazine .mag-cover__blank {
+  display: block;
+  width: 100%;
+  height: 100%;
+  background: linear-gradient(135deg, var(--surface-2), var(--surface));
+}
+.tpl-magazine .mag-cover__body {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 1.5rem;
+  padding: clamp(1.5rem, 3.2vw, 2.75rem);
+}
+.tpl-magazine .mag-cover.card-style-flat .mag-cover__body {
+  padding-block: .5rem;
+  padding-right: 0;
+}
+.tpl-magazine .mag-cover__main {
+  display: flex;
+  flex-direction: column;
+  gap: .9rem;
+}
+.tpl-magazine .mag-cover__body .eyebrow {
+  margin-bottom: 0;
+  color: var(--accent);
+}
+.tpl-magazine .mag-cover__title {
+  font-size: clamp(1.7rem, 1.3rem + 1.65vw, 2.55rem);
+  line-height: 1.07;
+  letter-spacing: -.03em;
+  text-wrap: balance;
+}
+.tpl-magazine .mag-cover__title a {
+  transition: color .18s var(--ease);
+}
+.tpl-magazine .mag-cover__title a:hover {
+  color: var(--accent);
+}
+.tpl-magazine .mag-cover__sub {
+  color: var(--muted);
+  font-size: .98rem;
+  line-height: 1.66;
+  max-width: 48ch;
+}
+.tpl-magazine .mag-cover__footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  flex-wrap: wrap;
+  padding-top: 1.15rem;
+  border-top: 1px solid var(--border);
+}
+.tpl-magazine .mag-cover__footer .meta {
+  font-variant-numeric: tabular-nums;
+}
+.tpl-magazine .mag-cover__cta {
+  display: inline-flex;
+  align-items: center;
+  gap: .4rem;
+  font-size: .86rem;
+  font-weight: 600;
+  color: var(--accent);
+  white-space: nowrap;
+  transition: transform .18s var(--ease), color .18s var(--ease);
+}
+.tpl-magazine .mag-cover__cta:hover {
+  color: var(--accent-strong);
+  transform: translateX(2px);
+}
 
-.tpl-magazine .card-style-soft { background: transparent; border-top: 2px solid var(--text); border-radius: 0; box-shadow: none; }
-.tpl-magazine .card-style-soft:hover { transform: none; box-shadow: none; border-color: var(--text); }
-.tpl-magazine .card-style-soft .card__body { padding-inline: 1.4rem; }
-.tpl-magazine .card { border-radius: 0; }
-.tpl-magazine .card:hover { transform: none; box-shadow: none; }
-.tpl-magazine .card__media img { border-radius: 0; aspect-ratio: 4 / 3; }
-.tpl-magazine .card__title { font-size: 1.22rem; line-height: 1.2; }
-.tpl-magazine .card__title a:hover { color: var(--accent); }
-.tpl-magazine .card__excerpt { font-size: .9rem; }
+/* ---------- Faixa editorial de temas (zero pílulas) ---------- */
+.tpl-magazine .mag-topics {
+  display: flex;
+  align-items: baseline;
+  gap: 1rem 1.5rem;
+  flex-wrap: wrap;
+  margin-top: 1.75rem;
+  padding-block: .95rem;
+  border-top: 1px solid var(--border);
+  border-bottom: 1px solid var(--border);
+}
+.tpl-magazine .mag-topics[hidden] {
+  display: none !important;
+}
+.tpl-magazine .mag-topics__label {
+  font-size: .74rem;
+  text-transform: uppercase;
+  letter-spacing: .12em;
+  color: var(--muted);
+  font-weight: 600;
+  white-space: nowrap;
+}
+.tpl-magazine .mag-topics__list {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: .35rem .9rem;
+}
+.tpl-magazine .mag-topics__link {
+  font-size: .88rem;
+  font-weight: 500;
+  color: var(--text);
+  white-space: nowrap;
+  position: relative;
+  transition: color .18s var(--ease);
+}
+.tpl-magazine .mag-topics__link:hover {
+  color: var(--accent);
+}
+.tpl-magazine .mag-topics__link + .mag-topics__link::before {
+  content: "·";
+  color: var(--muted);
+  margin-right: .9rem;
+  opacity: .55;
+  pointer-events: none;
+}
 
-.tpl-magazine .section-head h2 { font-size: .95rem; letter-spacing: .16em; display: inline-flex; align-items: center; gap: .4rem; }
-.tpl-magazine .magazine__mark { display: inline-flex; color: var(--accent-2); }
-.tpl-magazine .magazine__mark .icon { width: .9em; height: .9em; }
+/* ---------- Cabeçalho de secção ---------- */
+.tpl-magazine .section-head {
+  margin: clamp(2.25rem, 4.5vw, 3.25rem) 0 1.65rem;
+}
+.tpl-magazine .section-head--rule {
+  border-top: 1px solid var(--text);
+  padding-top: 1rem;
+}
+.tpl-magazine .section-head h2 {
+  font-size: .92rem;
+  letter-spacing: .1em;
+  text-transform: uppercase;
+  font-weight: 650;
+}
+.tpl-magazine .section-head__meta {
+  font-variant-numeric: tabular-nums;
+  font-size: .78rem;
+}
 
-.tpl-magazine .post__title { font-size: clamp(2.1rem, 1.6rem + 2.4vw, 3.4rem); line-height: 1.02; }
-.tpl-magazine .post__hero img { border-radius: 0; }
-.tpl-magazine .prose h2 { border-top: 2px solid var(--text); padding-top: .8rem; }
+/* ---------- Nível 2: Destaque secundário horizontal ---------- */
+.tpl-magazine .mag-spotlight {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.25fr);
+  align-items: center;
+  gap: clamp(1.25rem, 3vw, 2.5rem);
+  margin-bottom: 2rem;
+  border-radius: var(--radius);
+  border: 1px solid transparent;
+  overflow: hidden;
+  transition: transform .2s var(--ease), box-shadow .2s var(--ease), border-color .2s var(--ease);
+}
+.tpl-magazine .mag-spotlight.card-style-soft {
+  background: var(--surface);
+  border-color: color-mix(in srgb, var(--border) 60%, transparent);
+}
+.tpl-magazine .mag-spotlight.card-style-bordered {
+  background: var(--bg);
+  border-color: var(--border);
+}
+.tpl-magazine .mag-spotlight.card-style-flat {
+  background: transparent;
+  border-radius: 0;
+  border-bottom: 1px solid var(--border);
+  padding-bottom: 1.75rem;
+}
+.tpl-magazine .mag-spotlight.card-style-soft:hover,
+.tpl-magazine .mag-spotlight.card-style-bordered:hover {
+  transform: translateY(-2px);
+  box-shadow: var(--shadow);
+  border-color: color-mix(in srgb, var(--text) 16%, var(--border));
+}
+.tpl-magazine .mag-spotlight__media {
+  display: block;
+  height: 100%;
+  background: var(--surface-2);
+  overflow: hidden;
+}
+.tpl-magazine .mag-spotlight.card-style-flat .mag-spotlight__media {
+  border-radius: var(--radius);
+}
+.tpl-magazine .mag-spotlight__media img,
+.tpl-magazine .mag-spotlight__media .media-svg {
+  width: 100%;
+  height: 100%;
+  aspect-ratio: 16 / 10;
+  object-fit: cover;
+  transition: transform .4s var(--ease);
+}
+.tpl-magazine .mag-spotlight:hover .mag-spotlight__media img,
+.tpl-magazine .mag-spotlight:hover .mag-spotlight__media .media-svg {
+  transform: scale(1.03);
+}
+.tpl-magazine .mag-spotlight__body {
+  display: flex;
+  flex-direction: column;
+  gap: .65rem;
+  padding: 1.5rem 1.75rem 1.5rem .25rem;
+}
+.tpl-magazine .mag-spotlight.card-style-flat .mag-spotlight__body {
+  padding: .25rem 0;
+}
+.tpl-magazine .mag-spotlight__top {
+  display: flex;
+  align-items: baseline;
+  gap: .65rem;
+}
+.tpl-magazine .mag-spotlight__top .eyebrow {
+  margin-bottom: 0;
+}
+.tpl-magazine .mag-spotlight__title {
+  font-size: clamp(1.3rem, 1.1rem + .85vw, 1.75rem);
+  line-height: 1.14;
+  letter-spacing: -.022em;
+  text-wrap: balance;
+}
+.tpl-magazine .mag-spotlight__title a:hover {
+  color: var(--accent);
+}
+.tpl-magazine .mag-spotlight__excerpt {
+  color: var(--muted);
+  font-size: .95rem;
+  line-height: 1.62;
+  max-width: 56ch;
+}
+.tpl-magazine .mag-spotlight .meta {
+  font-variant-numeric: tabular-nums;
+  margin-top: .25rem;
+}
 
-.tpl-magazine .footer { background: var(--footer-bg, var(--bg)); border-top: 2px solid var(--text); }
-.tpl-magazine .footer__title { text-transform: uppercase; letter-spacing: .1em; font-size: .85rem; }
+/* ---------- Índice numérico editorial ---------- */
+.tpl-magazine .mag-index {
+  font-family: var(--font-head);
+  font-variant-numeric: tabular-nums;
+  font-size: .82rem;
+  font-weight: 600;
+  color: var(--accent-2);
+  letter-spacing: .04em;
+}
+
+/* ---------- Nível 3: Grelha editorial de 3 colunas (banca) ---------- */
+.tpl-magazine .mag-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: clamp(1.25rem, 2.4vw, 1.85rem);
+}
+.tpl-magazine .mag-card {
+  border-radius: var(--radius);
+  transition: transform .18s var(--ease), box-shadow .18s var(--ease), border-color .18s var(--ease);
+}
+.tpl-magazine .mag-card:hover {
+  transform: translateY(-2px);
+}
+.tpl-magazine .mag-card.card-style-soft {
+  background: var(--surface);
+  border-color: color-mix(in srgb, var(--border) 60%, transparent);
+}
+.tpl-magazine .mag-card.card-style-bordered {
+  background: var(--bg);
+  border-color: var(--border);
+}
+.tpl-magazine .mag-card.card-style-flat {
+  background: transparent;
+  border-radius: 0;
+  border-top: 1px solid var(--border);
+  padding-top: 1rem;
+  box-shadow: none;
+}
+.tpl-magazine .mag-card.card-style-flat:hover {
+  transform: none;
+  box-shadow: none;
+  border-top-color: var(--text);
+}
+.tpl-magazine .mag-card.card-style-flat .card__media {
+  border-radius: var(--radius);
+}
+.tpl-magazine .mag-card.card-style-flat .card__body {
+  padding-inline: 0;
+  padding-bottom: .25rem;
+}
+.tpl-magazine .mag-card .card__media img,
+.tpl-magazine .mag-card .card__media .media-svg {
+  aspect-ratio: 16 / 10;
+  transition: transform .35s var(--ease);
+}
+.tpl-magazine .mag-card:hover .card__media img,
+.tpl-magazine .mag-card:hover .card__media .media-svg {
+  transform: scale(1.03);
+}
+.tpl-magazine .mag-card__kicker {
+  display: flex;
+  align-items: baseline;
+  gap: .55rem;
+}
+.tpl-magazine .mag-card__kicker .eyebrow {
+  margin-bottom: 0;
+}
+.tpl-magazine .mag-card .card__title {
+  font-size: 1.2rem;
+  line-height: 1.22;
+  letter-spacing: -.02em;
+  text-wrap: balance;
+}
+.tpl-magazine .mag-card .card__excerpt {
+  font-size: .92rem;
+  line-height: 1.58;
+}
+.tpl-magazine .mag-card .meta {
+  font-variant-numeric: tabular-nums;
+  margin-top: auto;
+  padding-top: .45rem;
+  border-top: 1px solid color-mix(in srgb, var(--border) 65%, transparent);
+}
+
+/* ---------- Vista de artigo ---------- */
+.tpl-magazine .post__head {
+  padding-bottom: 1.75rem;
+  border-bottom: 1px solid var(--border);
+}
+.tpl-magazine .post__title {
+  font-size: clamp(2.1rem, 1.55rem + 2.4vw, 3.4rem);
+  line-height: 1.04;
+  letter-spacing: -.032em;
+  text-wrap: balance;
+}
+.tpl-magazine .post__hero img,
+.tpl-magazine .post__hero .media-svg {
+  border-radius: var(--radius-lg);
+}
+.tpl-magazine .prose > p:first-of-type::first-letter {
+  font-family: var(--font-head);
+  font-size: 3.1em;
+  font-weight: 650;
+  line-height: .84;
+  float: left;
+  margin: .08em .18em 0 0;
+  color: var(--text);
+}
+.tpl-magazine .prose h2 {
+  border-top: 1px solid var(--border);
+  padding-top: 1.1rem;
+}
+.tpl-magazine .prose blockquote {
+  border-left: 0;
+  border-top: 1px solid var(--border);
+  border-bottom: 1px solid var(--border);
+  padding: 1.35rem 0;
+  margin: 2.25rem 0;
+  font-style: italic;
+  font-size: 1.24rem;
+  line-height: 1.48;
+  text-wrap: balance;
+}
+
+/* ---------- Rodapé ---------- */
+.tpl-magazine .footer {
+  background: var(--footer-bg, var(--surface));
+  border-top: 1px solid var(--border);
+}
+
+/* ---------- Responsivo ---------- */
+@media (max-width: 960px) {
+  .tpl-magazine .mag-cover,
+  .tpl-magazine .mag-spotlight {
+    grid-template-columns: 1fr;
+    gap: 0;
+  }
+  .tpl-magazine .mag-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .tpl-magazine .mag-cover__media {
+    min-height: 0;
+    aspect-ratio: 16 / 10;
+  }
+  .tpl-magazine .mag-spotlight__body {
+    padding: 1.35rem 1.4rem 1.5rem;
+  }
+  .tpl-magazine .mag-spotlight.card-style-flat .mag-spotlight__body {
+    padding: 1rem 0 0;
+  }
+}
+
+@media (max-width: 640px) {
+  .tpl-magazine .mag-grid {
+    grid-template-columns: 1fr;
+  }
+  .tpl-magazine .prose > p:first-of-type::first-letter {
+    font-size: 2.5em;
+  }
+}

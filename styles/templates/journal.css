@@ -1,61 +1,335 @@
 /* =========================================================
-   JOURNAL — leitura calma, coluna estreita e datas à margem
+   JOURNAL — caderno literário e ensaio:
+   leitura calma com datas de calendário à margem esquerda,
+   coluna de prosa generosa e miniatura lateral de apoio
    ========================================================= */
 
-.tpl-journal { --wrap: 900px; --measure: 40rem; --measure-hero: 52rem; }
+.tpl-journal { --measure: 42rem; --measure-hero: 56rem; }
 
-.tpl-journal .nav { background: var(--nav-surface, var(--bg)); backdrop-filter: none; border-bottom: 1px solid var(--border); }
-.tpl-journal .nav__menu { gap: 1.2rem; }
-.tpl-journal .brand__name { font-weight: 500; letter-spacing: -.02em; }
-
-.tpl-journal .hero--plain .hero__inner { text-align: center; margin-inline: auto; padding-block: 3.5rem 1.5rem; }
-.tpl-journal .hero--plain .hero__title { font-size: clamp(1.9rem, 1.5rem + 1.6vw, 2.8rem); max-width: 30ch; margin-inline: auto; }
-.tpl-journal .hero--plain .hero__sub { margin-inline: auto; font-size: 1rem; }
-.tpl-journal .hero--plain .hero__actions { justify-content: center; }
-
-.tpl-journal .journal { margin-top: 2rem; border-top: 1px solid var(--text); }
-.tpl-journal .entry {
-  display: grid;
-  grid-template-columns: 5rem 1fr auto;
-  gap: 1.75rem;
-  padding: 2.25rem 0;
+/* ---------- Navegação ---------- */
+.tpl-journal .nav:not(.nav--floating):not(.nav--minimal) {
   border-bottom: 1px solid var(--border);
-  align-items: start;
 }
-.tpl-journal .entry__date {
+.tpl-journal .brand__name {
+  font-weight: 550;
+  letter-spacing: -.02em;
+}
+
+/* ---------- Cabeçalho (hero) ---------- */
+.tpl-journal .hero__eyebrow {
+  color: var(--accent-2);
+  opacity: 1;
+  font-weight: 600;
+}
+.tpl-journal .hero--image .hero__eyebrow {
+  color: rgba(255, 255, 255, .86);
+}
+.tpl-journal .hero__title {
+  letter-spacing: -.028em;
+  text-wrap: balance;
+}
+
+/* ---------- Ornamento e cabeçalho de secção ---------- */
+.tpl-journal .listing {
+  padding-bottom: 1.5rem;
+}
+.tpl-journal .journal-section {
+  margin-top: clamp(1.75rem, 3.8vw, 2.75rem);
+}
+.tpl-journal .journal-ornament {
+  width: 100%;
+  height: 1rem;
+  margin-bottom: 1.5rem;
+  opacity: .55;
+}
+.tpl-journal .journal-ornament svg {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+.tpl-journal .journal-section .section-head {
+  margin-top: 0;
+  margin-bottom: 1.5rem;
+  padding-bottom: .9rem;
+  border-bottom: 1px solid var(--text);
+}
+.tpl-journal .journal-section__heading {
+  display: inline-flex;
+  align-items: baseline;
+  gap: .6rem;
+}
+.tpl-journal .journal-section .section-head h2 {
+  font-size: var(--step-1);
+  letter-spacing: -.015em;
+}
+.tpl-journal .journal-section__count {
+  font-variant-numeric: tabular-nums;
+  font-size: .82rem;
+  color: var(--muted);
+}
+
+/* ---------- Entradas literárias com data à margem ---------- */
+.tpl-journal .journal-stream {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: clamp(1rem, 2.2vw, 1.45rem);
+}
+.tpl-journal .journal-entry {
+  display: grid;
+  grid-template-columns: 5.5rem minmax(0, 1fr) 164px;
+  gap: clamp(1.1rem, 2.6vw, 2rem);
+  align-items: start;
+  padding: clamp(1.25rem, 2.8vw, 1.85rem);
+  border-radius: var(--radius-lg);
+  border: 1px solid transparent;
+  transition: transform .2s var(--ease), box-shadow .2s var(--ease), border-color .2s var(--ease);
+}
+.tpl-journal .journal-entry--no-media {
+  grid-template-columns: 5.5rem minmax(0, 1fr);
+}
+.tpl-journal .journal-entry.card-style-soft {
+  background: var(--surface);
+  border-color: color-mix(in srgb, var(--border) 62%, transparent);
+}
+.tpl-journal .journal-entry.card-style-bordered {
+  background: var(--bg);
+  border-color: var(--border);
+}
+.tpl-journal .journal-entry.card-style-flat {
+  background: transparent;
+  border-radius: 0;
+  padding: clamp(1.4rem, 3vw, 2.1rem) 0;
+  border-bottom: 1px solid var(--border);
+  box-shadow: none;
+}
+.tpl-journal .journal-entry:not(.card-style-flat):hover {
+  transform: translateY(-2px);
+  box-shadow: var(--shadow);
+  border-color: color-mix(in srgb, var(--text) 16%, var(--border));
+}
+.tpl-journal .journal-entry.card-style-flat:hover {
+  border-bottom-color: var(--text);
+}
+
+/* Destaque subtil da última publicação */
+.tpl-journal .journal-entry--lead {
+  grid-template-columns: 5.5rem minmax(0, 1fr) 216px;
+}
+.tpl-journal .journal-entry--lead.journal-entry--no-media {
+  grid-template-columns: 5.5rem minmax(0, 1fr);
+}
+.tpl-journal .journal-entry--lead.card-style-soft {
+  background: color-mix(in srgb, var(--accent) 4%, var(--surface));
+  border-color: color-mix(in srgb, var(--accent) 26%, var(--border));
+}
+.tpl-journal .journal-entry--lead.card-style-bordered {
+  border-color: color-mix(in srgb, var(--accent) 38%, var(--border));
+}
+.tpl-journal .journal-entry--lead.card-style-flat {
+  padding: clamp(1.65rem, 3.4vw, 2.35rem) 0;
+  border-bottom-color: color-mix(in srgb, var(--accent) 36%, var(--border));
+}
+.tpl-journal .journal-entry--lead .journal-entry__date {
+  border-right-color: color-mix(in srgb, var(--accent) 40%, var(--border));
+}
+.tpl-journal .journal-entry--lead .journal-entry__day {
+  color: var(--accent);
+}
+.tpl-journal .journal-entry--lead .journal-entry__title {
+  font-size: clamp(1.48rem, 1.24rem + .95vw, 1.98rem);
+  line-height: 1.12;
+}
+
+/* Margem da data */
+.tpl-journal .journal-entry__date {
   display: flex;
   flex-direction: column;
-  line-height: 1.1;
+  padding-right: 1rem;
+  border-right: 1px solid var(--border);
+  line-height: 1.12;
   color: var(--muted);
-  padding-top: .2rem;
+  font-variant-numeric: tabular-nums;
 }
-.tpl-journal .entry__day { font-family: var(--font-head); font-size: 1.45rem; color: var(--text); }
-.tpl-journal .entry__month { font-size: .74rem; text-transform: uppercase; letter-spacing: .1em; margin-top: .15rem; color: var(--accent-2); }
-.tpl-journal .journal__mark { margin: 1.5rem 0 0; height: 1.5rem; }
-.tpl-journal .journal__mark svg { width: 100%; height: 100%; display: block; }
-.tpl-journal .entry__year { font-size: .7rem; opacity: .7; }
-.tpl-journal .entry__title { font-size: clamp(1.25rem, 1.1rem + .7vw, 1.6rem); letter-spacing: -.02em; }
-.tpl-journal .entry__title a:hover { color: var(--accent); }
-.tpl-journal .entry__excerpt { color: var(--muted); font-size: .95rem; margin-top: .55rem; }
-.tpl-journal .entry__body .meta { margin-top: .6rem; }
-.tpl-journal .entry__thumb { display: block; width: 130px; border-radius: var(--radius); overflow: hidden; }
-.tpl-journal .entry__thumb img { width: 100%; aspect-ratio: 4 / 3; object-fit: cover; transition: transform .6s var(--ease); }
-.tpl-journal .entry__thumb:hover img { transform: scale(1.04); }
+.tpl-journal .journal-entry__day {
+  font-family: var(--font-head);
+  font-size: clamp(1.55rem, 1.3rem + .9vw, 2.05rem);
+  font-weight: 600;
+  letter-spacing: -.03em;
+  color: var(--text);
+}
+.tpl-journal .journal-entry__month {
+  margin-top: .25rem;
+  font-size: .74rem;
+  text-transform: uppercase;
+  letter-spacing: .12em;
+  color: var(--accent-2);
+  font-weight: 600;
+}
+.tpl-journal .journal-entry__year {
+  margin-top: .15rem;
+  font-size: .72rem;
+  opacity: .72;
+}
 
-.tpl-journal .post__head { text-align: center; }
-.tpl-journal .post__head .post-info { justify-content: center; }
-.tpl-journal .post__title { font-size: clamp(1.9rem, 1.5rem + 1.8vw, 2.9rem); letter-spacing: -.025em; }
-.tpl-journal .post__hero img { border-radius: var(--radius); }
-.tpl-journal .prose { font-size: 1.06rem; }
-.tpl-journal .prose h2, .tpl-journal .prose h3 { text-align: center; }
-.tpl-journal .share { justify-content: center; }
-.tpl-journal .tag-list { justify-content: center; }
-.tpl-journal .footer { background: var(--footer-bg, var(--bg)); }
+/* Coluna central de ensaio */
+.tpl-journal .journal-entry__body {
+  display: flex;
+  flex-direction: column;
+  gap: .55rem;
+  min-width: 0;
+}
+.tpl-journal .journal-entry__body .eyebrow {
+  margin-bottom: 0;
+  color: var(--accent);
+}
+.tpl-journal .journal-entry__title {
+  font-size: clamp(1.28rem, 1.12rem + .75vw, 1.68rem);
+  line-height: 1.15;
+  letter-spacing: -.024em;
+  text-wrap: balance;
+}
+.tpl-journal .journal-entry__title a {
+  transition: color .18s var(--ease);
+}
+.tpl-journal .journal-entry__title a:hover {
+  color: var(--accent);
+}
+.tpl-journal .journal-entry__excerpt {
+  color: var(--muted);
+  font-size: .96rem;
+  line-height: 1.68;
+  max-width: 58ch;
+}
+.tpl-journal .journal-entry__foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: .75rem 1.25rem;
+  flex-wrap: wrap;
+  margin-top: .35rem;
+  font-variant-numeric: tabular-nums;
+}
+.tpl-journal .journal-entry__meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: .25rem;
+}
+.tpl-journal .journal-entry__more {
+  display: inline-flex;
+  align-items: center;
+  gap: .35rem;
+  font-size: .84rem;
+  font-weight: 600;
+  color: var(--accent);
+  white-space: nowrap;
+  transition: transform .18s var(--ease), color .18s var(--ease);
+}
+.tpl-journal .journal-entry:hover .journal-entry__more {
+  color: var(--accent-strong);
+  transform: translateX(2px);
+}
 
-@media (max-width: 760px) {
-  .tpl-journal .entry { grid-template-columns: 1fr; gap: .75rem; }
-  .tpl-journal .entry__date { flex-direction: row; gap: .5rem; align-items: baseline; }
-  .tpl-journal .entry__date span { font-size: .8rem; }
-  .tpl-journal .entry__day { font-size: .95rem; }
-  .tpl-journal .entry__thumb { display: none; }
+/* Miniatura lateral de apoio (aceita raster e SVG) */
+.tpl-journal .journal-entry__thumb {
+  display: block;
+  width: 100%;
+  border-radius: var(--radius);
+  border: 1px solid color-mix(in srgb, var(--border) 65%, transparent);
+  background: var(--surface-2);
+  overflow: hidden;
+}
+.tpl-journal .journal-entry__thumb img,
+.tpl-journal .journal-entry__thumb .media-svg {
+  width: 100%;
+  height: auto;
+  aspect-ratio: 4 / 3;
+  object-fit: cover;
+  display: block;
+  transition: transform .42s var(--ease);
+}
+.tpl-journal .journal-entry:hover .journal-entry__thumb img,
+.tpl-journal .journal-entry:hover .journal-entry__thumb .media-svg {
+  transform: scale(1.03);
+}
+
+/* ---------- Vista de artigo e página ---------- */
+.tpl-journal .post__head {
+  text-align: center;
+  padding-bottom: 1.75rem;
+  border-bottom: 1px solid var(--border);
+}
+.tpl-journal .post__head .post-info {
+  justify-content: center;
+}
+.tpl-journal .post__title {
+  font-size: clamp(2rem, 1.55rem + 2vw, 3.05rem);
+  letter-spacing: -.028em;
+  text-wrap: balance;
+}
+.tpl-journal .post__hero img,
+.tpl-journal .post__hero .media-svg {
+  border-radius: var(--radius-lg);
+}
+.tpl-journal .prose {
+  font-size: 1.07rem;
+  line-height: 1.8;
+}
+.tpl-journal .prose blockquote {
+  border-left: 0;
+  border-top: 1px solid var(--border);
+  border-bottom: 1px solid var(--border);
+  padding: 1.4rem 0;
+  margin: 2.25rem 0;
+  text-align: center;
+  font-style: italic;
+  font-size: 1.22rem;
+  line-height: 1.52;
+  text-wrap: balance;
+}
+.tpl-journal .share {
+  justify-content: center;
+}
+.tpl-journal .tag-list {
+  justify-content: center;
+}
+
+/* ---------- Rodapé ---------- */
+.tpl-journal .footer {
+  background: var(--footer-bg, var(--surface));
+  border-top: 1px solid var(--border);
+}
+
+/* ---------- Responsivo ---------- */
+@media (max-width: 780px) {
+  .tpl-journal .journal-entry,
+  .tpl-journal .journal-entry--lead,
+  .tpl-journal .journal-entry--no-media,
+  .tpl-journal .journal-entry--lead.journal-entry--no-media {
+    grid-template-columns: 1fr;
+    gap: .95rem;
+  }
+  .tpl-journal .journal-entry__date {
+    flex-direction: row;
+    align-items: baseline;
+    gap: .45rem;
+    padding-right: 0;
+    padding-bottom: .65rem;
+    border-right: 0;
+    border-bottom: 1px solid var(--border);
+  }
+  .tpl-journal .journal-entry__day {
+    font-size: 1.1rem;
+  }
+  .tpl-journal .journal-entry__month,
+  .tpl-journal .journal-entry__year {
+    margin-top: 0;
+  }
+  .tpl-journal .journal-entry__thumb {
+    order: -1;
+  }
+  .tpl-journal .journal-entry__thumb img,
+  .tpl-journal .journal-entry__thumb .media-svg {
+    aspect-ratio: 16 / 10;
+  }
 }

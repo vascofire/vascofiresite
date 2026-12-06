@@ -1,32 +1,118 @@
+{%- assign t = site.data.theme -%}
+{%- assign s = site.data.settings -%}
 {%- assign ui = site.data.ui -%}
 {%- assign posts = paginator.posts | default: site.posts -%}
+{%- assign is_first_page = true -%}
+{%- if paginator.page and paginator.page > 1 -%}{%- assign is_first_page = false -%}{%- endif -%}
+{%- assign ledger_offset = 0 -%}
+{%- if is_first_page -%}{%- assign ledger_offset = 2 -%}{%- endif -%}
 
 {%- if posts.size == 0 -%}
   <p class="empty">{{ ui.empty }}</p>
 {%- else -%}
 
-  <div class="studio-intro">
-    <svg class="studio-intro__mark" viewBox="0 0 120 120" aria-hidden="true" focusable="false">
-      <circle cx="60" cy="60" r="52" fill="none" stroke="var(--accent)" stroke-width="1.5"/>
-      <circle cx="60" cy="60" r="34" fill="none" stroke="var(--accent-2)" stroke-width="1.5"/>
-      <circle cx="60" cy="60" r="6" fill="var(--accent)"/>
-    </svg>
-    <p class="eyebrow">{{ ui.latest }}</p>
-    <h2 class="studio-intro__title">Um arquivo vivo de<br>ideias e projetos.</h2>
-    <p class="studio-intro__count">{{ site.posts.size }} artigos publicados</p>
-  </div>
+  <header class="studio-head">
+    <div class="studio-head__copy">
+      <p class="eyebrow">{{ ui.latest }}</p>
+      <h2 class="studio-head__title">{{ s.tagline | default: s.description | default: s.title }}</h2>
+    </div>
+    <div class="studio-head__aside">
+      <svg class="studio-head__mark" viewBox="0 0 120 120" aria-hidden="true" focusable="false">
+        <circle class="studio-ring-outer" cx="60" cy="60" r="50" fill="none" stroke="var(--accent)" stroke-width="1.5" stroke-dasharray="10 6"/>
+        <circle class="studio-ring-inner" cx="60" cy="60" r="30" fill="none" stroke="var(--accent-2)" stroke-width="1.5"/>
+        <circle cx="60" cy="60" r="5" fill="var(--accent)"/>
+      </svg>
+      <div class="studio-head__meta">
+        <span class="studio-head__count">{{ posts.size }}</span>
+        <a class="section-head__link" href="{{ '/tags/' | relative_url }}">{{ ui.all_posts }} <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
+      </div>
+    </div>
+  </header>
 
-  <ol class="index-list" id="artigos">
-    {%- for post in posts -%}
-    <li class="index-row">
-      <span class="index-row__num">{{ forloop.index | prepend: "0" | slice: -2, 2 }}</span>
-      <a class="index-row__title" href="{{ post.url | relative_url }}">{{ post.title }}</a>
-      <span class="index-row__tags">{{ post.tags | join: " / " }}</span>
-      <span class="index-row__date">{% include date.html date=post.date %}</span>
-      {%- if post.image and post.image != "" -%}
-      <span class="index-row__thumb" aria-hidden="true"><img src="{{ post.image | relative_url }}" alt="" loading="lazy" width="240" height="160"></span>
-      {%- endif -%}
-    </li>
+  {%- if is_first_page -%}
+  <section class="studio-duo" aria-label="{{ ui.featured }}">
+    {%- for post in posts limit: 2 -%}
+      {%- assign post_author = post.author -%}
+      {%- if post_author == nil or post_author == "" -%}{%- assign post_author = s.author -%}{%- endif -%}
+      {%- assign post_alt = post.caption | default: post.title -%}
+      {%- assign has_media = false -%}
+      {%- if post.image_svg and post.image_svg != "" -%}{%- assign has_media = true -%}{%- endif -%}
+      {%- if post.image and post.image != "" -%}{%- assign has_media = true -%}{%- endif -%}
+      <article class="studio-case card-style-{{ t.card_style | default: 'soft' }}">
+        <div class="studio-case__spec">
+          <span class="studio-index" aria-hidden="true">{{ forloop.index | prepend: "0" | slice: -2, 2 }}</span>
+          <div class="studio-case__tags">
+            {%- if post.tags.size > 0 -%}
+              <span class="eyebrow" data-tag-item{% unless t.show_tags %} hidden{% endunless %}>{{ post.tags | first }}</span>
+            {%- endif -%}
+            <span class="meta" data-reading-time{% unless t.show_reading_time %} hidden{% endunless %}>{% include reading-time.html content=post.content %} {{ ui.read_time }}</span>
+          </div>
+        </div>
+
+        <div class="studio-case__copy">
+          <h3 class="studio-case__title"><a href="{{ post.url | relative_url }}">{{ post.title }}</a></h3>
+          <p class="studio-case__excerpt">{{ post.excerpt | strip_html | normalize_whitespace | truncatewords: 24 }}</p>
+        </div>
+
+        {%- if has_media -%}
+        <a class="studio-case__media" href="{{ post.url | relative_url }}" tabindex="-1" aria-hidden="true">
+          {%- if post.image_svg and post.image_svg != "" -%}
+            {%- include media.html svg=post.image_svg src=post.image alt=post_alt loading="eager" width="1000" height="560" -%}
+          {%- elsif post.image and post.image != "" -%}
+            {%- include media.html src=post.image alt=post_alt loading="eager" width="1000" height="560" -%}
+          {%- endif -%}
+        </a>
+        {%- endif -%}
+
+        <div class="studio-case__foot meta">
+          <div class="studio-case__byline">
+            <time datetime="{{ post.date | date_to_xmlschema }}">{% include date.html date=post.date %}</time>
+            {%- if post_author and post_author != "" -%}
+            <span data-author-info{% unless t.show_author %} hidden{% endunless %}> · {{ post_author }}</span>
+            {%- endif -%}
+          </div>
+          <a class="studio-case__cta" href="{{ post.url | relative_url }}">{{ ui.read_more }} <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
+        </div>
+      </article>
     {%- endfor -%}
-  </ol>
+  </section>
+  {%- endif -%}
+
+  {%- assign rest_count = posts.size | minus: ledger_offset -%}
+  {%- if rest_count > 0 -%}
+  <section class="studio-archive" id="artigos" aria-label="{{ ui.latest }}">
+    <ol class="studio-ledger">
+      {%- for post in posts offset: ledger_offset -%}
+        {%- assign row_num = forloop.index | plus: ledger_offset -%}
+        {%- assign post_author = post.author -%}
+        {%- if post_author == nil or post_author == "" -%}{%- assign post_author = s.author -%}{%- endif -%}
+        {%- assign post_alt = post.caption | default: post.title -%}
+        <li class="studio-row">
+          <span class="studio-index studio-row__num" aria-hidden="true">{{ row_num | prepend: "0" | slice: -2, 2 }}</span>
+          <div class="studio-row__main">
+            <a class="studio-row__title" href="{{ post.url | relative_url }}">{{ post.title }}</a>
+            {%- if post_author and post_author != "" -%}
+            <span class="studio-row__author meta" data-author-info{% unless t.show_author %} hidden{% endunless %}>{{ post_author }}</span>
+            {%- endif -%}
+          </div>
+          <span class="studio-row__tags" data-tag-item{% unless t.show_tags %} hidden{% endunless %}>{{ post.tags | first }}</span>
+          <div class="studio-row__meta meta">
+            <time datetime="{{ post.date | date_to_xmlschema }}">{% include date.html date=post.date %}</time>
+            <span data-reading-time{% unless t.show_reading_time %} hidden{% endunless %}> · {% include reading-time.html content=post.content %} {{ ui.read_time }}</span>
+          </div>
+          {%- if post.image_svg and post.image_svg != "" -%}
+          <span class="studio-row__thumb" aria-hidden="true">
+            {%- include media.html svg=post.image_svg src=post.image alt=post_alt loading="lazy" width="260" height="170" decorative=true -%}
+          </span>
+          {%- elsif post.image and post.image != "" -%}
+          <span class="studio-row__thumb" aria-hidden="true">
+            {%- include media.html src=post.image alt=post_alt loading="lazy" width="260" height="170" decorative=true -%}
+          </span>
+          {%- endif -%}
+        </li>
+      {%- endfor -%}
+    </ol>
+  </section>
+  {%- endif -%}
+
 {%- endif -%}

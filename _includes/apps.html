@@ -33,9 +33,13 @@
           {%- assign href = item.url | relative_url -%}
         {%- endif -%}
       <article class="card card-style-{{ t.card_style | default: 'soft' }}" data-categoria-slug="{{ item.categoria | slugify }}" data-tipo="{{ item.tipo | default: 'web' }}">
-        {%- if item.image and item.image != "" -%}
+        {%- if item.image_svg and item.image_svg != "" -%}
         <a class="card__media" href="{{ href }}"{% if is_download %} target="_blank" rel="noopener"{% endif %} tabindex="-1" aria-hidden="true">
-          <img src="{{ item.image | relative_url }}" alt="{{ item.title | escape }}" loading="lazy" width="800" height="500">
+          {%- include media.html svg=item.image_svg src=item.image alt=item.title width="800" height="500" loading="lazy" -%}
+        </a>
+        {%- elsif item.image and item.image != "" -%}
+        <a class="card__media" href="{{ href }}"{% if is_download %} target="_blank" rel="noopener"{% endif %} tabindex="-1" aria-hidden="true">
+          {%- include media.html src=item.image alt=item.title width="800" height="500" loading="lazy" -%}
         </a>
         {%- endif -%}
         <div class="card__body">

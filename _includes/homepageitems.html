@@ -4,9 +4,13 @@
 <div class="grid grid--3">
   {%- for item in items -%}
   <article class="card card-style-{{ site.data.theme.card_style | default: 'soft' }}">
-    {%- if item.image and item.image != "" -%}
+    {%- if item.image_svg and item.image_svg != "" -%}
     <a class="card__media" href="{{ item.url | relative_url }}" tabindex="-1" aria-hidden="true">
-      <img src="{{ item.image | relative_url }}" alt="{{ item.title | escape }}" loading="lazy" width="800" height="500">
+      {%- include media.html svg=item.image_svg src=item.image alt=item.title width="800" height="500" loading="lazy" -%}
+    </a>
+    {%- elsif item.image and item.image != "" -%}
+    <a class="card__media" href="{{ item.url | relative_url }}" tabindex="-1" aria-hidden="true">
+      {%- include media.html src=item.image alt=item.title width="800" height="500" loading="lazy" -%}
     </a>
     {%- endif -%}
     <div class="card__body">

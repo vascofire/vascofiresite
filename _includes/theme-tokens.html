@@ -18,9 +18,17 @@
 {%- assign accent_2_on_dark = dark.accent_2_on | default: dark.accent_on -%}
 {%- if t.accent and t.accent != "" -%}
   {%- assign accent_light = t.accent -%}
-  {%- assign accent_light_strong = t.accent -%}
+  {%- assign accent_light_strong = "color-mix(in srgb, " | append: t.accent | append: " 84%, " | append: light.text | append: ")" -%}
   {%- assign accent_dark = t.accent -%}
-  {%- assign accent_dark_strong = t.accent -%}
+  {%- assign accent_dark_strong = "color-mix(in srgb, " | append: t.accent | append: " 84%, " | append: dark.text | append: ")" -%}
+  {%- unless light.accent_2 -%}
+    {%- assign accent_2_light = accent_light -%}
+    {%- assign accent_2_light_strong = accent_light_strong -%}
+  {%- endunless -%}
+  {%- unless dark.accent_2 -%}
+    {%- assign accent_2_dark = accent_dark -%}
+    {%- assign accent_2_dark_strong = accent_dark_strong -%}
+  {%- endunless -%}
 {%- endif -%}
 
 {%- assign bg_light = light.bg -%}
@@ -40,20 +48,25 @@
 {%- assign code_bg_dark = dark.code_bg -%}
 
 {%- comment -%}
-  Paleta "Personalizar" (Definições › Tema e aspeto): o fundo, o texto e o
-  destaque são os escolhidos no gestor. As superfícies, o texto suave e as
-  bordas derivam-se dessas três cores, para o conjunto continuar coerente e
-  legível; uma cor deixada vazia usa a paleta neutra de reserva. Como as
-  cores são as mesmas no modo claro e no escuro, o modo não as altera.
+  Paleta "Personalizar" (Definições › Tema e aspeto): aplica o fundo principal,
+  o fundo secundário, superfícies, texto, bordas e destaques escolhidos no
+  gestor; os campos deixados vazios derivam automaticamente para manter
+  contraste e coerência em modo claro e escuro.
 {%- endcomment -%}
 {%- if pal_key == "personalizar" -%}
   {%- assign c_bg = t.custom_bg | default: "" -%}
   {%- assign c_surface = t.custom_surface | default: "" -%}
+  {%- assign c_surface_2 = t.custom_surface_2 | default: "" -%}
   {%- assign c_text = t.custom_text | default: "" -%}
+  {%- assign c_muted = t.custom_muted | default: "" -%}
+  {%- assign c_border = t.custom_border | default: "" -%}
   {%- assign c_accent = t.custom_accent | default: "" -%}
   {%- assign c_on = t.custom_accent_on | default: "" -%}
+  {%- assign c_accent_2 = t.custom_accent_2 | default: "" -%}
+  {%- assign c_bg_dark = t.custom_bg_dark | default: "" -%}
+  {%- assign c_surface_dark = t.custom_surface_dark | default: "" -%}
+  {%- assign c_text_dark = t.custom_text_dark | default: "" -%}
 
-  {%- comment -%} Modo claro: as cores escolhidas no gestor. {%- endcomment -%}
   {%- if c_bg != "" -%}
     {%- assign bg_light = c_bg -%}
   {%- endif -%}
@@ -63,35 +76,68 @@
   {%- if c_surface != "" -%}
     {%- assign surface_light = c_surface -%}
   {%- else -%}
-    {%- assign surface_light = "color-mix(in srgb, " | append: bg_light | append: " 94%, " | append: text_light | append: ")" -%}
+    {%- assign surface_light = "color-mix(in srgb, " | append: bg_light | append: " 93%, " | append: text_light | append: ")" -%}
   {%- endif -%}
-  {%- assign surface_2_light = "color-mix(in srgb, " | append: surface_light | append: " 88%, " | append: text_light | append: ")" -%}
-  {%- assign muted_light = "color-mix(in srgb, " | append: text_light | append: " 62%, " | append: bg_light | append: ")" -%}
-  {%- assign border_light = "color-mix(in srgb, " | append: text_light | append: " 15%, " | append: bg_light | append: ")" -%}
+  {%- if c_surface_2 != "" -%}
+    {%- assign surface_2_light = c_surface_2 -%}
+  {%- else -%}
+    {%- assign surface_2_light = "color-mix(in srgb, " | append: surface_light | append: " 88%, " | append: text_light | append: ")" -%}
+  {%- endif -%}
+  {%- if c_muted != "" -%}
+    {%- assign muted_light = c_muted -%}
+  {%- else -%}
+    {%- assign muted_light = "color-mix(in srgb, " | append: text_light | append: " 62%, " | append: bg_light | append: ")" -%}
+  {%- endif -%}
+  {%- if c_border != "" -%}
+    {%- assign border_light = c_border -%}
+  {%- else -%}
+    {%- assign border_light = "color-mix(in srgb, " | append: text_light | append: " 16%, " | append: bg_light | append: ")" -%}
+  {%- endif -%}
   {%- assign code_bg_light = surface_light -%}
 
-  {%- comment -%}
-    Modo escuro: uma escala neutra de preto e cinza, equilibrada, com os
-    mesmos destaques do modo claro. O fundo claro escolhido não se aplica aqui.
-  {%- endcomment -%}
-  {%- assign bg_dark = "#0b0d10" -%}
-  {%- assign surface_dark = "#12151a" -%}
-  {%- assign surface_2_dark = "#1a1e25" -%}
-  {%- assign text_dark = "#e8ecf2" -%}
-  {%- assign muted_dark = "#98a1ad" -%}
-  {%- assign border_dark = "#242931" -%}
-  {%- assign code_bg_dark = "#0f1216" -%}
+  {%- if c_bg_dark != "" -%}
+    {%- assign bg_dark = c_bg_dark -%}
+  {%- else -%}
+    {%- assign bg_dark = "#0b0d10" -%}
+  {%- endif -%}
+  {%- if c_text_dark != "" -%}
+    {%- assign text_dark = c_text_dark -%}
+  {%- else -%}
+    {%- assign text_dark = "#e8ecf2" -%}
+  {%- endif -%}
+  {%- if c_surface_dark != "" -%}
+    {%- assign surface_dark = c_surface_dark -%}
+  {%- else -%}
+    {%- assign surface_dark = "color-mix(in srgb, " | append: bg_dark | append: " 92%, " | append: text_dark | append: ")" -%}
+  {%- endif -%}
+  {%- assign surface_2_dark = "color-mix(in srgb, " | append: surface_dark | append: " 88%, " | append: text_dark | append: ")" -%}
+  {%- assign muted_dark = "color-mix(in srgb, " | append: text_dark | append: " 64%, " | append: bg_dark | append: ")" -%}
+  {%- assign border_dark = "color-mix(in srgb, " | append: text_dark | append: " 16%, " | append: bg_dark | append: ")" -%}
+  {%- assign code_bg_dark = surface_dark -%}
 
   {%- if c_accent != "" -%}
     {%- assign accent_light = c_accent -%}
-    {%- assign accent_light_strong = c_accent -%}
+    {%- assign accent_light_strong = "color-mix(in srgb, " | append: c_accent | append: " 84%, " | append: text_light | append: ")" -%}
     {%- assign accent_dark = c_accent -%}
-    {%- assign accent_dark_strong = c_accent -%}
+    {%- assign accent_dark_strong = "color-mix(in srgb, " | append: c_accent | append: " 84%, " | append: text_dark | append: ")" -%}
   {%- endif -%}
   {%- if c_on != "" -%}
     {%- assign accent_on_light = c_on -%}
     {%- assign accent_on_dark = c_on -%}
   {%- endif -%}
+  {%- if c_accent_2 != "" -%}
+    {%- assign accent_2_light = c_accent_2 -%}
+    {%- assign accent_2_light_strong = "color-mix(in srgb, " | append: c_accent_2 | append: " 84%, " | append: text_light | append: ")" -%}
+    {%- assign accent_2_dark = c_accent_2 -%}
+    {%- assign accent_2_dark_strong = "color-mix(in srgb, " | append: c_accent_2 | append: " 84%, " | append: text_dark | append: ")" -%}
+  {%- else -%}
+    {%- assign accent_2_light = accent_light -%}
+    {%- assign accent_2_light_strong = accent_light_strong -%}
+    {%- assign accent_2_dark = accent_dark -%}
+    {%- assign accent_2_dark_strong = accent_dark_strong -%}
+  {%- endif -%}
+  {%- assign accent_2_on_light = accent_on_light -%}
+  {%- assign accent_2_on_dark = accent_on_dark -%}
 {%- endif -%}
 
 {%- case t.radius -%}

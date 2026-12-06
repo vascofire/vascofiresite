@@ -1,27 +1,67 @@
 {%- assign t = site.data.theme -%}
 {%- assign s = site.data.settings -%}
 {%- assign ui = site.data.ui -%}
-{%- assign posts = paginator.posts | default: site.posts -%}
 
-{%- assign show_hero = false -%}
-{%- if t.hero_style != "none" -%}
-  {%- if s.header_text and s.header_text != "" -%}{%- assign show_hero = true -%}{%- endif -%}
-  {%- if t.hero_style == "image" -%}{%- assign show_hero = true -%}{%- endif -%}
-  {%- if t.hero_style == "auto" and s.header_feature_image and s.header_feature_image != "" -%}{%- assign show_hero = true -%}{%- endif -%}
-{%- endif -%}
+{%- assign has_svg = false -%}
+{%- if s.header_feature_svg and s.header_feature_svg != "" -%}{%- assign has_svg = true -%}{%- endif -%}
+{%- if s.header_feature_image and s.header_feature_image contains "<svg" -%}{%- assign has_svg = true -%}{%- endif -%}
 
-{%- assign hero_image = false -%}
-{%- if s.header_feature_image and s.header_feature_image != "" and t.hero_style != "plain" -%}
-  {%- assign hero_image = true -%}
+{%- assign has_image = false -%}
+{%- if s.header_feature_image and s.header_feature_image != "" -%}{%- assign has_image = true -%}{%- endif -%}
+
+{%- assign has_media = false -%}
+{%- if has_svg or has_image -%}{%- assign has_media = true -%}{%- endif -%}
+
+{%- assign hero_mode = t.hero_style | default: "auto" -%}
+{%- assign hero_class = "hero--plain" -%}
+{%- assign overlay_text = false -%}
+
+{%- case hero_mode -%}
+  {%- when "none" -%}
+    {%- assign hero_class = "hero--none" -%}
+  {%- when "image" -%}
+    {%- if has_media -%}
+      {%- assign hero_class = "hero--image" -%}
+      {%- assign overlay_text = true -%}
+    {%- else -%}
+      {%- assign hero_class = "hero--plain" -%}
+    {%- endif -%}
+  {%- when "split" -%}
+    {%- assign hero_class = "hero--split" -%}
+  {%- when "centered" -%}
+    {%- if has_media -%}
+      {%- assign hero_class = "hero--centered hero--image" -%}
+      {%- assign overlay_text = true -%}
+    {%- else -%}
+      {%- assign hero_class = "hero--centered" -%}
+    {%- endif -%}
+  {%- when "minimal" -%}
+    {%- assign hero_class = "hero--minimal" -%}
+  {%- when "plain" -%}
+    {%- assign hero_class = "hero--plain" -%}
+  {%- else -%}
+    {%- if has_media -%}
+      {%- assign hero_class = "hero--image" -%}
+      {%- assign overlay_text = true -%}
+    {%- else -%}
+      {%- assign hero_class = "hero--plain" -%}
+    {%- endif -%}
+{%- endcase -%}
+
+{%- assign show_hero = true -%}
+{%- if hero_mode == "none" and page.layout != "preview" -%}
+  {%- assign show_hero = false -%}
 {%- endif -%}
 
 {%- if show_hero -%}
-<section class="hero {% if hero_image %}hero--image{% else %}hero--plain{% endif %}">
-  {%- if hero_image -%}
-  <img class="hero__img" src="{{ s.header_feature_image | relative_url }}" alt="" fetchpriority="high">
+<section class="hero {{ hero_class }}{% if has_media %} hero--has-media{% endif %}"{% if hero_mode == "none" %} style="display: none;"{% endif %}>
+  {%- if has_media -%}
+  <div class="hero__media" aria-hidden="true">
+    {%- include media.html svg=s.header_feature_svg src=s.header_feature_image class="hero__img" fetchpriority="high" decorative=true -%}
+  </div>
   <span class="hero__scrim" aria-hidden="true"></span>
   {%- endif -%}
-  <div class="wrap hero__inner"{% if hero_image %} style="color: {{ s.header_text_color | default: '#ffffff' }};"{% endif %}>
+  <div class="wrap hero__inner"{% if overlay_text %} style="color: {{ s.header_text_color | default: '#ffffff' }};"{% endif %}>
     {%- if s.tagline and s.tagline != "" -%}
     <p class="hero__eyebrow">{{ s.tagline }}</p>
     {%- endif -%}

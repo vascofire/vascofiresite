@@ -7,8 +7,10 @@ author_bio: Escrevo sobre aquilo que me interessa. Este texto pode ser alterado
 author_image: /uploads/vasco-3.jpg
 footer_text: © 2026 Vasco Bondo. Todos os direitos reservados.
 logo: /uploads/palanca.jpg
+logo_svg: ""
 favicon: /uploads/favicon.ico
 header_feature_image: /uploads/pages.jpg
+header_feature_svg: ""
 header_text: Histórias para ler devagar
 header_sub: Um blog simples, rápido e sem distrações.
 header_text_color: "#ffffff"

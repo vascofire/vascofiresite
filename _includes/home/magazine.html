@@ -1,8 +1,12 @@
 {%- assign t = site.data.theme -%}
+{%- assign s = site.data.settings -%}
 {%- assign ui = site.data.ui -%}
 {%- assign posts = paginator.posts | default: site.posts -%}
 {%- assign is_first_page = true -%}
 {%- if paginator.page and paginator.page > 1 -%}{%- assign is_first_page = false -%}{%- endif -%}
+{%- assign list_offset = 1 -%}
+{%- unless is_first_page -%}{%- assign list_offset = 0 -%}{%- endunless -%}
+{%- assign all_tags = site.posts | map: "tags" | join: "," | split: "," | uniq | sort -%}
 
 {%- if posts.size == 0 -%}
   <p class="empty">{{ ui.empty }}</p>
@@ -10,33 +14,99 @@
 
   {%- if is_first_page -%}
     {%- assign featured = posts | first -%}
-    <section class="lead">
-      <a class="lead__media" href="{{ featured.url | relative_url }}" tabindex="-1" aria-hidden="true">
-        {%- if featured.image and featured.image != "" -%}
-        <img src="{{ featured.image | relative_url }}" alt="" loading="eager" width="1400" height="800">
+    {%- assign feat_author = featured.author -%}
+    {%- if feat_author == nil or feat_author == "" -%}{%- assign feat_author = s.author -%}{%- endif -%}
+    <article class="mag-cover card-style-{{ t.card_style | default: 'soft' }}">
+      {%- assign feat_alt = featured.caption | default: featured.title -%}
+      <a class="mag-cover__media" href="{{ featured.url | relative_url }}" tabindex="-1" aria-hidden="true">
+        {%- if featured.image_svg and featured.image_svg != "" -%}
+          {%- include media.html svg=featured.image_svg src=featured.image alt=feat_alt loading="eager" width="1400" height="900" -%}
+        {%- elsif featured.image and featured.image != "" -%}
+          {%- include media.html src=featured.image alt=feat_alt loading="eager" width="1400" height="900" -%}
+        {%- else -%}
+        <span class="mag-cover__blank" aria-hidden="true"></span>
         {%- endif -%}
-        <span class="lead__scrim" aria-hidden="true"></span>
       </a>
-      <div class="lead__body">
-        <p class="eyebrow">{{ ui.featured }}</p>
-        <h2 class="lead__title"><a href="{{ featured.url | relative_url }}">{{ featured.title }}</a></h2>
-        <p class="lead__sub">{{ featured.excerpt | strip_html | normalize_whitespace | truncatewords: 30 }}</p>
-        <p class="meta">
-          <time datetime="{{ featured.date | date_to_xmlschema }}">{% include date.html date=featured.date %}</time>
-          {%- if featured.tags.size > 0 %} · {{ featured.tags | join: " · " }}{% endif -%}
-        </p>
+      <div class="mag-cover__body">
+        <div class="mag-cover__main">
+          <p class="eyebrow">
+            <span>{{ ui.featured }}</span>
+            {%- if featured.tags.size > 0 -%}
+              <span data-tag-item{% unless t.show_tags %} hidden{% endunless %}><span aria-hidden="true"> · </span>{{ featured.tags | first }}</span>
+            {%- endif -%}
+          </p>
+          <h2 class="mag-cover__title"><a href="{{ featured.url | relative_url }}">{{ featured.title }}</a></h2>
+          <p class="mag-cover__sub">{{ featured.excerpt | strip_html | normalize_whitespace | truncatewords: 34 }}</p>
+        </div>
+        <div class="mag-cover__footer">
+          <p class="meta">
+            <time datetime="{{ featured.date | date_to_xmlschema }}">{% include date.html date=featured.date %}</time>
+            {%- if feat_author and feat_author != "" -%}
+            <span data-author-info{% unless t.show_author %} hidden{% endunless %}> · {{ feat_author }}</span>
+            {%- endif -%}
+            <span data-reading-time{% unless t.show_reading_time %} hidden{% endunless %}> · {% include reading-time.html content=featured.content %} {{ ui.read_time }}</span>
+          </p>
+          <a class="mag-cover__cta" href="{{ featured.url | relative_url }}">{{ ui.read_more }} <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
+        </div>
       </div>
-    </section>
+    </article>
+
+    {%- if all_tags.size > 0 and all_tags[0] != "" -%}
+    <nav class="mag-topics" aria-label="{{ ui.tags }}" data-tag-item{% unless t.show_tags %} hidden{% endunless %}>
+      <span class="mag-topics__label">{{ ui.tags }}</span>
+      <div class="mag-topics__list">
+        {%- for tag in all_tags -%}
+          {%- if tag != "" -%}
+          <a class="mag-topics__link" href="{{ '/tags/' | relative_url }}#{{ tag | slugify }}">{{ tag }}</a>
+          {%- endif -%}
+        {%- endfor -%}
+      </div>
+    </nav>
+    {%- endif -%}
   {%- endif -%}
 
+  {%- assign rest_count = posts.size | minus: list_offset -%}
+  {%- if rest_count > 0 -%}
   <div class="section-head section-head--rule" id="artigos">
-    <h2><span class="magazine__mark" aria-hidden="true"><svg class="icon icon--sm" viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h16"/></svg></span>{{ ui.latest }}</h2>
+    <h2>{{ ui.latest }}</h2>
     <span class="section-head__meta">{{ ui.page }} {{ paginator.page | default: 1 }}</span>
   </div>
 
-  <div class="grid grid--3">
-    {%- for post in posts offset: 1 -%}
-      {%- include card.html post=post variant="compact" -%}
+  <div class="mag-grid">
+    {%- for post in posts offset: list_offset -%}
+      {%- assign card_num = forloop.index | plus: list_offset -%}
+      {%- assign post_author = post.author -%}
+      {%- if post_author == nil or post_author == "" -%}{%- assign post_author = s.author -%}{%- endif -%}
+      <article class="card mag-card card-style-{{ t.card_style | default: 'soft' }}">
+        {%- assign post_alt = post.caption | default: post.title -%}
+        {%- if post.image_svg and post.image_svg != "" -%}
+        <a class="card__media" href="{{ post.url | relative_url }}" tabindex="-1" aria-hidden="true">
+          {%- include media.html svg=post.image_svg src=post.image alt=post_alt loading="lazy" width="760" height="500" -%}
+        </a>
+        {%- elsif post.image and post.image != "" -%}
+        <a class="card__media" href="{{ post.url | relative_url }}" tabindex="-1" aria-hidden="true">
+          {%- include media.html src=post.image alt=post_alt loading="lazy" width="760" height="500" -%}
+        </a>
+        {%- endif -%}
+        <div class="card__body">
+          <div class="mag-card__kicker">
+            <span class="mag-index" aria-hidden="true">{{ card_num | prepend: "0" | slice: -2, 2 }}</span>
+            {%- if post.tags.size > 0 -%}
+            <p class="eyebrow" data-tag-item{% unless t.show_tags %} hidden{% endunless %}>{{ post.tags | first }}</p>
+            {%- endif -%}
+          </div>
+          <h3 class="card__title"><a href="{{ post.url | relative_url }}">{{ post.title }}</a></h3>
+          <p class="card__excerpt">{{ post.excerpt | strip_html | normalize_whitespace | truncatewords: 20 }}</p>
+          <p class="meta">
+            <time datetime="{{ post.date | date_to_xmlschema }}">{% include date.html date=post.date %}</time>
+            {%- if post_author and post_author != "" -%}
+            <span data-author-info{% unless t.show_author %} hidden{% endunless %}> · {{ post_author }}</span>
+            {%- endif -%}
+            <span data-reading-time{% unless t.show_reading_time %} hidden{% endunless %}> · {% include reading-time.html content=post.content %} {{ ui.read_time }}</span>
+          </p>
+        </div>
+      </article>
     {%- endfor -%}
   </div>
+  {%- endif -%}
 {%- endif -%}

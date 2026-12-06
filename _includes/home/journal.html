@@ -1,36 +1,81 @@
 {%- assign t = site.data.theme -%}
+{%- assign s = site.data.settings -%}
 {%- assign ui = site.data.ui -%}
 {%- assign posts = paginator.posts | default: site.posts -%}
+{%- assign is_first_page = true -%}
+{%- if paginator.page and paginator.page > 1 -%}{%- assign is_first_page = false -%}{%- endif -%}
 
 {%- if posts.size == 0 -%}
   <p class="empty">{{ ui.empty }}</p>
 {%- else -%}
-  <div class="journal__mark" aria-hidden="true">
-    <svg viewBox="0 0 120 24" preserveAspectRatio="none"><path d="M0 12 Q30 0 60 12 T120 12" fill="none" stroke="var(--accent-2)" stroke-width="1.5"/></svg>
-  </div>
-  <div class="journal">
-    {%- for post in posts -%}
-    {%- assign month_index = post.date | date: "%-m" | minus: 1 -%}
-    <article class="entry">
-      <div class="entry__date">
-        <span class="entry__day">{{ post.date | date: "%-d" }}</span>
-        <span class="entry__month">{{ site.data.months[month_index] }}</span>
-        <span class="entry__year">{{ post.date | date: "%Y" }}</span>
+  <section class="journal-section" id="artigos" aria-label="{{ ui.latest }}">
+    <div class="journal-ornament" aria-hidden="true">
+      <svg viewBox="0 0 240 16" preserveAspectRatio="none"><path d="M0 8 Q30 1 60 8 T120 8 T180 8 T240 8" fill="none" stroke="var(--accent-2)" stroke-width="1.35"/></svg>
+    </div>
+
+    <div class="section-head">
+      <div class="journal-section__heading">
+        <h2>{{ ui.latest }}</h2>
+        <span class="journal-section__count">{{ posts.size }}</span>
       </div>
-      <div class="entry__body">
-        <h2 class="entry__title"><a href="{{ post.url | relative_url }}">{{ post.title }}</a></h2>
-        <p class="entry__excerpt">{{ post.excerpt | strip_html | normalize_whitespace | truncatewords: 34 }}</p>
-        <p class="meta">
-          {%- if t.show_reading_time %}{% include reading-time.html content=post.content %} {{ ui.read_time }}{% endif -%}
-          {%- if post.tags.size > 0 %} · {{ post.tags | join: ", " }}{% endif -%}
-        </p>
-      </div>
-      {%- if post.image and post.image != "" -%}
-      <a class="entry__thumb" href="{{ post.url | relative_url }}" tabindex="-1" aria-hidden="true">
-        <img src="{{ post.image | relative_url }}" alt="" loading="lazy" width="200" height="140">
-      </a>
-      {%- endif -%}
-    </article>
-    {%- endfor -%}
-  </div>
+      <a class="section-head__link" href="{{ '/tags/' | relative_url }}">{{ ui.all_posts }} <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
+    </div>
+
+    <div class="journal-stream">
+      {%- for post in posts -%}
+        {%- assign is_lead = false -%}
+        {%- if is_first_page and forloop.first -%}{%- assign is_lead = true -%}{%- endif -%}
+        {%- assign month_index = post.date | date: "%-m" | minus: 1 -%}
+        {%- assign post_author = post.author -%}
+        {%- if post_author == nil or post_author == "" -%}{%- assign post_author = s.author -%}{%- endif -%}
+        {%- assign post_alt = post.caption | default: post.title -%}
+        {%- assign has_media = false -%}
+        {%- if post.image_svg and post.image_svg != "" -%}{%- assign has_media = true -%}{%- endif -%}
+        {%- if post.image and post.image != "" -%}{%- assign has_media = true -%}{%- endif -%}
+        <article class="journal-entry{% if is_lead %} journal-entry--lead{% endif %} card-style-{{ t.card_style | default: 'soft' }}{% unless has_media %} journal-entry--no-media{% endunless %}">
+          <time class="journal-entry__date" datetime="{{ post.date | date_to_xmlschema }}">
+            <span class="journal-entry__day">{{ post.date | date: "%-d" }}</span>
+            <span class="journal-entry__month">{{ site.data.months[month_index] }}</span>
+            <span class="journal-entry__year">{{ post.date | date: "%Y" }}</span>
+          </time>
+
+          <div class="journal-entry__body">
+            {%- if is_lead or post.tags.size > 0 -%}
+            <p class="eyebrow">
+              {%- if is_lead -%}<span>{{ ui.featured }}</span>{%- endif -%}
+              {%- if post.tags.size > 0 -%}
+                <span data-tag-item{% unless t.show_tags %} hidden{% endunless %}>{% if is_lead %}<span aria-hidden="true"> · </span>{% endif %}{{ post.tags | first }}</span>
+              {%- endif -%}
+            </p>
+            {%- endif -%}
+            <h3 class="journal-entry__title"><a href="{{ post.url | relative_url }}">{{ post.title }}</a></h3>
+            {%- if is_lead -%}
+            <p class="journal-entry__excerpt">{{ post.excerpt | strip_html | normalize_whitespace | truncatewords: 44 }}</p>
+            {%- else -%}
+            <p class="journal-entry__excerpt">{{ post.excerpt | strip_html | normalize_whitespace | truncatewords: 34 }}</p>
+            {%- endif -%}
+            <div class="journal-entry__foot meta">
+              <div class="journal-entry__meta">
+                {%- if post_author and post_author != "" -%}
+                <span data-author-info{% unless t.show_author %} hidden{% endunless %}>{{ post_author }}</span>
+                {%- endif -%}
+                <span data-reading-time{% unless t.show_reading_time %} hidden{% endunless %}>{% if post_author and post_author != "" %}<span data-author-info{% unless t.show_author %} hidden{% endunless %}> · </span>{% endif %}{% include reading-time.html content=post.content %} {{ ui.read_time }}</span>
+              </div>
+              <a class="journal-entry__more" href="{{ post.url | relative_url }}">{{ ui.read_more }} <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
+            </div>
+          </div>
+
+          {%- if post.image_svg and post.image_svg != "" -%}
+          <a class="journal-entry__thumb" href="{{ post.url | relative_url }}" tabindex="-1" aria-hidden="true">
+            {%- include media.html svg=post.image_svg src=post.image alt=post_alt loading="lazy" width="560" height="400" -%}
+          </a>
+          {%- elsif post.image and post.image != "" -%}
+          <a class="journal-entry__thumb" href="{{ post.url | relative_url }}" tabindex="-1" aria-hidden="true">
+            {%- include media.html src=post.image alt=post_alt loading="lazy" width="560" height="400" -%}
+          </a>
+          {%- endif -%}
+        </article>
+      {%- endfor -%}
+    </div>
+  </section>
 {%- endif -%}

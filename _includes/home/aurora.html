@@ -4,6 +4,8 @@
 {%- assign posts = paginator.posts | default: site.posts -%}
 {%- assign is_first_page = true -%}
 {%- if paginator.page and paginator.page > 1 -%}{%- assign is_first_page = false -%}{%- endif -%}
+{%- assign list_offset = 1 -%}
+{%- unless is_first_page -%}{%- assign list_offset = 0 -%}{%- endunless -%}
 
 {%- if posts.size == 0 -%}
   <p class="empty">{{ ui.empty }}</p>
@@ -11,35 +13,97 @@
 
   {%- if is_first_page -%}
     {%- assign featured = posts | first -%}
-    <section class="feature">
-      <a class="feature__media" href="{{ featured.url | relative_url }}" tabindex="-1" aria-hidden="true">
-        {%- if featured.image and featured.image != "" -%}
-        <img src="{{ featured.image | relative_url }}" alt="{{ featured.title | escape }}" loading="eager" width="1000" height="700">
-        {%- endif -%}
-      </a>
-      <div class="feature__body">
-        <p class="eyebrow">{{ ui.featured }}</p>
-        <h2 class="feature__title"><a href="{{ featured.url | relative_url }}">{{ featured.title }}</a></h2>
-        <p class="lede">{{ featured.excerpt | strip_html | normalize_whitespace | truncatewords: 40 }}</p>
-        <p class="meta">
-          <time datetime="{{ featured.date | date_to_xmlschema }}">{% include date.html date=featured.date %}</time>
-          {%- if t.show_reading_time %} · {% include reading-time.html content=featured.content %} {{ ui.read_time }}{% endif -%}
+    {%- assign feat_author = featured.author -%}
+    {%- if feat_author == nil or feat_author == "" -%}{%- assign feat_author = s.author -%}{%- endif -%}
+    {%- assign feat_has_media = false -%}
+    {%- if featured.image_svg and featured.image_svg != "" -%}{%- assign feat_has_media = true -%}{%- endif -%}
+    {%- if featured.image and featured.image != "" -%}{%- assign feat_has_media = true -%}{%- endif -%}
+    {%- assign feat_alt = featured.caption | default: featured.title -%}
+    <article class="aurora-lead card-style-{{ t.card_style | default: 'soft' }}{% unless feat_has_media %} aurora-lead--no-image{% endunless %}">
+      <div class="aurora-lead__body">
+        <p class="eyebrow">
+          <span>{{ ui.featured }}</span>
+          {%- if featured.tags.size > 0 -%}
+            <span data-tag-item{% unless t.show_tags %} hidden{% endunless %}><span aria-hidden="true"> · </span>{{ featured.tags | first }}</span>
+          {%- endif -%}
         </p>
-        <a class="btn btn--solid" href="{{ featured.url | relative_url }}">{{ ui.read_more }} <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
+        <h2 class="aurora-lead__title"><a href="{{ featured.url | relative_url }}">{{ featured.title }}</a></h2>
+        <p class="aurora-lead__excerpt">{{ featured.excerpt | strip_html | normalize_whitespace | truncatewords: 34 }}</p>
+        <div class="aurora-lead__meta meta">
+          <time datetime="{{ featured.date | date_to_xmlschema }}">{% include date.html date=featured.date %}</time>
+          {%- if feat_author and feat_author != "" -%}
+          <span data-author-info{% unless t.show_author %} hidden{% endunless %}> · {{ feat_author }}</span>
+          {%- endif -%}
+          <span data-reading-time{% unless t.show_reading_time %} hidden{% endunless %}> · {% include reading-time.html content=featured.content %} {{ ui.read_time }}</span>
+        </div>
+        <div class="aurora-lead__actions">
+          <a class="btn btn--solid" href="{{ featured.url | relative_url }}">{{ ui.read_more }} <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
+        </div>
       </div>
-    </section>
+
+      {%- if featured.image_svg and featured.image_svg != "" -%}
+      <a class="aurora-lead__media" href="{{ featured.url | relative_url }}" tabindex="-1" aria-hidden="true">
+        {%- include media.html svg=featured.image_svg src=featured.image alt=feat_alt loading="eager" width="1200" height="900" -%}
+      </a>
+      {%- elsif featured.image and featured.image != "" -%}
+      <a class="aurora-lead__media" href="{{ featured.url | relative_url }}" tabindex="-1" aria-hidden="true">
+        {%- include media.html src=featured.image alt=feat_alt loading="eager" width="1200" height="900" -%}
+      </a>
+      {%- endif -%}
+    </article>
   {%- endif -%}
 
-  <div class="section-band section-band--alt" id="artigos">
+  {%- assign rest_count = posts.size | minus: list_offset -%}
+  {%- if rest_count > 0 -%}
+  <section class="aurora-stream" id="artigos" aria-label="{{ ui.latest }}">
     <div class="section-head">
-      <h2>{{ ui.latest }}</h2>
+      <div class="aurora-stream__heading">
+        <h2>{{ ui.latest }}</h2>
+        <span class="aurora-stream__count">{{ rest_count }}</span>
+      </div>
       <a class="section-head__link" href="{{ '/tags/' | relative_url }}">{{ ui.all_posts }} <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
     </div>
 
-    <div class="grid grid--2">
-      {%- for post in posts offset: 1 -%}
-        {%- include card.html post=post -%}
+    <div class="aurora-list">
+      {%- for post in posts offset: list_offset -%}
+        {%- assign post_author = post.author -%}
+        {%- if post_author == nil or post_author == "" -%}{%- assign post_author = s.author -%}{%- endif -%}
+        {%- assign post_alt = post.caption | default: post.title -%}
+        {%- assign post_has_media = false -%}
+        {%- if post.image_svg and post.image_svg != "" -%}{%- assign post_has_media = true -%}{%- endif -%}
+        {%- if post.image and post.image != "" -%}{%- assign post_has_media = true -%}{%- endif -%}
+        <article class="card aurora-row card-style-{{ t.card_style | default: 'soft' }}{% unless post_has_media %} aurora-row--no-image{% endunless %}">
+          {%- if post.image_svg and post.image_svg != "" -%}
+          <a class="card__media aurora-row__media" href="{{ post.url | relative_url }}" tabindex="-1" aria-hidden="true">
+            {%- include media.html svg=post.image_svg src=post.image alt=post_alt loading="lazy" width="760" height="520" -%}
+          </a>
+          {%- elsif post.image and post.image != "" -%}
+          <a class="card__media aurora-row__media" href="{{ post.url | relative_url }}" tabindex="-1" aria-hidden="true">
+            {%- include media.html src=post.image alt=post_alt loading="lazy" width="760" height="520" -%}
+          </a>
+          {%- endif -%}
+          <div class="card__body aurora-row__body">
+            {%- if post.tags.size > 0 -%}
+            <p class="eyebrow" data-tag-item{% unless t.show_tags %} hidden{% endunless %}>{{ post.tags | first }}</p>
+            {%- endif -%}
+            <h3 class="card__title aurora-row__title"><a href="{{ post.url | relative_url }}">{{ post.title }}</a></h3>
+            <p class="card__excerpt aurora-row__excerpt">{{ post.excerpt | strip_html | normalize_whitespace | truncatewords: 28 }}</p>
+            <div class="aurora-row__footer meta">
+              <div class="aurora-row__details">
+                <time datetime="{{ post.date | date_to_xmlschema }}">{% include date.html date=post.date %}</time>
+                {%- if post_author and post_author != "" -%}
+                <span data-author-info{% unless t.show_author %} hidden{% endunless %}> · {{ post_author }}</span>
+                {%- endif -%}
+                <span data-reading-time{% unless t.show_reading_time %} hidden{% endunless %}> · {% include reading-time.html content=post.content %} {{ ui.read_time }}</span>
+              </div>
+              <a class="aurora-row__arrow" href="{{ post.url | relative_url }}" aria-label="{{ ui.read_more }}: {{ post.title | escape }}">
+                <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+              </a>
+            </div>
+          </div>
+        </article>
       {%- endfor -%}
     </div>
-  </div>
+  </section>
+  {%- endif -%}
 {%- endif -%}

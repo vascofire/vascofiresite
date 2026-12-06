@@ -6,11 +6,13 @@
   {%- if item.siteurl -%}{%- assign menu_urls = menu_urls | append: item.siteurl | append: "|" -%}{%- endif -%}
 {%- endfor -%}
 
-<header class="nav nav--{{ t.navbar_layout | default: 'bar' }}{% if t.fixednavbar %} nav--fixed{% endif %}">
+<header class="nav nav--{{ t.navbar_layout | default: 'bar' }}{% if t.fixednavbar %} nav--fixed{% endif %}" data-nav-color="{{ t.navbar_color_mode | default: 'palette' }}">
   <div class="wrap nav__inner">
     <a class="brand" href="{{ '/' | relative_url }}" aria-label="{{ s.title }}" data-preview-live>
-      {%- if s.logo and s.logo != "" -%}
-      <img class="brand__logo" src="{{ s.logo | relative_url }}" alt="" width="34" height="34">
+      {%- if s.logo_svg and s.logo_svg != "" -%}
+        {%- include media.html svg=s.logo_svg wrapper_class="brand__logo brand__logo--svg" decorative=true -%}
+      {%- elsif s.logo and s.logo != "" -%}
+        {%- include media.html src=s.logo class="brand__logo" wrapper_class="brand__logo brand__logo--svg" width="34" height="34" decorative=true -%}
       {%- endif -%}
       <span class="brand__name">{{ s.title }}</span>
     </a>
