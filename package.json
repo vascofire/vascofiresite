@@ -5,14 +5,23 @@
   "description": "Site e blog com Jekyll, 10 templates, 14 paletas de cor e uma personalizada, CMS no navegador e comentários próprios (Cusdis).",
   "scripts": {
     "setup": "node tools/setup.mjs",
-    "dev": "bundle exec jekyll serve --livereload --drafts",
-    "build": "bundle exec jekyll build",
-    "build:cloudflare": "bundle exec jekyll build && node tools/pages-files.mjs",
+    "dev": "node server.mjs",
+    "start": "node server.mjs",
+    "build": "node build.mjs",
+    "build:cloudflare": "node build.mjs && node tools/pages-files.mjs",
+    "lint": "node --check server.mjs && node --check build.mjs && node --check lib/jekyll.mjs",
     "cms": "npx decap-server",
     "test": "node --test cms-oauth/worker.test.mjs form-mailer/worker.test.mjs",
-    "clean": "bundle exec jekyll clean"
+    "clean": "node -e \"import('node:fs/promises').then(fs => fs.rm('_site', { recursive: true, force: true }))\""
   },
   "engines": {
     "node": ">=18"
+  },
+  "dependencies": {
+    "express": "^5.3.0",
+    "gray-matter": "^4.0.3",
+    "js-yaml": "^5.5.0",
+    "liquidjs": "^10.31.0",
+    "marked": "^18.4.0"
   }
 }
