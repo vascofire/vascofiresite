@@ -1,5 +1,6 @@
-template: gallery
-palette: floresta
+mode: light
+template: split
+palette: ardosia
 custom_bg: ""
 custom_surface: ""
 custom_surface_2: ""
@@ -12,12 +13,21 @@ custom_accent_2: ""
 custom_bg_dark: ""
 custom_surface_dark: ""
 custom_text_dark: ""
-mode: auto
 accent: ""
 radius: soft
 width: normal
 font_body: inter
 font_headings: fraunces
+navbarheight: 64px
+navbar_layout: bar
+navbar_color_mode: palette
+navbar_color: ""
+navbar_color_to: ""
+navbar_text: ""
+navbar_radius: default
+navbar_shadow: default
+navbar_shadow_color: ""
+fixednavbar: true
 hero_style: auto
 card_style: soft
 footer_style: simple
@@ -32,14 +42,3 @@ show_related: true
 show_progress: true
 image_zoom: true
 comments_default: true
-
-navbarheight: 64px
-navbar_layout: bar
-navbar_color_mode: palette
-navbar_color: ""
-navbar_color_to: ""
-navbar_text: ""
-navbar_radius: default
-navbar_shadow: default
-navbar_shadow_color: ""
-fixednavbar: true
