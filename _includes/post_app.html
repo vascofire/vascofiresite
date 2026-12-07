@@ -1,0 +1,25 @@
+{%- comment -%}
+  Espaço reservado para mini aplicativos dentro de um artigo.
+
+  O slot fica sempre montado no layout (`_layouts/post.html`), entre o corpo
+  do texto e a partilha. Quando o CMS passar a ter o campo dedicado, basta
+  preencher `app_embed` (e, opcionalmente, `app_title` e `app_embed_height`);
+  até lá usa o `html_embed` que já existe para não quebrar artigos actuais.
+
+  O conteúdo é renderizado no iframe isolado de `html_embed.html`.
+{%- endcomment -%}
+{%- assign ui = site.data.ui -%}
+{%- assign app_html = page.app_embed | default: page.html_embed -%}
+{%- assign app_height = page.app_embed_height | default: page.html_embed_height -%}
+{%- assign app_title = page.app_title | default: ui.app_slot_title -%}
+{%- assign app_html = app_html | default: "" | strip -%}
+
+{%- if app_html != "" -%}
+<section class="post-app" id="mini-app" aria-labelledby="post-app-title">
+  <header class="post-app__head">
+    <p class="eyebrow">{{ ui.mini_app }}</p>
+    <h2 class="post-app__title" id="post-app-title">{{ app_title }}</h2>
+  </header>
+  {%- include html_embed.html html=app_html height=app_height title=app_title id="post-app-embed" -%}
+</section>
+{%- endif -%}

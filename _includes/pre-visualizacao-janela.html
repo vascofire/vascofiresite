@@ -1,5 +1,7 @@
 {%- assign templates = "aurora|Aurora — editorial horizontal sereno;magazine|Magazine — revista em 3 colunas;portfolio|Portfolio — galeria visual e placas;studio|Studio — dossier arquitetónico e índice;journal|Journal — caderno literário com datas à margem;split|Split — painel fixo e caderno lateral;grid|Grid — matriz modular de catálogo;gallery|Gallery — dípticos alternados com legenda;minimal|Minimal — lista sem imagens;timeline|Timeline — cronologia por ano" | split: ";" -%}
 {%- assign sample = site.posts | first -%}
+{%- assign s = site.data.settings -%}
+{%- assign ui = site.data.ui -%}
 
 <div class="prev prev__window" id="prev-window">
   <div class="prev__home-only">{%- include hero.html -%}</div>
@@ -23,17 +25,27 @@
   <article class="post prev__article-only">
     <div class="prev__progress prev__article-only" data-preview-progress aria-hidden="true"><span></span></div>
     <header class="post__head">
-      <p class="eyebrow">Exemplo de artigo</p>
+      <div class="post__kicker">
+        <div class="post__tags" data-tag-item>
+          <a class="post__tag" href="#">Exemplo</a>
+          <a class="post__tag" href="#">Leitura</a>
+        </div>
+      </div>
       <h1 class="post__title">Um título de exemplo, com o tamanho real</h1>
       <p class="post__sub">Um subtítulo curto, para comparar com o título.</p>
-      <div class="post-info meta">
-        <time datetime="2026-12-03">3 de dezembro de 2026</time> · <span data-reading-time>3 min de leitura</span>
-        <span data-author-info> · Vasco Bondo</span>
+      <div class="post__meta-row">
+        <div class="post-byline" data-author-info>
+          <span class="post-byline__avatars" aria-hidden="true">
+            <img class="author-avatar" src="{{ s.author_image | relative_url }}" alt="" width="28" height="28">
+            <span class="author-avatar author-avatar--initials">AR</span>
+          </span>
+          <span class="post-byline__text">{{ ui.by }} {{ s.author }} e Ana Reis</span>
+        </div>
+        <div class="post-info meta">
+          <time datetime="2026-12-03">3 de dezembro de 2026</time>
+          <span data-reading-time><span class="post-info__sep" aria-hidden="true">·</span> 3 min de leitura</span>
+        </div>
       </div>
-      <ul class="post-tags prev__tags" data-tag-item>
-        <li>Exemplo</li>
-        <li>Leitura</li>
-      </ul>
     </header>
     {%- if sample and sample.image_svg and sample.image_svg != "" -%}
     <figure class="post__hero">
@@ -49,6 +61,37 @@
         <p>Este parágrafo mostra a largura de leitura do template: nem um texto encostado ao canto, nem uma linha demasiado comprida.</p>
         <p>A imagem, o título, os temas e os comentários seguem esta mesma coluna, pelo que nada fica desalinhado.</p>
       </div>
+
+      <section class="post-app post-app--placeholder" aria-label="Espaço para mini aplicativo">
+        <header class="post-app__head">
+          <p class="eyebrow">{{ ui.mini_app | default: 'Mini aplicativo' }}</p>
+          <h2 class="post-app__title">{{ ui.app_slot_title | default: 'Espaço para experimentar' }}</h2>
+        </header>
+        <div class="post-app__placeholder">
+          <strong>Slot de mini aplicativo</strong>
+          <small>Este espaço recebe um mini aplicativo quando o artigo tiver um associado no CMS.</small>
+        </div>
+      </section>
+
+      <section class="post-authors">
+        <p class="post-authors__label">{{ ui.written_by | default: 'Escrito por' }}</p>
+        <div class="post-authors__grid">
+          <article class="author-card">
+            <img class="author-avatar author-avatar--lg" src="{{ s.author_image | relative_url }}" alt="" width="64" height="64">
+            <div class="author-card__body">
+              <p class="author-card__name">{{ s.author }}</p>
+              <p class="author-card__bio">{{ s.author_bio }}</p>
+            </div>
+          </article>
+          <article class="author-card">
+            <span class="author-avatar author-avatar--lg author-avatar--initials" aria-hidden="true">AR</span>
+            <div class="author-card__body">
+              <p class="author-card__name">Ana Reis</p>
+              <p class="author-card__bio">Escreve sobre design, livros e cultura digital.</p>
+            </div>
+          </article>
+        </div>
+      </section>
     </div>
 
     <div class="prev__share prev__article-only" data-preview-share>
@@ -60,17 +103,14 @@
     </div>
   </article>
 
-  <section class="prev__related prev__article-only" data-preview-related>
-    <p class="eyebrow">Artigos relacionados</p>
-    <div class="prev__related-grid">
-      <article>
-        <span class="prev__related-tag">Livros</span>
-        <strong>Uma biblioteca de bolso</strong>
-      </article>
-      <article>
-        <span class="prev__related-tag">Design</span>
-        <strong>Design simples é design honesto</strong>
-      </article>
+  <section class="related prev__related prev__article-only" data-preview-related>
+    <div class="section-head">
+      <h2>{{ ui.related | default: 'Pode também gostar' }}</h2>
+    </div>
+    <div class="related__grid">
+      {%- for p in site.posts limit: 3 -%}
+        {%- include card.html post=p variant="compact" -%}
+      {%- endfor -%}
     </div>
   </section>
 

@@ -1,0 +1,78 @@
+{%- assign t = site.data.theme -%}
+{%- assign ui = site.data.ui -%}
+
+{%- if t.show_related -%}
+  {%- comment -%}
+    Relacionados explícitos: `related` no front matter aceita caminhos
+    (/blog/artigo/), slugs ou títulos. Se faltarem, completa com artigos
+    que partilham o primeiro tema.
+  {%- endcomment -%}
+  {%- assign picked = "" | split: "" -%}
+  {%- assign rel_refs = page.related -%}
+  {%- if rel_refs and rel_refs != "" -%}
+    {%- if rel_refs.first == nil -%}
+      {%- assign rel_refs = rel_refs | split: "," -%}
+    {%- endif -%}
+    {%- for ref in rel_refs -%}
+      {%- assign ref_s = ref | append: "" | strip -%}
+      {%- unless ref_s == "" -%}
+        {%- assign match = "" | split: "" -%}
+        {%- if ref_s contains "/" -%}
+          {%- assign match = site.posts | where: "url", ref_s -%}
+        {%- else -%}
+          {%- assign match = site.posts | where: "slug", ref_s -%}
+          {%- if match.size == 0 -%}
+            {%- assign match = site.posts | where: "title", ref_s -%}
+          {%- endif -%}
+        {%- endif -%}
+        {%- if match.size > 0 -%}
+          {%- assign picked = picked | concat: match -%}
+        {%- endif -%}
+      {%- endunless -%}
+    {%- endfor -%}
+  {%- endif -%}
+
+  {%- assign picked = picked | where_exp: "p", "p.url != page.url" -%}
+  {%- assign picked_urls = picked | map: "url" -%}
+
+  {%- assign rel_tag = page.tags | first -%}
+  {%- if rel_tag and rel_tag != "" -%}
+    {%- assign pool = site.posts | where_exp: "p", "p.tags contains rel_tag" -%}
+  {%- else -%}
+    {%- assign pool = site.posts -%}
+  {%- endif -%}
+
+  {%- for p in pool -%}
+    {%- if picked.size >= 3 -%}{%- break -%}{%- endif -%}
+    {%- unless p.url == page.url or picked_urls contains p.url -%}
+      {%- assign one = site.posts | where: "url", p.url -%}
+      {%- assign picked = picked | concat: one -%}
+      {%- assign picked_urls = picked_urls | concat: one | map: "url" -%}
+    {%- endunless -%}
+  {%- endfor -%}
+
+  {%- comment -%}Completa com os artigos mais recentes se o tema não chegar.{%- endcomment -%}
+  {%- for p in site.posts -%}
+    {%- if picked.size >= 3 -%}{%- break -%}{%- endif -%}
+    {%- unless p.url == page.url or picked_urls contains p.url -%}
+      {%- assign one = site.posts | where: "url", p.url -%}
+      {%- assign picked = picked | concat: one -%}
+      {%- assign picked_urls = picked_urls | concat: one | map: "url" -%}
+    {%- endunless -%}
+  {%- endfor -%}
+
+  {%- assign related = picked | slice: 0, 3 -%}
+  {%- if related.size > 0 -%}
+  <section class="related" aria-labelledby="related-title">
+    <div class="section-head">
+      <h2 id="related-title">{{ ui.related }}</h2>
+      <a class="section-head__link" href="{{ '/tags/' | relative_url }}">{{ ui.all_posts }} <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
+    </div>
+    <div class="related__grid">
+      {%- for post in related -%}
+        {%- include card.html post=post variant="compact" -%}
+      {%- endfor -%}
+    </div>
+  </section>
+  {%- endif -%}
+{%- endif -%}

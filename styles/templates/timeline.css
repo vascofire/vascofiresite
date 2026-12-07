@@ -28,6 +28,9 @@
 
 /* ---------- Cronologia ---------- */
 .tpl-timeline .listing { padding-bottom: 1.5rem; }
+.tpl-timeline .section-band {
+  padding-inline: clamp(1.25rem, 3vw, 2.25rem);
+}
 .tpl-timeline .timeline { margin-top: .5rem; }
 .tpl-timeline .timeline__year {
   display: grid;

@@ -4,13 +4,19 @@
 <nav class="post-nav" aria-label="Navegação entre artigos">
   {%- if page.previous.url -%}
   <a class="post-nav__item post-nav__item--prev" href="{{ page.previous.url | relative_url }}">
-    <span class="post-nav__label">← {{ ui.previous_post }}</span>
+    <span class="post-nav__label">
+      <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M19 12H5M11 18l-6-6 6-6"/></svg>
+      {{ ui.previous_post }}
+    </span>
     <span class="post-nav__title">{{ page.previous.title }}</span>
   </a>
   {%- endif -%}
   {%- if page.next.url -%}
   <a class="post-nav__item post-nav__item--next" href="{{ page.next.url | relative_url }}">
-    <span class="post-nav__label">{{ ui.next_post }} →</span>
+    <span class="post-nav__label">
+      {{ ui.next_post }}
+      <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+    </span>
     <span class="post-nav__title">{{ page.next.title }}</span>
   </a>
   {%- endif -%}

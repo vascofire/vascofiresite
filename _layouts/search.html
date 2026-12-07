@@ -14,6 +14,7 @@ layout: default
   <div class="search" data-search data-index="{{ '/search.json' | relative_url }}">
     <form class="search__form" role="search" onsubmit="return false;">
       <label class="sr-only" for="q">{{ ui.search }}</label>
+      <svg class="search__icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.6-3.6"/></svg>
       <input id="q" class="search__input" type="search" placeholder="{{ ui.search_placeholder }}" autocomplete="off" autofocus>
     </form>
     <p class="search__hint" data-search-hint>{{ ui.search_hint }}</p>

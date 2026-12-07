@@ -9,48 +9,44 @@
 {%- assign regular = docs | where_exp: "d", "d.featured != true" -%}
 {%- assign docs = featured | concat: regular -%}
 
-<div class="wrap apps-archive" id="documentos">
-  <div class="section-head"><h2>{{ ui.docs | default: "Documentos" }}</h2></div>
-
-  {%- if docs.size > 0 -%}
-  <div class="grid grid--3">
-    {%- for item in docs -%}
-      {%- if item.ficheiro contains "://" -%}
-        {%- assign href = item.ficheiro -%}
-        {%- assign is_external = true -%}
-      {%- else -%}
-        {%- assign href = item.ficheiro | relative_url -%}
-        {%- assign is_external = false -%}
+{%- if docs.size > 0 -%}
+<div class="grid grid--3">
+  {%- for item in docs -%}
+    {%- if item.ficheiro contains "://" -%}
+      {%- assign href = item.ficheiro -%}
+      {%- assign is_external = true -%}
+    {%- else -%}
+      {%- assign href = item.ficheiro | relative_url -%}
+      {%- assign is_external = false -%}
+    {%- endif -%}
+  <article class="card card-style-{{ t.card_style | default: 'soft' }}">
+    {%- if item.image_svg and item.image_svg != "" -%}
+    <a class="card__media" href="{{ href }}"{% if is_external %} target="_blank" rel="noopener"{% endif %} tabindex="-1" aria-hidden="true">
+      {%- include media.html svg=item.image_svg src=item.image alt=item.title width="800" height="1000" loading="lazy" -%}
+    </a>
+    {%- elsif item.image and item.image != "" -%}
+    <a class="card__media" href="{{ href }}"{% if is_external %} target="_blank" rel="noopener"{% endif %} tabindex="-1" aria-hidden="true">
+      {%- include media.html src=item.image alt=item.title width="800" height="1000" loading="lazy" -%}
+    </a>
+    {%- endif -%}
+    <div class="card__body">
+      {%- if item.categoria and item.categoria != "" -%}
+      <p class="eyebrow">{{ item.categoria }}</p>
       {%- endif -%}
-    <article class="card card-style-{{ t.card_style | default: 'soft' }}">
-      {%- if item.image_svg and item.image_svg != "" -%}
-      <a class="card__media" href="{{ href }}"{% if is_external %} target="_blank" rel="noopener"{% endif %} tabindex="-1" aria-hidden="true">
-        {%- include media.html svg=item.image_svg src=item.image alt=item.title width="800" height="1000" loading="lazy" -%}
-      </a>
-      {%- elsif item.image and item.image != "" -%}
-      <a class="card__media" href="{{ href }}"{% if is_external %} target="_blank" rel="noopener"{% endif %} tabindex="-1" aria-hidden="true">
-        {%- include media.html src=item.image alt=item.title width="800" height="1000" loading="lazy" -%}
-      </a>
+      <h3 class="card__title"><a href="{{ href }}"{% if is_external %} target="_blank" rel="noopener"{% endif %}>{{ item.title }}</a></h3>
+      {%- if item.subtitle and item.subtitle != "" -%}
+      <p class="card__excerpt">{{ item.subtitle }}</p>
       {%- endif -%}
-      <div class="card__body">
-        {%- if item.categoria and item.categoria != "" -%}
-        <p class="eyebrow">{{ item.categoria }}</p>
+      <div class="card__actions">
+        <a class="btn" href="{{ href }}"{% if is_external %} target="_blank" rel="noopener"{% endif %}>{{ ui.open_doc | default: "Abrir documento" }}</a>
+        {%- if item.formato or item.tamanho -%}
+        <span class="meta">{% if item.formato %}{{ item.formato }}{% endif %}{% if item.tamanho %}{% if item.formato %} · {% endif %}{{ item.tamanho }}{% endif %}</span>
         {%- endif -%}
-        <h3 class="card__title"><a href="{{ href }}"{% if is_external %} target="_blank" rel="noopener"{% endif %}>{{ item.title }}</a></h3>
-        {%- if item.subtitle and item.subtitle != "" -%}
-        <p class="card__excerpt">{{ item.subtitle }}</p>
-        {%- endif -%}
-        <div class="card__actions">
-          <a class="btn" href="{{ href }}"{% if is_external %} target="_blank" rel="noopener"{% endif %}>{{ ui.open_doc | default: "Abrir documento" }}</a>
-          {%- if item.formato or item.tamanho -%}
-          <span class="meta">{% if item.formato %}{{ item.formato }}{% endif %}{% if item.tamanho %}{% if item.formato %} · {% endif %}{{ item.tamanho }}{% endif %}</span>
-          {%- endif -%}
-        </div>
       </div>
-    </article>
-    {%- endfor -%}
-  </div>
-  {%- else -%}
-  <p class="empty docs-empty">{{ ui.docs_empty | default: ui.empty }}</p>
-  {%- endif -%}
+    </div>
+  </article>
+  {%- endfor -%}
 </div>
+{%- else -%}
+<p class="empty docs-empty">{{ ui.docs_empty | default: ui.empty }}</p>
+{%- endif -%}

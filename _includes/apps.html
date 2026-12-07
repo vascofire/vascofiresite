@@ -1,6 +1,8 @@
 {%- assign t = site.data.theme -%}
 {%- assign ui = site.data.ui -%}
 {%- assign apps = site.apps -%}
+{%- assign apps_count = apps.size -%}
+{%- assign docs_count = site.docs.size -%}
 
 {%- if apps.size > 0 -%}
   {%- assign ordered = apps | where_exp: "a", "a.order" | sort: "order" -%}
@@ -10,68 +12,90 @@
   {%- assign regular = apps | where_exp: "a", "a.featured != true" -%}
   {%- assign apps = featured | concat: regular -%}
   {%- assign categorias = apps | map: "categoria" | compact | uniq | sort -%}
-
-  <div class="wrap apps-archive apps-gallery">
-    {%- if categorias.size > 1 -%}
-    <div class="chips" role="group" aria-label="{{ ui.filter | default: 'Filtrar por categoria' }}">
-      <a class="chip is-active" href="#todos" data-apps-filter="all" aria-pressed="true">{{ ui.all | default: "Todos" }} <span class="chip__count">{{ apps.size }}</span></a>
-      {%- for categoria in categorias -%}
-        {%- assign count = apps | where: "categoria", categoria | size -%}
-      <a class="chip" href="#{{ categoria | slugify }}" data-apps-filter="{{ categoria | slugify }}" aria-pressed="false">{{ categoria }} <span class="chip__count">{{ count }}</span></a>
-      {%- endfor -%}
-    </div>
-    {%- endif -%}
-
-    <div class="section-head"><h2>{{ ui.apps | default: "Apps e jogos" }}</h2></div>
-
-    <div class="grid grid--3">
-      {%- for item in apps -%}
-        {%- if item.tipo == "download" -%}{%- assign is_download = true -%}{%- else -%}{%- assign is_download = false -%}{%- endif -%}
-        {%- if is_download -%}
-          {%- assign href = item.url -%}
-        {%- else -%}
-          {%- assign href = item.url | relative_url -%}
-        {%- endif -%}
-      <article class="card card-style-{{ t.card_style | default: 'soft' }}" data-categoria-slug="{{ item.categoria | slugify }}" data-tipo="{{ item.tipo | default: 'web' }}">
-        {%- if item.image_svg and item.image_svg != "" -%}
-        <a class="card__media" href="{{ href }}"{% if is_download %} target="_blank" rel="noopener"{% endif %} tabindex="-1" aria-hidden="true">
-          {%- include media.html svg=item.image_svg src=item.image alt=item.title width="800" height="500" loading="lazy" -%}
-        </a>
-        {%- elsif item.image and item.image != "" -%}
-        <a class="card__media" href="{{ href }}"{% if is_download %} target="_blank" rel="noopener"{% endif %} tabindex="-1" aria-hidden="true">
-          {%- include media.html src=item.image alt=item.title width="800" height="500" loading="lazy" -%}
-        </a>
-        {%- endif -%}
-        <div class="card__body">
-          {%- if item.categoria and item.categoria != "" -%}
-          <p class="eyebrow">{{ item.categoria }}</p>
-          {%- endif -%}
-          <h3 class="card__title"><a href="{{ href }}"{% if is_download %} target="_blank" rel="noopener"{% endif %}>{{ item.title }}</a></h3>
-          {%- if item.subtitle and item.subtitle != "" -%}
-          <p class="card__excerpt">{{ item.subtitle }}</p>
-          {%- endif -%}
-          <div class="card__actions">
-            {%- if is_download -%}
-            <a class="btn" href="{{ href }}" target="_blank" rel="noopener">{{ ui.download | default: "Transferir" }}</a>
-            {%- else -%}
-            <a class="btn" href="{{ href }}">{{ ui.start | default: "Iniciar" }}</a>
-            {%- endif -%}
-            {%- if item.plataforma or item.tamanho or item.versao -%}
-            <span class="meta">{% if item.plataforma %}{{ item.plataforma }}{% endif %}{% if item.tamanho %}{% if item.plataforma %} · {% endif %}{{ item.tamanho }}{% endif %}{% if item.versao %}{% if item.plataforma or item.tamanho %} · {% endif %}v{{ item.versao }}{% endif %}</span>
-            {%- endif -%}
-          </div>
-          {%- if item.status == "em construção" -%}
-          <p><span class="badge badge--wip">{{ ui.wip | default: "Em construção" }}</span></p>
-          {%- endif -%}
-        </div>
-      </article>
-      {%- endfor -%}
-    </div>
-  </div>
-{%- else -%}
-  <div class="wrap apps-archive">
-    <p class="empty">{{ ui.apps_empty | default: ui.empty }}</p>
-  </div>
 {%- endif -%}
 
-{%- include docs.html -%}
+<div class="apps-archive apps-gallery" id="documentos" data-gallery>
+  <div class="gallery-tabs" role="tablist" aria-label="{{ page.title | default: 'Galeria' }}">
+    <button class="gallery-tab is-active" type="button" role="tab" id="tab-apps" aria-controls="panel-apps" aria-selected="true" data-gallery-tab="apps">
+      {{ ui.apps | default: "Apps e jogos" }}
+      <span class="gallery-tab__count">{{ apps_count }}</span>
+    </button>
+    <button class="gallery-tab" type="button" role="tab" id="tab-docs" aria-controls="panel-docs" aria-selected="false" tabindex="-1" data-gallery-tab="docs">
+      {{ ui.docs | default: "Documentos" }}
+      <span class="gallery-tab__count">{{ docs_count }}</span>
+    </button>
+  </div>
+
+  <section class="gallery-panel" id="panel-apps" role="tabpanel" aria-labelledby="tab-apps" tabindex="0">
+    {%- if apps.size > 0 -%}
+      {%- if categorias.size > 1 -%}
+      <div class="apps-archive__filters">
+        <div class="chips" role="group" aria-label="{{ ui.filter | default: 'Filtrar por categoria' }}">
+          <a class="chip is-active" href="#todos" data-apps-filter="all" aria-pressed="true">{{ ui.all | default: "Todos" }} <span class="chip__count">{{ apps.size }}</span></a>
+          {%- for categoria in categorias -%}
+            {%- assign count = apps | where: "categoria", categoria | size -%}
+          <a class="chip" href="#{{ categoria | slugify }}" data-apps-filter="{{ categoria | slugify }}" aria-pressed="false">{{ categoria }} <span class="chip__count">{{ count }}</span></a>
+          {%- endfor -%}
+        </div>
+      </div>
+      {%- endif -%}
+
+      <div class="grid grid--3">
+        {%- for item in apps -%}
+          {%- if item.tipo == "download" -%}{%- assign is_download = true -%}{%- else -%}{%- assign is_download = false -%}{%- endif -%}
+          {%- if is_download -%}
+            {%- assign href = item.url -%}
+          {%- else -%}
+            {%- assign href = item.url | relative_url -%}
+          {%- endif -%}
+        <article class="card card-style-{{ t.card_style | default: 'soft' }}" data-categoria-slug="{{ item.categoria | slugify }}" data-tipo="{{ item.tipo | default: 'web' }}">
+          {%- if item.image_svg and item.image_svg != "" -%}
+          <a class="card__media" href="{{ href }}"{% if is_download %} target="_blank" rel="noopener"{% endif %} tabindex="-1" aria-hidden="true">
+            {%- include media.html svg=item.image_svg src=item.image alt=item.title width="800" height="500" loading="lazy" -%}
+          </a>
+          {%- elsif item.image and item.image != "" -%}
+          <a class="card__media" href="{{ href }}"{% if is_download %} target="_blank" rel="noopener"{% endif %} tabindex="-1" aria-hidden="true">
+            {%- include media.html src=item.image alt=item.title width="800" height="500" loading="lazy" -%}
+          </a>
+          {%- endif -%}
+          <div class="card__body">
+            {%- if item.categoria and item.categoria != "" -%}
+            <p class="eyebrow">{{ item.categoria }}</p>
+            {%- endif -%}
+            <h3 class="card__title"><a href="{{ href }}"{% if is_download %} target="_blank" rel="noopener"{% endif %}>{{ item.title }}</a></h3>
+            {%- if item.subtitle and item.subtitle != "" -%}
+            <p class="card__excerpt">{{ item.subtitle }}</p>
+            {%- endif -%}
+            <div class="card__actions">
+              {%- if is_download -%}
+              <a class="btn" href="{{ href }}" target="_blank" rel="noopener">{{ ui.download | default: "Transferir" }}</a>
+              {%- else -%}
+              <a class="btn" href="{{ href }}">{{ ui.start | default: "Iniciar" }}</a>
+              {%- endif -%}
+              {%- if item.plataforma or item.tamanho or item.versao -%}
+              <span class="meta">{% if item.plataforma %}{{ item.plataforma }}{% endif %}{% if item.tamanho %}{% if item.plataforma %} · {% endif %}{{ item.tamanho }}{% endif %}{% if item.versao %}{% if item.plataforma or item.tamanho %} · {% endif %}v{{ item.versao }}{% endif %}</span>
+              {%- endif -%}
+            </div>
+            {%- if item.status == "em construção" -%}
+            <p><span class="badge badge--wip">{{ ui.wip | default: "Em construção" }}</span></p>
+            {%- endif -%}
+          </div>
+        </article>
+        {%- endfor -%}
+      </div>
+    {%- else -%}
+      <p class="empty">{{ ui.apps_empty | default: ui.empty }}</p>
+    {%- endif -%}
+  </section>
+
+  <section class="gallery-panel" id="panel-docs" role="tabpanel" aria-labelledby="tab-docs" tabindex="0" hidden>
+    {%- include docs.html -%}
+  </section>
+
+  <noscript>
+    <style>
+      .gallery-tabs { display: none !important; }
+      .gallery-panel[hidden] { display: block !important; }
+    </style>
+  </noscript>
+</div>

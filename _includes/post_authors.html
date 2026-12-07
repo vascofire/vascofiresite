@@ -1,0 +1,36 @@
+{%- assign s = site.data.settings -%}
+{%- assign ui = site.data.ui -%}
+{%- assign authors = include.authors -%}
+
+{%- if authors and authors.size > 0 -%}
+<section class="post-authors" aria-labelledby="post-authors-title">
+  <p class="post-authors__label" id="post-authors-title">{{ ui.written_by | default: 'Escrito por' }}</p>
+  <div class="post-authors__grid">
+    {%- for a in authors -%}
+      {%- assign name = a.name | default: a -%}
+      {%- assign bio = a.bio | default: "" -%}
+      {%- assign image = a.image | default: "" -%}
+      {%- assign url = a.url | default: "" -%}
+      {%- if image == "" and name == s.author -%}{%- assign image = s.author_image -%}{%- endif -%}
+      {%- if bio == "" and name == s.author -%}{%- assign bio = s.author_bio -%}{%- endif -%}
+      {%- assign words = name | split: " " -%}
+      {%- assign initials = words.first | slice: 0 -%}
+      {%- if words.size > 1 -%}
+        {%- assign last_init = words.last | slice: 0 -%}
+        {%- assign initials = initials | append: last_init -%}
+      {%- endif -%}
+    <article class="author-card">
+      {%- if image != "" -%}
+      <img class="author-avatar author-avatar--lg" src="{{ image | relative_url }}" alt="" width="64" height="64" loading="lazy">
+      {%- else -%}
+      <span class="author-avatar author-avatar--lg author-avatar--initials" aria-hidden="true">{{ initials }}</span>
+      {%- endif -%}
+      <div class="author-card__body">
+        <p class="author-card__name">{% if url != "" %}<a href="{{ url }}">{{ name }}</a>{% else %}{{ name }}{% endif %}</p>
+        {%- if bio != "" -%}<p class="author-card__bio">{{ bio }}</p>{%- endif -%}
+      </div>
+    </article>
+    {%- endfor -%}
+  </div>
+</section>
+{%- endif -%}

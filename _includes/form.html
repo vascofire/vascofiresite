@@ -17,19 +17,19 @@
     data-limit="{{ ui.form_limit | escape }}"
     data-offline="{{ ui.form_offline | escape }}"
   >
-    <div class="contact__field">
+    <div class="contact__field contact__field--half">
       <label for="form-name">{{ ui.form_name }} *</label>
       <input id="form-name" name="name" type="text" required maxlength="80" autocomplete="name">
     </div>
-    <div class="contact__field">
+    <div class="contact__field contact__field--half">
       <label for="form-email">{{ ui.form_email }}</label>
       <input id="form-email" name="email" type="email" maxlength="160" autocomplete="email">
     </div>
-    <div class="contact__field">
+    <div class="contact__field contact__field--full">
       <label for="form-subject">{{ ui.form_subject }}</label>
       <input id="form-subject" name="subject" type="text" maxlength="120">
     </div>
-    <div class="contact__field">
+    <div class="contact__field contact__field--full">
       <label for="form-message">{{ ui.form_message }} *</label>
       <textarea id="form-message" name="message" rows="6" required maxlength="4000"></textarea>
     </div>
