@@ -1,9 +1,33 @@
 /* =========================================================
-   TIMELINE — cronologia por ano, com linha e marcas
+   TIMELINE — cronologia por ano, com linha e marcas:
+   suporte a variantes de hero, estilos de cartão e
+   metadados configuráveis (autor, leitura e tags)
    ========================================================= */
 
 .tpl-timeline { --wrap: 960px; --measure: 42rem; --measure-hero: 52rem; }
 
+/* ---------- Navegação ---------- */
+.tpl-timeline .nav:not(.nav--floating):not(.nav--minimal) {
+  border-bottom: 1px solid var(--border);
+}
+.tpl-timeline .nav__link { font-weight: 500; }
+
+/* ---------- Cabeçalho (hero) ---------- */
+.tpl-timeline .hero__eyebrow {
+  color: var(--accent-2);
+  opacity: 1;
+  font-weight: 600;
+}
+.tpl-timeline .hero--image .hero__eyebrow {
+  color: rgba(255, 255, 255, .86);
+}
+.tpl-timeline .hero__title {
+  letter-spacing: -.03em;
+  text-wrap: balance;
+}
+
+/* ---------- Cronologia ---------- */
+.tpl-timeline .listing { padding-bottom: 1.5rem; }
 .tpl-timeline .timeline { margin-top: .5rem; }
 .tpl-timeline .timeline__year {
   display: grid;
@@ -23,6 +47,9 @@
   position: relative;
   border-left: 1px solid var(--border);
   padding-left: 1.75rem;
+  display: flex;
+  flex-direction: column;
+  gap: .6rem;
 }
 .tpl-timeline .timeline__item {
   position: relative;
@@ -42,16 +69,55 @@
   border-radius: 999px;
   background: var(--accent-2);
 }
-.tpl-timeline .timeline__date { font-size: .78rem; color: var(--muted); text-transform: uppercase; letter-spacing: .06em; }
+.tpl-timeline .timeline__date {
+  font-size: .78rem;
+  color: var(--muted);
+  text-transform: uppercase;
+  letter-spacing: .06em;
+}
 .tpl-timeline .timeline__title { font-weight: 550; }
 .tpl-timeline .timeline__title:hover { color: var(--accent); }
-.tpl-timeline .timeline__tags { grid-column: 2; font-size: .76rem; color: var(--muted); }
+.tpl-timeline .timeline__meta {
+  grid-column: 2;
+  display: flex;
+  flex-wrap: wrap;
+  gap: .3rem .7rem;
+  font-size: .76rem;
+  color: var(--muted);
+}
+.tpl-timeline .timeline__tags { color: var(--muted); }
 
+/* ---------- Estilos de cartão ---------- */
+.tpl-timeline .timeline__item.card-style-soft,
+.tpl-timeline .timeline__item.card-style-bordered {
+  padding: .95rem 1.15rem;
+  border: 1px solid color-mix(in srgb, var(--border) 78%, transparent);
+  border-radius: var(--radius);
+  background: var(--surface);
+  transition: transform .2s var(--ease), box-shadow .2s var(--ease), border-color .2s var(--ease);
+}
+.tpl-timeline .timeline__item.card-style-bordered {
+  background: var(--bg);
+  border-color: var(--border);
+}
+.tpl-timeline .timeline__item.card-style-soft:hover,
+.tpl-timeline .timeline__item.card-style-bordered:hover {
+  transform: translateY(-1px);
+  box-shadow: var(--shadow);
+  border-color: color-mix(in srgb, var(--text) 16%, var(--border));
+}
+.tpl-timeline .timeline__item.card-style-flat {
+  padding-inline: 0;
+  background: transparent;
+  border-radius: 0;
+}
+
+/* ---------- Rodapé ---------- */
 .tpl-timeline .footer { background: var(--footer-bg, var(--bg)); }
 
 @media (max-width: 760px) {
   .tpl-timeline .timeline__year { grid-template-columns: 1fr; padding-bottom: 2rem; }
   .tpl-timeline .timeline__label { font-size: 1.4rem; }
   .tpl-timeline .timeline__item { grid-template-columns: 1fr; }
-  .tpl-timeline .timeline__tags { grid-column: 1; }
+  .tpl-timeline .timeline__meta { grid-column: 1; }
 }

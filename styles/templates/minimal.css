@@ -1,34 +1,116 @@
 /* =========================================================
-   MINIMAL — lista sem imagens, muito espaço branco
+   MINIMAL — lista sem imagens, muito espaço branco:
+   hero contido, ritmo tipográfico calmo e suporte a
+   estilos de cartão, variantes de hero e metadados do tema
    ========================================================= */
 
 .tpl-minimal { --wrap: 780px; --measure: 40rem; --measure-hero: 44rem; }
 
-.tpl-minimal .hero--plain .hero__inner { padding-block: 4rem 2rem; }
-.tpl-minimal .hero__title { font-size: clamp(2rem, 1.6rem + 1.8vw, 3rem); }
+/* ---------- Navegação ---------- */
+.tpl-minimal .nav:not(.nav--floating):not(.nav--minimal) {
+  border-bottom: 1px solid var(--border);
+}
 .tpl-minimal .nav { backdrop-filter: none; background: var(--nav-surface, var(--bg)); }
-.tpl-minimal .nav__link { font-size: .84rem; }
+.tpl-minimal .nav__link { font-size: .84rem; font-weight: 500; }
 
-.tpl-minimal .minimal { margin-top: 1rem; display: flex; flex-direction: column; }
+/* ---------- Cabeçalho (hero) ---------- */
+.tpl-minimal .hero--plain .hero__inner,
+.tpl-minimal .hero--minimal .hero__inner {
+  padding-block: 4rem 2rem;
+}
+.tpl-minimal .hero--centered .hero__inner {
+  padding-block: clamp(3rem, 7vw, 5rem);
+}
+.tpl-minimal .hero--split .hero__inner {
+  padding-block: clamp(2.5rem, 6vw, 4rem);
+}
+.tpl-minimal .hero__eyebrow {
+  color: var(--accent-2);
+  opacity: 1;
+  font-weight: 600;
+}
+.tpl-minimal .hero--image .hero__eyebrow {
+  color: rgba(255, 255, 255, .86);
+}
+.tpl-minimal .hero__title {
+  font-size: clamp(2rem, 1.6rem + 1.8vw, 3rem);
+  letter-spacing: -.03em;
+  text-wrap: balance;
+}
+
+/* ---------- Lista ---------- */
+.tpl-minimal .listing {
+  padding-bottom: 1.5rem;
+}
+.tpl-minimal .minimal {
+  margin-top: 1rem;
+  display: flex;
+  flex-direction: column;
+}
 .tpl-minimal .minimal__item {
   padding: 2.4rem 0;
   border-bottom: 1px solid color-mix(in srgb, var(--accent-2) 16%, var(--border));
 }
-.tpl-minimal .minimal__item:first-child { border-top: 1px solid color-mix(in srgb, var(--accent-2) 16%, var(--border)); }
+.tpl-minimal .minimal__item:first-child {
+  border-top: 1px solid color-mix(in srgb, var(--accent-2) 16%, var(--border));
+}
 .tpl-minimal .minimal__title {
   font-size: clamp(1.25rem, 1.1rem + .6vw, 1.55rem);
   font-weight: 560;
   letter-spacing: -.015em;
 }
 .tpl-minimal .minimal__title a:hover { color: var(--accent); }
-.tpl-minimal .minimal__excerpt { color: var(--muted); font-size: .96rem; margin-top: .6rem; max-width: 62ch; }
-.tpl-minimal .minimal__item .meta { margin-top: .8rem; font-size: .78rem; }
+.tpl-minimal .minimal__excerpt {
+  color: var(--muted);
+  font-size: .96rem;
+  margin-top: .6rem;
+  max-width: 62ch;
+}
+.tpl-minimal .minimal__meta {
+  margin-top: .8rem;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 .35rem;
+  font-size: .78rem;
+}
 .tpl-minimal .minimal__more { margin-top: 2.5rem; }
 
+/* ---------- Estilos de cartão ---------- */
+.tpl-minimal .minimal--soft,
+.tpl-minimal .minimal--bordered { gap: 1rem; }
+
+.tpl-minimal .minimal__item.card-style-soft,
+.tpl-minimal .minimal__item.card-style-bordered {
+  padding: clamp(1.5rem, 3.2vw, 2rem);
+  border: 1px solid color-mix(in srgb, var(--accent-2) 16%, var(--border));
+  border-radius: var(--radius-lg);
+  transition: transform .2s var(--ease), box-shadow .2s var(--ease), border-color .2s var(--ease);
+}
+.tpl-minimal .minimal__item.card-style-soft {
+  background: var(--surface);
+}
+.tpl-minimal .minimal__item.card-style-bordered {
+  background: var(--bg);
+  border-color: var(--border);
+}
+.tpl-minimal .minimal__item.card-style-soft:hover,
+.tpl-minimal .minimal__item.card-style-bordered:hover {
+  transform: translateY(-2px);
+  box-shadow: var(--shadow);
+  border-color: color-mix(in srgb, var(--text) 16%, var(--border));
+}
+.tpl-minimal .minimal__item.card-style-flat {
+  padding-inline: 0;
+  background: transparent;
+  border-radius: 0;
+}
+
+/* ---------- Artigo ---------- */
 .tpl-minimal .post__head { padding-top: clamp(3rem, 7vw, 5rem); }
-.tpl-minimal .author, .tpl-minimal .related { display: none; }
 .tpl-minimal .footer { background: var(--footer-bg, var(--bg)); }
 
 @media (max-width: 560px) {
   .tpl-minimal .minimal__item { padding: 1.8rem 0; }
+  .tpl-minimal .minimal__item.card-style-soft,
+  .tpl-minimal .minimal__item.card-style-bordered { padding: 1.35rem 1.25rem; }
 }
