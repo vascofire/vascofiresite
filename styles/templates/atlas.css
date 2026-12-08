@@ -117,6 +117,23 @@
 }
 .tpl-atlas .atlas-lead__foot .btn { border-radius: var(--radius); }
 
+/* Metadados em linha própria: os separadores são desenhados entre as
+   partes, para nenhum rótulo ficar partido a meio ("1 min" / "de leitura"). */
+.tpl-atlas .atlas-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  row-gap: .15rem;
+}
+.tpl-atlas .atlas-meta > * { white-space: nowrap; }
+.tpl-atlas .atlas-meta > [hidden] { display: none; }
+.tpl-atlas .atlas-meta > * + *::before {
+  content: "·";
+  margin: 0 .45rem;
+  color: var(--muted);
+  opacity: .75;
+}
+
 /* Placa de imagem: moldura fina por dentro e sombra suave. */
 .tpl-atlas .atlas-lead__media {
   position: relative;
@@ -152,8 +169,9 @@
 .tpl-atlas .atlas-picks {
   grid-column: 1 / -1;
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: clamp(1rem, 2.4vw, 1.75rem);
+  /* As mesmas colunas da manchete: a segunda escolha alinha com a imagem. */
+  grid-template-columns: minmax(0, 1.02fr) minmax(0, .98fr);
+  gap: clamp(1rem, 3.6vw, 3rem);
   margin-top: clamp(.5rem, 2vw, 1.1rem);
   padding-top: clamp(1rem, 2.4vw, 1.4rem);
   border-top: 1px solid var(--atlas-line);
@@ -234,7 +252,7 @@
 }
 .tpl-atlas .atlas-map__grid {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(180px, 100%), 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(min(200px, 100%), 1fr));
   gap: .6rem;
 }
 .tpl-atlas .atlas-area {
@@ -289,6 +307,7 @@
   letter-spacing: .1em;
   text-transform: uppercase;
   font-weight: 650;
+  white-space: nowrap;
 }
 .tpl-atlas .atlas-stream__item {
   display: grid;
@@ -377,7 +396,7 @@
     linear-gradient(120deg, color-mix(in srgb, var(--accent-2) 10%, var(--surface)) 0%, var(--surface) 62%);
 }
 .tpl-atlas .atlas-note .contact__title { letter-spacing: -.02em; }
-.tpl-atlas .atlas-note .contact__hint { max-width: 52ch; }
+.tpl-atlas .atlas-note .contact__hint { max-width: 80ch; }
 .tpl-atlas .atlas-note .contact__form { max-width: 34rem; }
 
 /* ---------- Artigo e página ---------- */
@@ -432,17 +451,27 @@
   .tpl-atlas .atlas-picks { grid-template-columns: minmax(0, 1fr); gap: 1.15rem; }
   .tpl-atlas .atlas-pick { grid-template-columns: 72px minmax(0, 1fr); }
   .tpl-atlas .atlas-pick__thumb { width: 72px; }
-  .tpl-atlas .atlas-stream__item { grid-template-columns: 2.2rem minmax(0, 1fr); }
+  .tpl-atlas .atlas-stream__item { grid-template-columns: 2.2rem 72px minmax(0, 1fr); }
   .tpl-atlas .atlas-stream__item--no-media { grid-template-columns: 2.2rem minmax(0, 1fr); }
-  .tpl-atlas .atlas-stream__thumb,
   .tpl-atlas .atlas-stream__arrow { display: none; }
   .tpl-atlas .atlas-stream__num { font-size: .88rem; }
   .tpl-atlas .atlas-map__hint { max-width: none; }
 }
 
+@media (max-width: 560px) {
+  .tpl-atlas .atlas-stream__item,
+  .tpl-atlas .atlas-stream__item--no-media { grid-template-columns: 2.2rem minmax(0, 1fr); }
+  .tpl-atlas .atlas-stream__thumb { display: none; }
+  /* Sem separadores quando os metadados passam para duas linhas: evita
+     que uma linha comece por um “·”. */
+  .tpl-atlas .atlas-meta { column-gap: .85rem; }
+  .tpl-atlas .atlas-meta > * + *::before { content: none; }
+}
+
 @media (max-width: 480px) {
   .tpl-atlas .atlas-lead__title { font-size: clamp(1.85rem, 1.5rem + 3vw, 2.35rem); }
-  .tpl-atlas .atlas-stream__head { align-items: flex-end; }
+  .tpl-atlas .atlas-stream__head { align-items: flex-end; gap: .75rem; }
+  .tpl-atlas .atlas-stream__head h2 { font-size: .8rem; letter-spacing: .07em; }
   .tpl-atlas .atlas-stream__head .section-head__link { white-space: nowrap; }
   .tpl-atlas .atlas-kicker { gap: .5rem; }
 }

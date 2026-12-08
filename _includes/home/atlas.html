@@ -38,12 +38,12 @@
         {%- endif -%}
         <p class="atlas-lead__excerpt">{{ featured.excerpt | strip_html | normalize_whitespace | truncatewords: 36 }}</p>
         <div class="atlas-lead__foot">
-          <p class="meta">
+          <p class="meta atlas-meta">
             <time datetime="{{ featured.date | date_to_xmlschema }}">{% include date.html date=featured.date %}</time>
             {%- if feat_author and feat_author != "" -%}
-            <span data-author-info{% unless t.show_author %} hidden{% endunless %}> · {{ feat_author }}</span>
+            <span data-author-info{% unless t.show_author %} hidden{% endunless %}>{{ feat_author }}</span>
             {%- endif -%}
-            <span data-reading-time{% unless t.show_reading_time %} hidden{% endunless %}> · {% include reading-time.html content=featured.content %} {{ ui.read_time }}</span>
+            <span data-reading-time{% unless t.show_reading_time %} hidden{% endunless %}>{% include reading-time.html content=featured.content %} {{ ui.read_time }}</span>
           </p>
           <a class="btn btn--solid" href="{{ featured.url | relative_url }}">{{ ui.read_more }} <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
         </div>
@@ -79,10 +79,10 @@
               <p class="atlas-pick__tag" data-tag-item{% unless t.show_tags %} hidden{% endunless %}>{{ post.tags | first }}</p>
               {%- endif -%}
               <h3 class="atlas-pick__title"><a href="{{ post.url | relative_url }}">{{ post.title }}</a></h3>
-              <p class="meta">
+              <p class="meta atlas-meta">
                 <time datetime="{{ post.date | date_to_xmlschema }}">{% include date.html date=post.date %}</time>
                 {%- if pick_author and pick_author != "" -%}
-                <span data-author-info{% unless t.show_author %} hidden{% endunless %}> · {{ pick_author }}</span>
+                <span data-author-info{% unless t.show_author %} hidden{% endunless %}>{{ pick_author }}</span>
                 {%- endif -%}
               </p>
             </div>
@@ -150,12 +150,12 @@
           {%- endif -%}
           <h3 class="atlas-stream__title"><a href="{{ post.url | relative_url }}">{{ post.title }}</a></h3>
           <p class="atlas-stream__excerpt">{{ post.excerpt | strip_html | normalize_whitespace | truncatewords: 26 }}</p>
-          <p class="meta atlas-stream__meta">
+          <p class="meta atlas-meta atlas-stream__meta">
             <time datetime="{{ post.date | date_to_xmlschema }}">{% include date.html date=post.date %}</time>
             {%- if post_author and post_author != "" -%}
-            <span data-author-info{% unless t.show_author %} hidden{% endunless %}> · {{ post_author }}</span>
+            <span data-author-info{% unless t.show_author %} hidden{% endunless %}>{{ post_author }}</span>
             {%- endif -%}
-            <span data-reading-time{% unless t.show_reading_time %} hidden{% endunless %}> · {% include reading-time.html content=post.content %} {{ ui.read_time }}</span>
+            <span data-reading-time{% unless t.show_reading_time %} hidden{% endunless %}>{% include reading-time.html content=post.content %} {{ ui.read_time }}</span>
           </p>
         </div>
         <a class="atlas-stream__arrow" href="{{ post.url | relative_url }}" aria-label="{{ ui.read_more }}: {{ post.title | escape }}">
