@@ -1279,7 +1279,54 @@ body.preview-view-article .prev__combined-only { display: none !important; }
 .search-result__title { font-size: 1.06rem; font-weight: 600; letter-spacing: -.01em; }
 .search-result:hover .search-result__title { color: var(--accent); }
 .search-result__excerpt { color: var(--muted); font-size: .92rem; line-height: 1.6; }
+.search-result__label { font-size: .68rem; letter-spacing: .09em; text-transform: uppercase; color: var(--muted); }
 .search-result mark { background: color-mix(in srgb, var(--accent) 18%, transparent); color: inherit; border-radius: 3px; padding: 0 .1em; }
+
+/* ---------- Página 404 ---------- */
+.page--notfound .page__head { padding-top: clamp(2.5rem, 6vw, 4rem); }
+.page--notfound .page__body > .prose { width: min(100%, 52rem); }
+.page--notfound .search { width: min(100% - 2.5rem, 52rem); }
+.notfound__more {
+  max-width: 52rem;
+  margin-inline: auto;
+  display: grid;
+  gap: clamp(2.5rem, 6vw, 3.5rem);
+  padding-bottom: clamp(3.5rem, 8vw, 5.5rem);
+}
+.notfound__title { font-size: 1.15rem; letter-spacing: -.01em; margin-bottom: 1rem; }
+.notfound__list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: .7rem;
+}
+.notfound__link {
+  display: flex;
+  flex-direction: column;
+  gap: .22rem;
+  height: 100%;
+  padding: 1rem 1.15rem;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--surface);
+  transition: border-color .18s ease, transform .18s ease;
+}
+.notfound__link:hover { border-color: var(--accent); transform: translateY(-1px); }
+.notfound__link-title { font-weight: 600; }
+.notfound__link-sub { color: var(--muted); font-size: .92rem; line-height: 1.55; }
+@media (max-width: 640px) {
+  .notfound__list { grid-template-columns: 1fr; }
+}
+@media (max-width: 480px) {
+  .page--notfound .section-head {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: .35rem;
+  }
+  .page--notfound .section-head__link { white-space: nowrap; }
+}
 
 /* ---------- Arquivo de temas ---------- */
 .tag-archive { padding-block: clamp(2rem, 5vw, 3.5rem); }

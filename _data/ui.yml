@@ -3,6 +3,7 @@ home: Início
 latest: Últimos artigos
 featured: Em destaque
 all_posts: Ver todos
+posts: Artigos
 read_more: Ler artigo
 read_time: min de leitura
 published: Publicado a
@@ -37,9 +38,12 @@ edit: Editar
 empty: Ainda não há artigos publicados.
 search: Pesquisar
 search_placeholder: Pesquisar no site…
-search_hint: Escreva uma palavra para pesquisar em todos os artigos.
+search_hint: Pesquisa em artigos, apps, documentos e páginas. Prima / ou Ctrl+K para focar a caixa.
 search_empty: Sem resultados. Tente outra palavra.
 search_results: resultados
+search_result: resultado
+search_error: Não foi possível carregar o índice de pesquisa.
+suggestions: Talvez procure
 page: Página
 back_home: Voltar ao início
 archive: Arquivo

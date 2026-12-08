@@ -1,0 +1,17 @@
+{%- assign ui = site.data.ui -%}
+{%- assign search_id = include.id | default: "q" -%}
+<div class="search" data-search
+  data-index="{{ '/search.json' | relative_url }}"
+  data-empty="{{ ui.search_empty | default: 'Sem resultados. Tente outra palavra.' }}"
+  data-result="{{ ui.search_result | default: 'resultado' }}"
+  data-results="{{ ui.search_results | default: 'resultados' }}"
+  data-error="{{ ui.search_error | default: 'Não foi possível carregar o índice de pesquisa.' }}">
+  <form class="search__form" role="search" onsubmit="return false;">
+    <label class="sr-only" for="{{ search_id }}">{{ ui.search | default: "Pesquisar" }}</label>
+    <svg class="search__icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.6-3.6"/></svg>
+    <input id="{{ search_id }}" class="search__input" type="search" placeholder="{{ ui.search_placeholder }}" autocomplete="off" aria-keyshortcuts="/ Control+K"{% if include.autofocus %} autofocus{% endif %}>
+  </form>
+  <p class="search__hint" data-search-hint>{{ ui.search_hint }}</p>
+  <div class="search__results" data-search-results aria-live="polite"></div>
+</div>
+<script src="{{ '/assets/js/search.js' | relative_url }}" defer></script>

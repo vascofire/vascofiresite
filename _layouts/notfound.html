@@ -1,0 +1,62 @@
+---
+layout: default
+---
+{%- assign ui = site.data.ui -%}
+{%- assign exits = site.pages | where: "show", true -%}
+
+<article class="page page--notfound">
+  <header class="page__head wrap">
+    <p class="eyebrow">404</p>
+    <h1 class="page__title">{{ page.title }}</h1>
+    {%- if page.subtitle and page.subtitle != "" -%}
+    <p class="page__sub">{{ page.subtitle }}</p>
+    {%- endif -%}
+  </header>
+
+  <div class="wrap page__body">
+    <div class="prose">
+      {{ content }}
+    </div>
+  </div>
+
+  {%- include search-box.html id="q-404" autofocus=true -%}
+
+  <div class="wrap notfound__more">
+    {%- if exits.size > 0 -%}
+    <section aria-labelledby="notfound-exits">
+      <h2 class="notfound__title" id="notfound-exits">{{ ui.suggestions | default: "Talvez procure" }}</h2>
+      <ul class="notfound__list">
+        {%- for item in exits -%}
+        <li>
+          <a class="notfound__link" href="{{ item.url | relative_url }}">
+            <span class="notfound__link-title">{{ item.title }}</span>
+            {%- if item.subtitle and item.subtitle != "" -%}
+            <span class="notfound__link-sub">{{ item.subtitle }}</span>
+            {%- endif -%}
+          </a>
+        </li>
+        {%- endfor -%}
+      </ul>
+    </section>
+    {%- endif -%}
+
+    {%- if site.posts.size > 0 -%}
+    <section aria-labelledby="notfound-latest">
+      <div class="section-head" id="notfound-latest">
+        <h2>{{ ui.latest | default: "Últimos artigos" }}</h2>
+        <a class="section-head__link" href="{{ '/blog/' | relative_url }}">{{ ui.all_posts | default: "Ver todos" }} <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
+      </div>
+      <ul class="notfound__list">
+        {%- for post in site.posts limit: 4 -%}
+        <li>
+          <a class="notfound__link" href="{{ post.url | relative_url }}">
+            <span class="notfound__link-title">{{ post.title }}</span>
+            <span class="notfound__link-sub">{{ post.excerpt | default: post.content | strip_html | normalize_whitespace | truncatewords: 18 }}</span>
+          </a>
+        </li>
+        {%- endfor -%}
+      </ul>
+    </section>
+    {%- endif -%}
+  </div>
+</article>

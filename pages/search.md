@@ -2,6 +2,6 @@
 layout: search
 title: Pesquisar
 permalink: /search/
-subtitle: Encontre um artigo pelo título, tema ou conteúdo.
+subtitle: Encontre artigos, apps, documentos e páginas por título ou conteúdo.
 show: false
 ---

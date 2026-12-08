@@ -2,8 +2,34 @@
 layout: null
 permalink: /search.json
 ---
+{%- assign ui = site.data.ui -%}
+{%- assign sep = "" -%}
 [
 {%- for post in site.posts -%}
-{%- assign post_author = post.author -%}{%- if post_author == nil or post_author == "" -%}{%- assign post_author = site.data.settings.author -%}{%- endif -%}{%- if post_author == nil or post_author == "" -%}{%- assign post_author = site.author -%}{%- endif -%}{"title":{{ post.title | jsonify }},"url":{{ post.url | relative_url | jsonify }},"date":{{ post.date | date: "%Y-%m-%d" | jsonify }},"author":{{ post_author | jsonify }},"tags":{% if post.tags and post.tags.size > 0 %}{{ post.tags | jsonify }}{% else %}[]{% endif %},"excerpt":{{ post.excerpt | default: post.content | strip_html | normalize_whitespace | truncatewords: 45 | jsonify }}}{% unless forloop.last %},{% endunless %}
+{%- assign post_author = post.author -%}{%- if post_author == nil or post_author == "" -%}{%- assign post_author = site.data.settings.author -%}{%- endif -%}{%- if post_author == nil or post_author == "" -%}{%- assign post_author = site.author -%}{%- endif -%}
+{{ sep }}{"title":{{ post.title | jsonify }},"url":{{ post.url | relative_url | jsonify }},"type":"post","label":{{ ui.posts | default: "Artigos" | jsonify }},"date":{{ post.date | date: "%Y-%m-%d" | jsonify }},"author":{{ post_author | jsonify }},"tags":{% if post.tags and post.tags.size > 0 %}{{ post.tags | jsonify }}{% else %}[]{% endif %},"excerpt":{{ post.excerpt | default: post.content | strip_html | normalize_whitespace | truncatewords: 45 | jsonify }}}
+{%- assign sep = "," -%}
+{%- endfor -%}
+{%- for app in site.apps -%}
+{%- assign app_text = app.subtitle | default: "" -%}{%- assign app_text = app_text | append: " " | append: app.content -%}{%- assign app_url = app.url | default: "/apps/" -%}
+{{ sep }}{"title":{{ app.title | jsonify }},"url":{{ app_url | relative_url | jsonify }},"type":"app","label":{{ ui.apps | default: "Apps e jogos" | jsonify }},"date":{{ app.date | date: "%Y-%m-%d" | jsonify }},"tags":{% if app.tags and app.tags.size > 0 %}{{ app.tags | jsonify }}{% else %}[]{% endif %},"excerpt":{{ app_text | strip_html | normalize_whitespace | truncatewords: 45 | jsonify }}}
+{%- assign sep = "," -%}
+{%- endfor -%}
+{%- for doc in site.docs -%}
+{%- assign doc_text = doc.subtitle | default: "" -%}{%- assign doc_text = doc_text | append: " " | append: doc.content -%}{%- assign doc_url = doc.url | default: doc.ficheiro | default: "/apps/" -%}
+{{ sep }}{"title":{{ doc.title | jsonify }},"url":{{ doc_url | relative_url | jsonify }},"type":"doc","label":{{ ui.docs | default: "Documentos" | jsonify }},"date":{{ doc.date | date: "%Y-%m-%d" | jsonify }},"tags":{% if doc.tags and doc.tags.size > 0 %}{{ doc.tags | jsonify }}{% else %}[]{% endif %},"excerpt":{{ doc_text | strip_html | normalize_whitespace | truncatewords: 45 | jsonify }}}
+{%- assign sep = "," -%}
+{%- endfor -%}
+{%- for p in site.pages -%}
+{%- assign skip_page = false -%}
+{%- unless p.show -%}{%- assign skip_page = true -%}{%- endunless -%}
+{%- if p.title == nil or p.title == "" -%}{%- assign skip_page = true -%}{%- endif -%}
+{%- if p.layout == "preview" or p.noindex or p.sitemap == false -%}{%- assign skip_page = true -%}{%- endif -%}
+{%- if p.url == "/search/" or p.url == "/404.html" or p.url == "/search.json" or p.url == "/feed.xml" -%}{%- assign skip_page = true -%}{%- endif -%}
+{%- unless skip_page -%}
+{%- assign p_text = p.subtitle | default: "" -%}{%- assign p_text = p_text | append: " " | append: p.content -%}
+{{ sep }}{"title":{{ p.title | jsonify }},"url":{{ p.url | relative_url | jsonify }},"type":"page","label":{{ ui.page | default: "Página" | jsonify }},"tags":[],"excerpt":{{ p_text | strip_html | normalize_whitespace | truncatewords: 45 | jsonify }}}
+{%- assign sep = "," -%}
+{%- endunless -%}
 {%- endfor -%}
 ]
