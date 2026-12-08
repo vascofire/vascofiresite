@@ -1480,23 +1480,28 @@ body.preview-view-article .prev__combined-only { display: none !important; }
 .series__title a:hover { color: var(--accent); }
 .series__count { margin: 0 0 .8rem; font-size: .82rem; color: var(--muted); }
 .series__list { margin: 0; padding: 0; list-style: none; counter-reset: series; }
+/* Recuo pendente: o número fica na margem e o texto alinhado à esquerda,
+   mesmo quando o título ocupa mais do que uma linha. */
 .series__list li {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: space-between;
-  align-items: baseline;
-  gap: .2rem 1rem;
-  padding: .42rem 0;
+  padding: .42rem 0 .42rem 1.6rem;
+  text-indent: -1.6rem;
   border-bottom: 1px solid color-mix(in srgb, var(--border) 70%, transparent);
 }
 .series__list li:last-child { border-bottom: 0; }
 .series__list li::before {
   content: counter(series) ".";
   counter-increment: series;
-  min-width: 1.4rem;
+  display: inline-block;
+  width: 1.6rem;
+  text-indent: 0;
   font-size: .82rem;
   color: var(--muted);
 }
+.series__list time { margin-left: .4rem; }
+/* Dentro do corpo da página o tema já estiliza `ol`; repõe a lista da série
+   e põe a data na sua própria linha. */
+.series-page .series__list { padding-left: 0; list-style: none; }
+.series-page .series__list time { display: block; margin-left: 0; text-indent: 0; }
 .series__list a { color: var(--text); text-decoration: none; }
 .series__list a:hover { color: var(--accent); }
 .series__list li[aria-current] a { color: var(--accent); font-weight: 600; }

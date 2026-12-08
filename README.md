@@ -1,4 +1,4 @@
-# Site e blog com 10 templates, CMS no navegador e comentários próprios
+# Site e blog com 11 templates, CMS no navegador e comentários próprios
 
 Um projeto completo para publicar um site pessoal ou blog sem base de dados,
 sem servidor de aplicação e sem mensalidades obrigatórias:
@@ -7,7 +7,7 @@ sem servidor de aplicação e sem mensalidades obrigatórias:
 - **Decap CMS** permite escrever e configurar tudo pelo navegador, com login
   pelo GitHub.
 - **Cloudflare Pages** constrói e publica o site a cada `git push`.
-- **10 templates modernos**, **14 paletas de cor** e uma paleta **Personalizar** escolhidos no CMS.
+- **11 templates modernos**, **14 paletas de cor** e uma paleta **Personalizar** escolhidos no CMS.
 - **Comentários próprios** (Cusdis auto-hospedado): os dados ficam consigo.
 - **Configuração guiada** com um único comando.
 
@@ -16,7 +16,7 @@ sem servidor de aplicação e sem mensalidades obrigatórias:
 ## Índice
 
 1. [Começar em três passos](#começar-em-três-passos)
-2. [Os dez templates](#os-dez-templates)
+2. [Os onze templates](#os-onze-templates)
 3. [Personalização](#personalização)
 4. [Comentários](#comentários)
 5. [Gestor de conteúdos](#gestor-de-conteúdos)
@@ -88,7 +88,7 @@ também `sitemap.xml`, `robots.txt`, `feed.xml` e `search.json`.
 
 ---
 
-## Os dez templates
+## Os onze templates
 
 Escolha-se em **CMS → Definições → Tema e aspeto → Template**, ou em
 `_data/theme.yml` (`template: …`). A estrutura muda; o conteúdo é o mesmo.
@@ -105,6 +105,7 @@ Escolha-se em **CMS → Definições → Tema e aspeto → Template**, ou em
 | `gallery` | Dípticos alternados de imagens grandes com legenda | Fotografia, viagens |
 | `minimal` | Lista sem imagens, muito espaço branco | Ensaios, texto longo |
 | `timeline` | Cronologia por ano, com linha e marcas | Arquivos, diários extensos |
+| `atlas` | Revista de conhecimento: manchete, índice de áreas e leitura em fio | Publicações multi-temática, ciência, ensino |
 
 Cada template tem o seu CSS em `styles/templates/` e partilha os mesmos
 componentes (`styles/theme.css`), pelo que melhorias num sítio aplicam-se a
@@ -163,7 +164,7 @@ no sitemap. A caixa só aparece quando a série tem dois ou mais artigos.
 
 | Opção | Valores | Efeito |
 | --- | --- | --- |
-| `template` | `aurora`, `magazine`, `portfolio`, `studio`, `journal`, `split`, `grid`, `gallery`, `minimal`, `timeline` | Estrutura das páginas |
+| `template` | `aurora`, `magazine`, `portfolio`, `studio`, `journal`, `split`, `grid`, `gallery`, `minimal`, `timeline`, `atlas` | Estrutura das páginas |
 | `palette` | `oceano`, `floresta`, `ambar`, `violeta`, `grafite`, `rosa`, `petroleo`, `indigo`, `naval`, `vinho`, `oliva`, `ardosia`, `branco`, `preto`, `personalizar` | Fundo principal e destaques que combinam com ele (claro e escuro) |
 | `accent` | qualquer hex, ex. `#ff5c35` | Substitui a cor da paleta |
 | `mode` | `auto`, `light`, `dark` | Modo de cor inicial (o visitante pode alternar) |

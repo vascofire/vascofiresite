@@ -1,0 +1,173 @@
+{%- assign t = site.data.theme -%}
+{%- assign s = site.data.settings -%}
+{%- assign ui = site.data.ui -%}
+{%- assign posts = paginator.posts | default: site.posts -%}
+{%- assign is_first_page = true -%}
+{%- if paginator.page and paginator.page > 1 -%}{%- assign is_first_page = false -%}{%- endif -%}
+{%- assign lead_offset = 3 -%}
+{%- unless is_first_page -%}{%- assign lead_offset = 0 -%}{%- endunless -%}
+
+{%- assign post_tags = site.posts | map: "tags" | join: "," | split: "," -%}
+{%- assign area_tags = post_tags | where_exp: "tag", "tag != ''" | uniq | sort -%}
+
+{%- if posts.size == 0 -%}
+  <p class="empty">{{ ui.empty }}</p>
+{%- else -%}
+
+  {%- if is_first_page -%}
+    {%- assign featured = posts | first -%}
+    {%- assign feat_author = featured.author -%}
+    {%- if feat_author == nil or feat_author == "" -%}{%- assign feat_author = s.author -%}{%- endif -%}
+    {%- assign feat_alt = featured.caption | default: featured.title -%}
+    {%- assign feat_has_media = false -%}
+    {%- if featured.image_svg and featured.image_svg != "" -%}{%- assign feat_has_media = true -%}{%- endif -%}
+    {%- if featured.image and featured.image != "" -%}{%- assign feat_has_media = true -%}{%- endif -%}
+
+    <article class="atlas-lead{% unless feat_has_media %} atlas-lead--no-media{% endunless %}">
+      <div class="atlas-lead__body">
+        <p class="atlas-kicker">
+          <span class="atlas-kicker__mark" aria-hidden="true">01</span>
+          <span class="eyebrow">{{ ui.featured }}</span>
+          {%- if featured.tags.size > 0 -%}
+          <span class="atlas-kicker__tag" data-tag-item{% unless t.show_tags %} hidden{% endunless %}>{{ featured.tags | first }}</span>
+          {%- endif -%}
+        </p>
+        <h2 class="atlas-lead__title"><a href="{{ featured.url | relative_url }}">{{ featured.title }}</a></h2>
+        {%- if featured.subtitle and featured.subtitle != "" -%}
+        <p class="atlas-lead__sub">{{ featured.subtitle }}</p>
+        {%- endif -%}
+        <p class="atlas-lead__excerpt">{{ featured.excerpt | strip_html | normalize_whitespace | truncatewords: 36 }}</p>
+        <div class="atlas-lead__foot">
+          <p class="meta">
+            <time datetime="{{ featured.date | date_to_xmlschema }}">{% include date.html date=featured.date %}</time>
+            {%- if feat_author and feat_author != "" -%}
+            <span data-author-info{% unless t.show_author %} hidden{% endunless %}> · {{ feat_author }}</span>
+            {%- endif -%}
+            <span data-reading-time{% unless t.show_reading_time %} hidden{% endunless %}> · {% include reading-time.html content=featured.content %} {{ ui.read_time }}</span>
+          </p>
+          <a class="btn btn--solid" href="{{ featured.url | relative_url }}">{{ ui.read_more }} <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
+        </div>
+      </div>
+
+      {%- if featured.image_svg and featured.image_svg != "" -%}
+      <a class="atlas-lead__media" href="{{ featured.url | relative_url }}" tabindex="-1" aria-hidden="true">
+        {%- include media.html svg=featured.image_svg src=featured.image alt=feat_alt loading="eager" width="1200" height="900" -%}
+      </a>
+      {%- elsif featured.image and featured.image != "" -%}
+      <a class="atlas-lead__media" href="{{ featured.url | relative_url }}" tabindex="-1" aria-hidden="true">
+        {%- include media.html src=featured.image alt=feat_alt loading="eager" width="1200" height="900" -%}
+      </a>
+      {%- endif -%}
+
+      <aside class="atlas-picks" aria-label="{{ ui.latest }}">
+        {%- for post in posts offset: 1 limit: 2 -%}
+          {%- assign pick_author = post.author -%}
+          {%- if pick_author == nil or pick_author == "" -%}{%- assign pick_author = s.author -%}{%- endif -%}
+          {%- assign pick_alt = post.caption | default: post.title -%}
+          <article class="atlas-pick">
+            {%- if post.image_svg and post.image_svg != "" -%}
+            <a class="atlas-pick__thumb" href="{{ post.url | relative_url }}" tabindex="-1" aria-hidden="true">
+              {%- include media.html svg=post.image_svg src=post.image alt=pick_alt loading="lazy" width="320" height="320" -%}
+            </a>
+            {%- elsif post.image and post.image != "" -%}
+            <a class="atlas-pick__thumb" href="{{ post.url | relative_url }}" tabindex="-1" aria-hidden="true">
+              {%- include media.html src=post.image alt=pick_alt loading="lazy" width="320" height="320" -%}
+            </a>
+            {%- endif -%}
+            <div class="atlas-pick__body">
+              {%- if post.tags.size > 0 -%}
+              <p class="atlas-pick__tag" data-tag-item{% unless t.show_tags %} hidden{% endunless %}>{{ post.tags | first }}</p>
+              {%- endif -%}
+              <h3 class="atlas-pick__title"><a href="{{ post.url | relative_url }}">{{ post.title }}</a></h3>
+              <p class="meta">
+                <time datetime="{{ post.date | date_to_xmlschema }}">{% include date.html date=post.date %}</time>
+                {%- if pick_author and pick_author != "" -%}
+                <span data-author-info{% unless t.show_author %} hidden{% endunless %}> · {{ pick_author }}</span>
+                {%- endif -%}
+              </p>
+            </div>
+          </article>
+        {%- endfor -%}
+      </aside>
+    </article>
+  {%- endif -%}
+
+  {%- if area_tags.size > 0 -%}
+  <section class="atlas-map" id="temas" aria-label="{{ ui.areas | default: 'Áreas do conhecimento' }}">
+    <div class="atlas-map__head">
+      <div>
+        <p class="eyebrow">{{ ui.tags }}</p>
+        <h2 class="atlas-map__title">{{ ui.areas | default: "Áreas do conhecimento" }}</h2>
+      </div>
+      <p class="atlas-map__hint">{{ ui.areas_hint | default: "Tecnologia, ciência, educação, cultura — siga por onde quiser começar." }}</p>
+    </div>
+    <div class="atlas-map__grid">
+      {%- for tag in area_tags limit: 8 -%}
+        {%- assign tag_posts = site.posts | where_exp: "p", "p.tags contains tag" -%}
+        {%- assign tag_slug = tag | slugify -%}
+      <a class="atlas-area" href="{{ '/tags/' | append: tag_slug | append: '/' | relative_url }}">
+        <span class="atlas-area__name">{{ tag }}</span>
+        <span class="atlas-area__count">{{ tag_posts.size }} {% if tag_posts.size == 1 %}artigo{% else %}artigos{% endif %}</span>
+        <span class="atlas-area__arrow" aria-hidden="true">↗</span>
+      </a>
+      {%- endfor -%}
+    </div>
+    <p class="atlas-map__all"><a class="section-head__link" href="{{ '/tags/' | relative_url }}">{{ ui.all_tags }}</a></p>
+  </section>
+  {%- endif -%}
+
+  {%- assign rest_count = posts.size | minus: lead_offset -%}
+  {%- if rest_count > 0 -%}
+  <section class="atlas-stream" id="artigos" aria-label="{{ ui.latest }}">
+    <div class="atlas-stream__head">
+      <h2>{{ ui.latest }}</h2>
+      <a class="section-head__link" href="{{ '/tags/' | relative_url }}">{{ ui.all_posts }} <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
+    </div>
+
+    <ol class="atlas-stream__list">
+      {%- for post in posts offset: lead_offset -%}
+        {%- assign item_num = forloop.index | plus: lead_offset -%}
+        {%- assign post_author = post.author -%}
+        {%- if post_author == nil or post_author == "" -%}{%- assign post_author = s.author -%}{%- endif -%}
+        {%- assign post_alt = post.caption | default: post.title -%}
+        {%- assign has_media = false -%}
+        {%- if post.image_svg and post.image_svg != "" -%}{%- assign has_media = true -%}{%- endif -%}
+        {%- if post.image and post.image != "" -%}{%- assign has_media = true -%}{%- endif -%}
+      <li class="atlas-stream__item{% unless has_media %} atlas-stream__item--no-media{% endunless %}">
+        <span class="atlas-stream__num" aria-hidden="true">{{ item_num | prepend: "0" | slice: -2, 2 }}</span>
+        {%- if post.image_svg and post.image_svg != "" -%}
+        <a class="atlas-stream__thumb" href="{{ post.url | relative_url }}" tabindex="-1" aria-hidden="true">
+          {%- include media.html svg=post.image_svg src=post.image alt=post_alt loading="lazy" width="240" height="240" -%}
+        </a>
+        {%- elsif post.image and post.image != "" -%}
+        <a class="atlas-stream__thumb" href="{{ post.url | relative_url }}" tabindex="-1" aria-hidden="true">
+          {%- include media.html src=post.image alt=post_alt loading="lazy" width="240" height="240" -%}
+        </a>
+        {%- endif -%}
+        <div class="atlas-stream__body">
+          {%- if post.tags.size > 0 -%}
+          <p class="atlas-stream__tags" data-tag-item{% unless t.show_tags %} hidden{% endunless %}>{{ post.tags | join: " · " }}</p>
+          {%- endif -%}
+          <h3 class="atlas-stream__title"><a href="{{ post.url | relative_url }}">{{ post.title }}</a></h3>
+          <p class="atlas-stream__excerpt">{{ post.excerpt | strip_html | normalize_whitespace | truncatewords: 26 }}</p>
+          <p class="meta atlas-stream__meta">
+            <time datetime="{{ post.date | date_to_xmlschema }}">{% include date.html date=post.date %}</time>
+            {%- if post_author and post_author != "" -%}
+            <span data-author-info{% unless t.show_author %} hidden{% endunless %}> · {{ post_author }}</span>
+            {%- endif -%}
+            <span data-reading-time{% unless t.show_reading_time %} hidden{% endunless %}> · {% include reading-time.html content=post.content %} {{ ui.read_time }}</span>
+          </p>
+        </div>
+        <a class="atlas-stream__arrow" href="{{ post.url | relative_url }}" aria-label="{{ ui.read_more }}: {{ post.title | escape }}">
+          <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+        </a>
+      </li>
+      {%- endfor -%}
+    </ol>
+  </section>
+  {%- endif -%}
+
+  <div class="atlas-note">
+    {%- include subscribe.html -%}
+  </div>
+{%- endif -%}

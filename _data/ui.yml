@@ -14,6 +14,8 @@ mini_app: Mini aplicativo
 app_slot_title: Espaço para experimentar
 items: itens
 item: item
+areas: Áreas do conhecimento
+areas_hint: Tecnologia, ciência, educação, cultura — siga por onde quiser começar.
 tags: Temas
 all_tags: Todos os temas
 rss_topic: Assinar o RSS

@@ -36,6 +36,7 @@ const TEMPLATES = [
   'gallery',
   'minimal',
   'timeline',
+  'atlas',
 ]
 const PALETTES = [
   'oceano',

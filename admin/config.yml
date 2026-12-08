@@ -398,6 +398,7 @@ collections:
                 { label: "Gallery — dípticos alternados com legenda", value: "gallery" },
                 { label: "Minimal — lista sem imagens", value: "minimal" },
                 { label: "Timeline — cronologia por ano", value: "timeline" },
+                { label: "Atlas — revista de conhecimento por áreas", value: "atlas" },
               ]
             hint: "Muda a estrutura da página inicial e do artigo. O conteúdo mantém-se."
           - label: "Paleta de cores"

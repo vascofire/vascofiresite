@@ -3,6 +3,7 @@ layout: page
 ---
 {%- assign serie_posts = site.posts | where: "serie", page.serie | sort: "date" -%}
 
+<div class="series-page">
 <ol class="series__list">
   {%- for post in serie_posts -%}
   <li>
@@ -11,3 +12,4 @@ layout: page
   </li>
   {%- endfor -%}
 </ol>
+</div>

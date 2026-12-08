@@ -267,6 +267,12 @@
       label: 'Timeline',
       description: 'Cronologia por ano, com linha e marcas.',
       layout: 'timeline'
+    },
+    {
+      value: 'atlas',
+      label: 'Atlas',
+      description: 'Revista de conhecimento: manchete, índice de áreas e leitura em fio.',
+      layout: 'atlas'
     }
   ];
 

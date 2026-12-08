@@ -83,6 +83,8 @@
   <link rel="stylesheet" href="{{ '/styles/templates/minimal.css' | relative_url }}?v={{ site.time | date: '%s' }}">
     {%- when "timeline" -%}
   <link rel="stylesheet" href="{{ '/styles/templates/timeline.css' | relative_url }}?v={{ site.time | date: '%s' }}">
+    {%- when "atlas" -%}
+  <link rel="stylesheet" href="{{ '/styles/templates/atlas.css' | relative_url }}?v={{ site.time | date: '%s' }}">
     {%- else -%}
   <link rel="stylesheet" href="{{ '/styles/templates/aurora.css' | relative_url }}?v={{ site.time | date: '%s' }}">
   {%- endcase -%}
@@ -92,7 +94,7 @@
   {%- for local_font in local_fonts -%}
   <link rel="stylesheet" href="{{ local_font.css | relative_url }}?v={{ site.time | date: '%s' }}">
   {%- endfor -%}
-  {%- assign preview_templates = "aurora,magazine,portfolio,studio,journal,split,grid,gallery,minimal,timeline" | split: "," -%}
+  {%- assign preview_templates = "aurora,magazine,portfolio,studio,journal,split,grid,gallery,minimal,timeline,atlas" | split: "," -%}
   {%- for preview_template in preview_templates -%}
   <link rel="stylesheet" href="{{ '/styles/templates/' | append: preview_template | append: '.css' | relative_url }}?v={{ site.time | date: '%s' }}">
   {%- endfor -%}
