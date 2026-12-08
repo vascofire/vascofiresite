@@ -1,0 +1,13 @@
+---
+layout: page
+---
+{%- assign serie_posts = site.posts | where: "serie", page.serie | sort: "date" -%}
+
+<ol class="series__list">
+  {%- for post in serie_posts -%}
+  <li>
+    <a href="{{ post.url | relative_url }}">{{ post.title }}</a>
+    <time class="meta" datetime="{{ post.date | date_to_xmlschema }}">{% include date.html date=post.date %}</time>
+  </li>
+  {%- endfor -%}
+</ol>

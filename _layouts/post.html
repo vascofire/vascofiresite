@@ -34,7 +34,8 @@ layout: default
     <div class="post__kicker">
       <div class="post__tags" data-tag-item>
         {%- for tag in page.tags -%}
-        <a class="post__tag" href="{{ '/tags/' | relative_url }}#{{ tag | slugify }}">{{ tag }}</a>
+        {%- assign tag_slug = tag | slugify -%}
+        <a class="post__tag" href="{{ '/tags/' | append: tag_slug | append: '/' | relative_url }}">{{ tag }}</a>
         {%- endfor -%}
       </div>
     </div>
@@ -89,6 +90,11 @@ layout: default
   {%- endif -%}
 
   <div class="wrap post__layout">
+    <nav class="toc" data-toc hidden aria-labelledby="toc-title">
+      <h2 class="toc__title" id="toc-title">{{ ui.toc | default: "Nesta página" }}</h2>
+      <div data-toc-list></div>
+    </nav>
+
     <div class="prose" data-prose>
       {{ content | replace: "../uploads", "/uploads" }}
     </div>
@@ -100,6 +106,8 @@ layout: default
     {%- endif -%}
 
     {%- include post_authors.html authors=post_authors -%}
+
+    {%- include post_series.html -%}
 
     {%- include post_related.html -%}
 

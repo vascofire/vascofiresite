@@ -57,7 +57,8 @@
       <div class="mag-topics__list">
         {%- for tag in all_tags -%}
           {%- if tag != "" -%}
-          <a class="mag-topics__link" href="{{ '/tags/' | relative_url }}#{{ tag | slugify }}">{{ tag }}</a>
+          {%- assign tag_slug = tag | slugify -%}
+          <a class="mag-topics__link" href="{{ '/tags/' | append: tag_slug | append: '/' | relative_url }}">{{ tag }}</a>
           {%- endif -%}
         {%- endfor -%}
       </div>

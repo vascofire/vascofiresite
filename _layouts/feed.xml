@@ -1,10 +1,22 @@
+{%- assign site_title = site.data.settings.title | default: site.title -%}
+{%- assign site_description = site.data.settings.description | default: site.description -%}
+{%- if page.tag -%}
+  {%- assign feed_posts = site.posts | where_exp: "post", "post.tags contains page.tag" -%}
+  {%- assign feed_title = page.tag | append: " — " | append: site_title -%}
+  {%- assign feed_description = "Artigos sobre " | append: page.tag | append: "." -%}
+{%- else -%}
+  {%- assign feed_posts = site.posts -%}
+  {%- assign feed_title = site_title -%}
+  {%- assign feed_description = site_description -%}
+{%- endif -%}
+{%- assign feed_link = page.url | replace: 'feed.xml', '' -%}
 <?xml version="1.0" encoding="UTF-8"?>
 <rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom">
   <channel>
-    <title>{{ site.data.settings.title | default: site.title | xml_escape }}</title>
-    <atom:link href="{{ '/feed.xml' | absolute_url }}" rel="self" type="application/rss+xml"/>
-    <link>{{ '/' | absolute_url }}</link>
-    <description>{{ site.data.settings.description | default: site.description | xml_escape }}</description>
+    <title>{{ feed_title | xml_escape }}</title>
+    <atom:link href="{{ page.url | absolute_url }}" rel="self" type="application/rss+xml"/>
+    <link>{{ feed_link | absolute_url }}</link>
+    <description>{{ feed_description | xml_escape }}</description>
     <pubDate>{{ site.time | date_to_rfc822 }}</pubDate>
     {%- if site.data.settings.logo and site.data.settings.logo != "" %}
     <image>
@@ -13,7 +25,7 @@
       <link>{{ '/' | absolute_url }}</link>
     </image>
     {%- endif %}
-    {% for post in site.posts limit:15 %}
+    {% for post in feed_posts limit:15 %}
     {%- assign post_author = post.author -%}
     {%- if post_author == nil or post_author == "" -%}{%- assign post_author = site.data.settings.author -%}{%- endif -%}
     {%- if post_author == nil or post_author == "" -%}{%- assign post_author = site.author -%}{%- endif -%}

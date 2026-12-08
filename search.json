@@ -16,7 +16,7 @@ permalink: /search.json
 {%- assign sep = "," -%}
 {%- endfor -%}
 {%- for doc in site.docs -%}
-{%- assign doc_text = doc.subtitle | default: "" -%}{%- assign doc_text = doc_text | append: " " | append: doc.content -%}{%- assign doc_url = doc.url | default: doc.ficheiro | default: "/apps/" -%}
+{%- assign doc_text = doc.subtitle | default: "" -%}{%- assign doc_text = doc_text | append: " " | append: doc.content -%}{%- assign doc_url = doc.detail_url | default: doc.ficheiro | default: "/apps/" -%}
 {{ sep }}{"title":{{ doc.title | jsonify }},"url":{{ doc_url | relative_url | jsonify }},"type":"doc","label":{{ ui.docs | default: "Documentos" | jsonify }},"date":{{ doc.date | date: "%Y-%m-%d" | jsonify }},"tags":{% if doc.tags and doc.tags.size > 0 %}{{ doc.tags | jsonify }}{% else %}[]{% endif %},"excerpt":{{ doc_text | strip_html | normalize_whitespace | truncatewords: 45 | jsonify }}}
 {%- assign sep = "," -%}
 {%- endfor -%}

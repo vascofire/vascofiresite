@@ -34,8 +34,10 @@ Depois do login aparecem, à esquerda, as coleções:
 | **Artigos** | Todos os artigos do blog (`_posts/`). É aqui que se escreve. |
 | **Páginas** | Páginas fixas como Sobre, Contactos ou esta Ajuda (`pages/`). |
 | **Blocos da página inicial** | Os cartões da página alternativa `/inicio/` (`_homepageitems/`). |
-| **Aplicações e jogos** | Os cartões da galeria `/apps/`: jogos em HTML, ficheiros para transferir e documentos (`_apps/` e `_docs/`). |
-| **Definições** | Identidade do site, tema, comentários, redes sociais e partilha. |
+| **Aplicações e jogos** | Os cartões da galeria `/apps/`: jogos em HTML e ficheiros para transferir (`_apps/`). |
+| **Documentos** | Os documentos da galeria, em PDF, EPUB ou Markdown (`_docs/`). |
+| **Tema e aspeto** | Template, paleta, tipos de letra, barra de navegação e rodapé (`_data/theme.yml`). |
+| **Definições** | Identidade do site, comentários, formulário, redes sociais e partilha. |
 | **Fluxo editorial** | Quadro com os artigos por estado: Rascunho, Em revisão, Pronto. |
 | **Multimédia** | Biblioteca de imagens carregadas (`uploads/`). |
 
@@ -67,10 +69,17 @@ registado.
 | **Subtítulo** | Não | Uma linha de apoio por baixo do título, no cabeçalho do artigo. |
 | **Data de publicação** | Sim | Define quando o artigo entra na ordem cronológica e o endereço `/ano/mês/dia/titulo/`. Datas no futuro ficam agendadas até esse dia. |
 | **Imagem de destaque** | Não | Imagem que aparece no topo do artigo e nos cartões da página inicial. Proporção 16:9, mínimo ~1200 px de largura. |
+| **Imagem em código SVG** | Não | Código `<svg>…</svg>` que substitui a imagem de destaque no cartão e no topo do artigo. |
 | **Legenda da imagem** | Não | Texto pequeno por baixo da imagem de destaque. |
-| **Temas** | Não | Até quatro etiquetas, escolhidas de uma lista fixa. Alimentam a página `/tags/` e os artigos relacionados. |
+| **Temas** | Não | Etiquetas escolhidas de uma lista fixa. Pode escolher as que quiser; alimentam as páginas `/tags/<tema>/` e os artigos relacionados. |
+| **Série** | Não | Nome da série a que o artigo pertence. Todos os artigos com o mesmo nome ficam ligados entre si, por ordem de data, em `/series/<nome>/`. |
 | **Comentários** | Não | Liga ou desliga a caixa de comentários só neste artigo. |
+| **Autor** | Não | Outro nome para assinar este artigo. Vazio usa o autor de **Definições › Geral**. |
+| **Biografia** | Não | Parágrafo no fim do artigo. Vazio usa a biografia de **Definições › Geral**. |
+| **Fotografia** | Não | Retrato mostrado na assinatura. Vazio usa a fotografia de **Definições › Geral**. |
 | **Corpo do artigo** | Sim | O texto em Markdown. |
+| **HTML embutido** | Não | Mini-jogo, mini-app ou widget em HTML/CSS/JS, mostrado num iframe isolado (ver [HTML embutido](#html-embutido-em-artigos-e-páginas)). |
+| **Altura do embed (px)** | Não | Altura desse iframe. Vazio usa a altura mínima por defeito. |
 
 O campo **Layout** não aparece porque é fixo (`post`): é ele que aplica o modelo
 de artigo do tema escolhido.
@@ -80,9 +89,26 @@ de artigo do tema escolhido.
 As opções são Design, Fotografia, Cultura, Viagens, Código, Livros, Cozinha,
 Pessoal, Ciência, Música, Entretenimento, Jogos, Aplicativos, Programação,
 Educação, Sociedade, Desporto, Tecnologia, Saúde, Negócios, Política e
-Opinião. Escolher mais de quatro não é possível — a lista de temas foi pensada
-para agrupar artigos, não para etiquetar tudo. Os temas aparecem no artigo, na
-página `/tags/` e na lista de artigos relacionados no fim de cada texto.
+Opinião. Pode escolher as que quiser. Os temas aparecem no artigo, na página
+`/tags/` e na lista de artigos relacionados no fim de cada texto; cada tema tem
+a sua própria página em `/tags/<tema>/`, com os artigos, apps e documentos que o
+usam.
+
+### Séries
+
+Para publicar um texto em partes, escreva o mesmo nome no campo **Série** de
+cada artigo que pertence à série (ex.: `Fotografia de rua`). Não há mais nada a
+configurar:
+
+- no fim de cada artigo aparece uma caixa com a lista das partes, por ordem de
+  data, com a parte atual realçada;
+- cada série tem uma página em `/series/<nome>/` com todos os artigos seguidos,
+  útil para partilhar o conjunto;
+- um artigo só entra numa série quando o campo não está vazio, e a caixa só
+  aparece quando a série tem dois ou mais artigos.
+
+A ordem é sempre a das datas de publicação. Se precisar de outra ordem, ajuste as
+datas dos artigos.
 
 ### Escrever o corpo
 
@@ -109,6 +135,9 @@ Boas práticas: exportar fotografias com 1400–1600 px de largura, usar nomes s
 acentos nem espaços (`caderno-fotografia-01.jpg`) e reutilizar a mesma imagem em
 vários artigos, em vez de carregar cópias.
 
+Não é preciso preparar versões pequenas: o build gera cópias a 480, 960 e
+1440 px e o site mostra a mais adequada a cada ecrã.
+
 ## Páginas
 
 **Páginas** são ficheiros em `pages/` com endereço próprio. Não podem ser
@@ -122,10 +151,13 @@ novas.
 | **Permalink** | O endereço, sempre a começar e acabar em `/` — por exemplo `/contactos/`. |
 | **Data** | Opcional; aparece como data no cabeçalho da página. |
 | **Imagem de topo** | Imagem grande a seguir ao cabeçalho. |
+| **Imagem de topo em código SVG** | Opcional. Código `<svg>…</svg>` que substitui a imagem de topo. |
 | **Mostrar no menu?** | Se ligado, a página entra no menu do topo do site, a seguir às ligações definidas em Definições → Geral. |
 | **Formulário de contacto?** | Mostra o formulário de contacto nesta página (ver [Definições › Formulário de contacto](#definições--formulário-de-contacto)). |
 | **Identificador do formulário** | Só separa os formulários no servidor; por omissão `contacto`. Não aparece a quem visita. |
 | **Corpo** | O conteúdo, em Markdown. |
+| **HTML embutido** | Mini-jogo, mini-app ou widget em HTML/CSS/JS, num iframe isolado (ver [HTML embutido](#html-embutido-em-artigos-e-páginas)). |
+| **Altura do embed (px)** | Altura desse iframe. Vazio usa a altura mínima por defeito. |
 
 Alterar o **Permalink** de uma página muda o endereço e quebra as ligações
 antigas; faça-o só quando for mesmo preciso.
@@ -151,22 +183,21 @@ pré-visualização do editor depois de colar texto de outro sítio.
 
 ## Blocos da página inicial
 
-Coleção com os cartões que aparecem na página alternativa `/inicio/`. Não é
-possível criar ou apagar blocos no gestor (`create: false`, `delete: false`): a
-lista é fixa e o que se faz é editar o conteúdo de cada um.
+Coleção com os cartões que aparecem na página alternativa `/inicio/`. Pode criar
+e apagar blocos no gestor.
 
 | Campo | Para que serve |
 | --- | --- |
 | **Título** | Cabeçalho do cartão. É também o texto alternativo da imagem. |
+| **Ordem** | Menor aparece primeiro. Vazio usa a data. |
 | **Data** | Data guardada com o bloco; não controla a ordem em que aparece. |
 | **Imagem** | Fotografia do topo do cartão, com proporção 16:9. Vazia, o cartão fica só com texto. |
+| **Imagem em código SVG** | Opcional. Código `<svg>…</svg>` que substitui a imagem do cartão. |
 | **Texto** | Resumo mostrado no cartão. O cartão corta-o às primeiras 26 palavras, por isso o essencial deve estar no início. |
 
-Os blocos aparecem pela ordem definida no campo `order` de cada ficheiro em
-`_homepageitems/` (`order: 1`, `order: 2`, …), e não pela data. Esse campo não
-existe no gestor: para reordenar, é preciso editar os ficheiros no GitHub. O
-aspeto dos cartões — suave, plano ou com contorno — vem de **Definições › Tema e
-aspeto › Estilo dos cartões**.
+Os blocos aparecem pela ordem do campo **Ordem** (`order` em cada ficheiro de
+`_homepageitems/`), e não pela data. O aspeto dos cartões — suave, plano ou com
+contorno — vem de **Tema e aspeto › Estilo dos cartões**.
 
 A coleção só aparece na página `/inicio/`, que está despublicada por omissão. O
 passo a passo para a tornar a página inicial está na própria página, em
@@ -180,8 +211,13 @@ galeria `/apps/`. O **tipo** decide o botão: *Jogável no browser* mostra
 “Transferir” e aponta para o ficheiro num Release do GitHub. Os documentos
 mostram “Abrir documento” e o ficheiro vive em `documentos/` ou num Release/R2.
 O ficheiro em si (HTML, `.exe`, `.apk` ou PDF) carrega-se no GitHub, não no
-gestor; aqui preenche-se o cartão. O guia completo está no `README.md`, em
-“Galeria de apps, jogos e documentos”.
+gestor; aqui preenche-se o cartão.
+
+O texto do campo **Descrição** (nos apps) e **Resumo** (nos documentos) não fica
+no cartão: aparece na página de detalhe de cada item, em
+`/apps/<endereço>/detalhes/` ou `/documentos/<endereço>/`, a que se chega pelo
+botão **Detalhes** do cartão. O guia completo está no `README.md`, em “Galeria de
+apps, jogos e documentos”.
 
 ## Definições › Geral
 
@@ -192,6 +228,9 @@ Identidade do site e conteúdo do cabeçalho.
 | **Nome do site** | Aparece na navegação, no rodapé e nos metadados das páginas. |
 | **Frase de apoio** | Pequena frase associada ao nome, usada nos metadados. |
 | **Descrição** | Texto usado pelos motores de busca e pelas pré-visualizações ao partilhar ligações. |
+| **Analítica** | Sem analítica ou Cloudflare Web Analytics, que não usa cookies nem pede consentimento. |
+| **Token do Cloudflare Web Analytics** | Token do beacon; vazio, não é carregada analítica nenhuma. |
+| **Endereço do formulário da lista de emails** | URL de embed do serviço da lista; liga o formulário de `/assinar/`. Vazio, essa página mostra só o RSS. |
 | **Autor** | Nome que assina os artigos. |
 | **Biografia do autor** | Parágrafo curto no fim de cada artigo, por baixo do nome. |
 | **Fotografia do autor** | Retrato quadrado mostrado junto à assinatura. |
@@ -208,7 +247,7 @@ Identidade do site e conteúdo do cabeçalho.
 | **Ligação do botão** | Para onde o botão leva (por exemplo `#artigos` ou `/about/`). |
 | **Menu do topo** | Lista de ligações do menu: **Nome**, **Ligação** e **Abrir noutro separador?**. Recomendado até cinco itens; as páginas com **Mostrar no menu** ligado entram depois. |
 
-## Definições › Tema e aspeto
+## Tema e aspeto
 
 Muda a estrutura e o estilo sem tocar no conteúdo.
 
@@ -283,7 +322,7 @@ Interruptores, todos ligados por omissão:
 
 ## Pré-visualizar o tema
 
-Antes de gravar uma escolha em **Definições › Tema e aspeto**, use o ícone do
+Antes de gravar uma escolha em **Tema e aspeto**, use o ícone do
 olho: abre uma janela com o site real, já com as escolhas feitas no editor. A
 página não aparece no menu, não entra no sitemap e pede aos motores de busca
 para não a indexar.
@@ -307,7 +346,7 @@ para não a indexar.
   «Início» e os controlos funcionam.
 
 Nada do que se escolhe ali fica guardado — é só uma simulação. O valor definitivo
-continua a gravar-se em **Definições › Tema e aspeto**.
+continua a gravar-se em **Tema e aspeto**.
 
 ## Definições › Comentários
 
@@ -315,7 +354,7 @@ continua a gravar-se em **Definições › Tema e aspeto**.
 | --- | --- |
 | **Ativar comentários** | Interruptor geral. Desligado, nenhum artigo tem comentários. |
 | **Servidor de comentários** | Endereço do serviço Cusdis (pasta `comments-server`), sem barra no fim. |
-| **App ID** | Identificador do mesmo serviço; tem de coincidir com o `APP_ID` configurado no alojamento. |
+| **App ID** | Identificador do mesmo serviço; tem de coincidir com o `APP_ID` configurado no alojamento (`cd comments-server && npm run --silent app-id` gera um). |
 | **Idioma do widget** | Português (Portugal), Português (Brasil), English, Español ou Français. |
 
 Enquanto **Servidor** e **App ID** estiverem vazios, a caixa de comentários não
@@ -400,10 +439,15 @@ Para anular uma alteração, use o histórico do GitHub: cada publicação é um
 
 Algumas coisas vivem no código, não em `/admin/`:
 
-- **Pesquisa** — a página `/search/` procura em todos os artigos publicados,
-  através do índice gerado em `/search.json`. Não precisa de configuração.
-- **Página de temas** — `/tags/` agrupa os artigos por tema, a partir do campo
-  **Temas**.
+- **Pesquisa** — a página `/search/` procura em todos os artigos, apps,
+  documentos e páginas com `show` ligado, através do índice gerado em
+  `/search.json`. Abre-se com a tecla `/` ou `Ctrl/⌘ + K`. Não precisa de
+  configuração.
+- **Páginas de tema** — `/tags/` agrupa os conteúdos por tema, a partir do campo
+  **Temas**, e cada tema tem a sua página em `/tags/<tema>/`.
+- **Arquivo e feeds** — `/arquivo/` lista os artigos por ano (entra no menu
+  porque a página tem `show` ligado). O site tem `/feed.xml`, e cada tema tem o
+  seu próprio RSS em `/tags/<tema>/feed.xml`.
 
 - **Pré-visualização** — `/pre-visualizacao/template/` mostra o site real com o
   template, a paleta e o modo escolhidos, sem gravar nada. É a janela do ícone do

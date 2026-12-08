@@ -39,6 +39,9 @@
       {%- endif -%}
       <div class="card__actions">
         <a class="btn" href="{{ href }}"{% if is_external %} target="_blank" rel="noopener"{% endif %}>{{ ui.open_doc | default: "Abrir documento" }}</a>
+        {%- if item.detail_url -%}
+        <a class="btn btn--ghost" href="{{ item.detail_url | relative_url }}">{{ ui.details | default: "Detalhes" }}</a>
+        {%- endif -%}
         {%- if item.formato or item.tamanho -%}
         <span class="meta">{% if item.formato %}{{ item.formato }}{% endif %}{% if item.tamanho %}{% if item.formato %} · {% endif %}{{ item.tamanho }}{% endif %}</span>
         {%- endif -%}

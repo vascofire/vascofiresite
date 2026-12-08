@@ -5,6 +5,10 @@ Thumbs.db
 # Build
 _site/
 
+# Gerado por lib/images.mjs (versões redimensionadas dos uploads)
+uploads/_variants/
+_data/images.yml
+
 # Node
 node_modules/
 npm-debug.log*

@@ -1,16 +1,12 @@
 title: Vascofire.eu.org
 tagline: Ideias, histórias e notas
 description: Um site pessoal com um gestor de conteúdos no navegador.
-analytics_code: >-
-  <script async
-  src="https://www.googletagmanager.com/gtm.js?id=GTM-KDBC2FBH"></script>
-
-  <script>
-    window.dataLayer = window.dataLayer || [];
-    function gtag(){dataLayer.push(arguments);}
-    gtag('js', new Date());
-  </script>
-analytics_noscript: ""
+# Analítica sem cookies: "cloudflare" usa o beacon do Cloudflare Web Analytics
+# (basta o token). "none" desliga tudo.
+analytics_provider: cloudflare
+analytics_token: ""
+# Endereço de embed do serviço da lista de emails (página /assinar/).
+newsletter_url: ""
 author: Vasco Bondo
 author_bio: Escrevo sobre aquilo que me interessa. Este texto pode ser alterado
   no gestor de conteúdos.

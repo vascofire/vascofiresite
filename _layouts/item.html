@@ -1,0 +1,95 @@
+---
+layout: default
+---
+{%- assign ui = site.data.ui -%}
+{%- assign is_doc = false -%}
+{%- if page.ficheiro and page.ficheiro != "" -%}{%- assign is_doc = true -%}{%- endif -%}
+
+{%- if is_doc -%}
+  {%- assign action_url = page.ficheiro -%}
+  {%- assign action_label = ui.open_doc | default: "Abrir documento" -%}
+  {%- assign action_external = false -%}
+  {%- if page.ficheiro contains "://" -%}
+    {%- assign action_external = true -%}
+  {%- else -%}
+    {%- assign action_url = page.ficheiro | relative_url -%}
+  {%- endif -%}
+{%- else -%}
+  {%- assign action_url = page.url -%}
+  {%- assign action_external = false -%}
+  {%- if page.tipo == "download" -%}
+    {%- assign action_label = ui.download | default: "Transferir" -%}
+    {%- assign action_external = true -%}
+  {%- else -%}
+    {%- assign action_label = ui.start | default: "Iniciar" -%}
+    {%- assign action_url = page.url | relative_url -%}
+  {%- endif -%}
+{%- endif -%}
+
+{%- assign has_content = false -%}
+{%- assign body_text = content | strip_html | normalize_whitespace | strip -%}
+{%- if body_text != "" -%}{%- assign has_content = true -%}{%- endif -%}
+
+<article class="page page--item">
+  <header class="page__head wrap">
+    {%- if page.categoria and page.categoria != "" -%}
+    <p class="eyebrow">{{ page.categoria }}</p>
+    {%- elsif is_doc -%}
+    <p class="eyebrow">{{ ui.docs | default: "Documentos" }}</p>
+    {%- endif -%}
+    <h1 class="page__title">{{ page.title }}</h1>
+    {%- if page.subtitle and page.subtitle != "" -%}
+    <p class="page__sub">{{ page.subtitle }}</p>
+    {%- endif -%}
+    {%- if page.plataforma or page.tamanho or page.versao or page.formato or page.date -%}
+    <p class="meta item__meta">
+      {%- assign meta_sep = "" -%}
+      {%- if page.plataforma -%}{{ meta_sep }}{{ page.plataforma }}{%- assign meta_sep = " · " -%}{%- endif -%}
+      {%- if page.formato -%}{{ meta_sep }}{{ page.formato }}{%- assign meta_sep = " · " -%}{%- endif -%}
+      {%- if page.tamanho -%}{{ meta_sep }}{{ page.tamanho }}{%- assign meta_sep = " · " -%}{%- endif -%}
+      {%- if page.versao -%}{{ meta_sep }}v{{ page.versao }}{%- assign meta_sep = " · " -%}{%- endif -%}
+      {%- if page.date -%}{{ meta_sep }}<time datetime="{{ page.date | date_to_xmlschema }}">{% include date.html date=page.date %}</time>{%- endif -%}
+    </p>
+    {%- endif -%}
+    <div class="item__actions">
+      <a class="btn" href="{{ action_url }}"{% if action_external %} target="_blank" rel="noopener"{% endif %}>{{ action_label }}</a>
+      <a class="btn btn--ghost" href="{{ '/apps/' | relative_url }}">{{ ui.back_to_gallery | default: "Voltar à galeria" }}</a>
+    </div>
+  </header>
+
+  {%- if page.image_svg and page.image_svg != "" -%}
+  <div class="wrap item__media">
+    {%- include media.html svg=page.image_svg src=page.image alt=page.title width="1200" height="750" sizes="(max-width: 1100px) 100vw, 1040px" -%}
+  </div>
+  {%- elsif page.image and page.image != "" -%}
+  <div class="wrap item__media">
+    {%- include media.html src=page.image alt=page.title width="1200" height="750" sizes="(max-width: 1100px) 100vw, 1040px" -%}
+  </div>
+  {%- endif -%}
+
+  {%- if has_content -%}
+  <div class="wrap page__body">
+    <div class="prose">
+      {{ content }}
+    </div>
+  </div>
+  {%- endif -%}
+
+  {%- if page.status == "em construção" -%}
+  <div class="wrap page__body">
+    <p><span class="badge badge--wip">{{ ui.wip | default: "Em construção" }}</span></p>
+  </div>
+  {%- endif -%}
+
+  {%- assign tag_list = page.tags | join: "|" -%}
+{%- if tag_list != "" -%}
+  <div class="wrap item__tags">
+    <ul class="tag-list">
+      {%- for tag in page.tags -%}
+      {%- assign tag_slug = tag | slugify -%}
+      <li><a class="chip" href="{{ '/tags/' | append: tag_slug | append: '/' | relative_url }}">{{ tag }}</a></li>
+      {%- endfor -%}
+    </ul>
+  </div>
+  {%- endif -%}
+</article>

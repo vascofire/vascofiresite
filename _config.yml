@@ -11,9 +11,6 @@ repository: vascofire/vascofiresite
 
 lang: pt-PT
 
-# Scripts / Features
-google_analytics: ""
-
 # Localization strings (usadas pelos ícones e botões antigos)
 str_follow_on: "Seguir no"
 str_rss_follow: "Assinar o RSS"

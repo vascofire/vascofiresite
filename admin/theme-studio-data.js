@@ -298,8 +298,8 @@
     {
       id: 'integrations',
       title: 'Integrações',
-      description: 'Código do Google Analytics / Tag Manager. É inserido uma única vez em cada página.',
-      start: 'Código do Google Analytics / Tag Manager'
+      description: 'Analítica sem cookies (Cloudflare Web Analytics) e a lista de emails da página /assinar/.',
+      start: 'Analítica'
     },
     {
       id: 'author',

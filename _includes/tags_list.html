@@ -4,7 +4,8 @@
 <div class="tag-list">
   <span class="tag-list__label">{{ site.data.ui.tags }}</span>
   {%- for tag in tags -%}
-  <a class="chip" href="{{ '/tags/' | relative_url }}#{{ tag | slugify }}">{{ tag }}</a>
+  {%- assign tag_slug = tag | slugify -%}
+  <a class="chip" href="{{ '/tags/' | append: tag_slug | append: '/' | relative_url }}">{{ tag }}</a>
   {%- endfor -%}
 </div>
 {%- endif -%}

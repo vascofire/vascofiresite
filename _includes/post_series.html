@@ -1,0 +1,26 @@
+{%- assign ui = site.data.ui -%}
+{%- if page.serie and page.serie != "" -%}
+  {%- assign serie_posts = site.posts | where: "serie", page.serie | sort: "date" -%}
+  {%- if serie_posts.size > 1 -%}
+    {%- assign serie_pos = 0 -%}
+    {%- for p in serie_posts -%}
+      {%- if p.url == page.url -%}{%- assign serie_pos = forloop.index -%}{%- endif -%}
+    {%- endfor -%}
+    {%- if serie_pos > 0 -%}
+    <aside class="series" aria-labelledby="series-title">
+      <p class="series__kicker">{{ ui.series | default: "Série" }}</p>
+      <h2 class="series__title" id="series-title">
+        <a href="{{ page.serie | slugify | prepend: '/series/' | append: '/' | relative_url }}">{{ page.serie }}</a>
+      </h2>
+      <p class="series__count">{{ ui.series_part | default: "Parte" }} {{ serie_pos }} {{ ui.series_of | default: "de" }} {{ serie_posts.size }}</p>
+      <ol class="series__list">
+        {%- for p in serie_posts -%}
+        <li{% if p.url == page.url %} aria-current="page"{% endif %}>
+          <a href="{{ p.url | relative_url }}">{{ p.title }}</a>
+        </li>
+        {%- endfor -%}
+      </ol>
+    </aside>
+    {%- endif -%}
+  {%- endif -%}
+{%- endif -%}

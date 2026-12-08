@@ -1,0 +1,63 @@
+# GERADO por tools/fetch-fonts.mjs — não editar à mão.
+# Lista das famílias de _data/fonts.yml que estão guardadas no projeto.
+families:
+  - key: inter
+    family: Inter
+    css: assets/fonts/local/inter.css
+    preload: assets/fonts/local/inter/inter-400.woff2
+  - key: plus-jakarta
+    family: Plus Jakarta Sans
+    css: assets/fonts/local/plus-jakarta.css
+    preload: assets/fonts/local/plus-jakarta/plus-jakarta-400.woff2
+  - key: outfit
+    family: Outfit
+    css: assets/fonts/local/outfit.css
+    preload: assets/fonts/local/outfit/outfit-400.woff2
+  - key: bricolage
+    family: Bricolage Grotesque
+    css: assets/fonts/local/bricolage.css
+    preload: assets/fonts/local/bricolage/bricolage-400.woff2
+  - key: manrope
+    family: Manrope
+    css: assets/fonts/local/manrope.css
+    preload: assets/fonts/local/manrope/manrope-400.woff2
+  - key: dm-sans
+    family: DM Sans
+    css: assets/fonts/local/dm-sans.css
+    preload: assets/fonts/local/dm-sans/dm-sans-400.woff2
+  - key: work-sans
+    family: Work Sans
+    css: assets/fonts/local/work-sans.css
+    preload: assets/fonts/local/work-sans/work-sans-400.woff2
+  - key: space-grotesk
+    family: Space Grotesk
+    css: assets/fonts/local/space-grotesk.css
+    preload: ''
+  - key: fraunces
+    family: Fraunces
+    css: assets/fonts/local/fraunces.css
+    preload: assets/fonts/local/fraunces/fraunces-400.woff2
+  - key: cormorant
+    family: Cormorant Garamond
+    css: assets/fonts/local/cormorant.css
+    preload: ''
+  - key: source-serif
+    family: Source Serif 4
+    css: assets/fonts/local/source-serif.css
+    preload: assets/fonts/local/source-serif/source-serif-400.woff2
+  - key: newsreader
+    family: Newsreader
+    css: assets/fonts/local/newsreader.css
+    preload: assets/fonts/local/newsreader/newsreader-400.woff2
+  - key: lora
+    family: Lora
+    css: assets/fonts/local/lora.css
+    preload: assets/fonts/local/lora/lora-400.woff2
+  - key: playfair
+    family: Playfair Display
+    css: assets/fonts/local/playfair.css
+    preload: ''
+  - key: ibm-plex
+    family: IBM Plex Sans
+    css: assets/fonts/local/ibm-plex.css
+    preload: assets/fonts/local/ibm-plex/ibm-plex-400.woff2

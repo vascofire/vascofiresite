@@ -6,6 +6,7 @@ all_posts: Ver todos
 posts: Artigos
 read_more: Ler artigo
 read_time: min de leitura
+toc: Nesta página
 published: Publicado a
 by: por
 written_by: Escrito por
@@ -14,6 +15,13 @@ app_slot_title: Espaço para experimentar
 items: itens
 item: item
 tags: Temas
+all_tags: Todos os temas
+rss_topic: Assinar o RSS
+subscribe_title: Aviso por email
+subscribe_hint: Receba um email quando sair um artigo novo. Pode cancelar quando quiser.
+subscribe_cta: Assinar
+subscribe_note: O endereço fica na lista do serviço de email, não neste site. Cada aviso traz uma ligação para cancelar.
+subscribe_off: A assinatura por email ainda não está ligada. Entretanto, pode seguir o site por RSS.
 share: Partilhar
 comments: Comentários
 comments_off: Os comentários estão fechados neste artigo.
@@ -30,6 +38,9 @@ form_limit: Já enviou várias mensagens seguidas. Tente daqui a pouco.
 form_offline: O serviço de mensagens está indisponível. Tente mais tarde.
 form_sending: A enviar…
 related: Pode também gostar
+series: Série
+series_part: Parte
+series_of: de
 previous_post: Artigo anterior
 next_post: Artigo seguinte
 menu: Menu
@@ -53,6 +64,8 @@ filter: Filtrar por categoria
 start: Iniciar
 download: Transferir
 open_doc: Abrir documento
+details: Detalhes
+back_to_gallery: Voltar à galeria
 docs: Documentos
 docs_empty: Ainda não há documentos publicados.
 apps_empty: Ainda não há apps nem jogos publicados.

@@ -1,0 +1,26 @@
+---
+layout: page
+---
+{%- assign ui = site.data.ui -%}
+{%- assign years = site.posts | group_by_exp: "post", "post.date | date: '%Y'" -%}
+
+<div class="wrap archive">
+  {%- for year in years -%}
+  <section class="tag-group">
+    <header class="tag-group__head">
+      <h2 class="tag-group__title">{{ year.name }}</h2>
+      <span class="tag-group__count">{{ year.items.size }} artigo{% if year.items.size != 1 %}s{% endif %}</span>
+    </header>
+    <ul class="tag-group__list">
+      {%- for post in year.items -%}
+      <li>
+        <a href="{{ post.url | relative_url }}">{{ post.title }}</a>
+        <time class="meta" datetime="{{ post.date | date_to_xmlschema }}">{% include date.html date=post.date %}</time>
+      </li>
+      {%- endfor -%}
+    </ul>
+  </section>
+  {%- else -%}
+  <p class="empty">{{ ui.empty }}</p>
+  {%- endfor -%}
+</div>

@@ -624,6 +624,29 @@ main { display: block; }
   margin-inline: auto;
 }
 .post__layout > .prose { max-width: none; }
+
+/* Índice «Nesta página», preenchido por assets/js/toc.js; escondido nos artigos curtos. */
+.toc {
+  width: min(100%, var(--measure));
+  margin: 0 auto 2rem;
+  padding: 1.1rem 1.35rem 1.2rem;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--surface);
+}
+.toc__title {
+  font-size: .7rem;
+  letter-spacing: .12em;
+  text-transform: uppercase;
+  color: var(--muted);
+  margin-bottom: .7rem;
+}
+.toc__list { list-style: none; margin: 0; padding: 0; display: grid; gap: .35rem; }
+.toc__item a { font-size: .9rem; color: var(--text); text-decoration: none; }
+.toc__item a:hover { color: var(--accent); }
+.toc__item a.is-active { color: var(--accent); font-weight: 600; }
+.toc__item--sub { padding-left: 1rem; }
+.toc__item--sub a { font-size: .86rem; color: var(--muted); }
 .post__layout > .related { width: 100%; }
 .post__layout .prose > p:first-of-type {
   font-size: 1.18rem;
@@ -1282,6 +1305,21 @@ body.preview-view-article .prev__combined-only { display: none !important; }
 .search-result__label { font-size: .68rem; letter-spacing: .09em; text-transform: uppercase; color: var(--muted); }
 .search-result mark { background: color-mix(in srgb, var(--accent) 18%, transparent); color: inherit; border-radius: 3px; padding: 0 .1em; }
 
+/* ---------- Detalhe de uma app ou documento ---------- */
+.page--item .page__head .eyebrow { margin-bottom: .6rem; }
+.item__meta { color: var(--muted); font-size: .85rem; }
+.item__actions { display: flex; flex-wrap: wrap; gap: .65rem; margin-top: 1.4rem; }
+.item__media,
+.item__tags { width: min(100% - 2.5rem, 52rem); margin-inline: auto; }
+.item__media { margin-top: clamp(1.8rem, 4vw, 2.6rem); }
+.item__media img {
+  width: 100%;
+  aspect-ratio: 16 / 10;
+  object-fit: cover;
+  border-radius: var(--radius-lg);
+}
+.item__tags { margin-top: clamp(1.8rem, 4vw, 2.6rem); }
+
 /* ---------- Página 404 ---------- */
 .page--notfound .page__head { padding-top: clamp(2.5rem, 6vw, 4rem); }
 .page--notfound .page__body > .prose { width: min(100%, 52rem); }
@@ -1411,11 +1449,57 @@ body.preview-view-article .prev__combined-only { display: none !important; }
 }
 .tag-archive .tag-group__list { list-style: none; padding-left: 0; margin: 0; }
 .tag-archive .tag-group__list li { margin: 0; }
+.tag-group__title a:hover { color: var(--accent); }
+.tag-archive__back { display: flex; flex-wrap: wrap; gap: .6rem; margin-top: clamp(2rem, 4vw, 2.8rem); }
+
+/* ---------- Arquivo por ano (reutiliza .tag-group) ---------- */
+.archive { display: grid; gap: 1.15rem; }
 .tag-archive .tag-cloud__item,
 .tag-archive .tag-group__list a { text-decoration: none; }
 .tag-archive .tag-group__list a { color: var(--text); }
 .tag-archive .tag-group__list a:hover { color: var(--accent); }
 .page__body > .prose:has(.tag-archive) { width: min(100%, var(--measure-hero)); }
+
+/* ---------- Séries de artigos ---------- */
+.series {
+  margin-top: 2.5rem;
+  padding: 1.1rem 1.25rem;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  background: var(--surface);
+}
+.series__kicker {
+  margin: 0 0 .3rem;
+  font-size: .72rem;
+  letter-spacing: .08em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+.series__title { margin: 0 0 .2rem; font-size: 1.15rem; }
+.series__title a { color: var(--text); text-decoration: none; }
+.series__title a:hover { color: var(--accent); }
+.series__count { margin: 0 0 .8rem; font-size: .82rem; color: var(--muted); }
+.series__list { margin: 0; padding: 0; list-style: none; counter-reset: series; }
+.series__list li {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: .2rem 1rem;
+  padding: .42rem 0;
+  border-bottom: 1px solid color-mix(in srgb, var(--border) 70%, transparent);
+}
+.series__list li:last-child { border-bottom: 0; }
+.series__list li::before {
+  content: counter(series) ".";
+  counter-increment: series;
+  min-width: 1.4rem;
+  font-size: .82rem;
+  color: var(--muted);
+}
+.series__list a { color: var(--text); text-decoration: none; }
+.series__list a:hover { color: var(--accent); }
+.series__list li[aria-current] a { color: var(--accent); font-weight: 600; }
 
 /* ---------- Rodapé ---------- */
 /* As cores escolhidas no tema chegam como --footer-bg e --footer-text; sem

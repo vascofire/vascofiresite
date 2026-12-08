@@ -2,30 +2,43 @@
 layout: page
 ---
 {%- assign ui = site.data.ui -%}
-{%- assign all_tags = site.posts | map: "tags" | join: "," | split: "," | uniq | sort -%}
+{%- assign post_tags = site.posts | map: "tags" | join: "," | split: "," -%}
+{%- assign gallery_tags = site.apps | concat: site.docs | map: "tags" | join: "," | split: "," -%}
+{%- assign all_tags = post_tags | concat: gallery_tags | where_exp: "t", "t != ''" | uniq | sort -%}
 
 <div class="wrap tag-archive">
   {%- if all_tags.size > 0 -%}
   <nav class="tag-cloud" aria-label="{{ ui.tags }}">
     {%- for tag in all_tags -%}
       {%- assign tag_posts = site.posts | where_exp: "p", "p.tags contains tag" -%}
-      <a class="tag-cloud__item" href="#{{ tag | slugify }}">{{ tag }} <span class="tag-cloud__count">{{ tag_posts.size }}</span></a>
+      {%- assign tag_gallery = site.apps | concat: site.docs | where_exp: "g", "g.tags contains tag" -%}
+      {%- assign tag_slug = tag | slugify -%}
+      {%- assign tag_count = tag_posts.size | plus: tag_gallery.size -%}
+      <a class="tag-cloud__item" href="{{ '/tags/' | append: tag_slug | append: '/' | relative_url }}">{{ tag }} <span class="tag-cloud__count">{{ tag_count }}</span></a>
     {%- endfor -%}
   </nav>
 
   <div class="tag-grid">
     {%- for tag in all_tags -%}
       {%- assign tag_posts = site.posts | where_exp: "p", "p.tags contains tag" -%}
-    <section class="tag-group" id="{{ tag | slugify }}">
+      {%- assign tag_gallery = site.apps | concat: site.docs | where_exp: "g", "g.tags contains tag" -%}
+      {%- assign tag_slug = tag | slugify -%}
+    <section class="tag-group" id="{{ tag_slug }}">
       <header class="tag-group__head">
-        <h2 class="tag-group__title">{{ tag }}</h2>
-        <span class="tag-group__count">{{ tag_posts.size }} artigo{% if tag_posts.size != 1 %}s{% endif %}</span>
+        <h2 class="tag-group__title"><a href="{{ '/tags/' | append: tag_slug | append: '/' | relative_url }}">{{ tag }}</a></h2>
+        <span class="tag-group__count">{{ tag_posts.size }} artigo{% if tag_posts.size != 1 %}s{% endif %}{% if tag_gallery.size > 0 %} · {{ tag_gallery.size }} na galeria{% endif %}</span>
       </header>
       <ul class="tag-group__list">
         {%- for post in tag_posts -%}
         <li>
           <a href="{{ post.url | relative_url }}">{{ post.title }}</a>
           <time class="meta" datetime="{{ post.date | date_to_xmlschema }}">{% include date.html date=post.date %}</time>
+        </li>
+        {%- endfor -%}
+        {%- for item in tag_gallery -%}
+        <li>
+          <a href="{{ item.detail_url | relative_url }}">{{ item.title }}</a>
+          <span class="meta">{{ item.formato | default: ui.apps }}</span>
         </li>
         {%- endfor -%}
       </ul>

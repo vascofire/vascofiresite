@@ -7,10 +7,15 @@ import {
   loadSite,
   renderWithLayouts,
 } from './lib/jekyll.mjs';
+import { syncImages } from './lib/images.mjs';
 
 const ROOT = path.dirname(fileURLToPath(import.meta.url));
 const PORT = Number(process.env.PORT || 3000);
 const HOST = process.env.HOST || '0.0.0.0';
+
+// Prepara as versões redimensionadas das imagens e _data/images.yml uma vez,
+// para as páginas servidas já poderem usar srcset.
+await syncImages(ROOT);
 
 const app = express();
 app.disable('x-powered-by');

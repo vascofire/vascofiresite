@@ -72,6 +72,9 @@
               {%- else -%}
               <a class="btn" href="{{ href }}">{{ ui.start | default: "Iniciar" }}</a>
               {%- endif -%}
+              {%- if item.detail_url -%}
+              <a class="btn btn--ghost" href="{{ item.detail_url | relative_url }}">{{ ui.details | default: "Detalhes" }}</a>
+              {%- endif -%}
               {%- if item.plataforma or item.tamanho or item.versao -%}
               <span class="meta">{% if item.plataforma %}{{ item.plataforma }}{% endif %}{% if item.tamanho %}{% if item.plataforma %} · {% endif %}{{ item.tamanho }}{% endif %}{% if item.versao %}{% if item.plataforma or item.tamanho %} · {% endif %}v{{ item.versao }}{% endif %}</span>
               {%- endif -%}

@@ -27,15 +27,39 @@
   <link rel="shortcut icon" href="{{ s.favicon | relative_url }}" type="image/x-icon">
   <link rel="icon" href="{{ s.favicon | relative_url }}" type="image/x-icon">
   <link rel="alternate" type="application/rss+xml" title="{{ s.title }}" href="{{ '/feed.xml' | absolute_url }}">
+  {%- if page.tag -%}
+  <link rel="alternate" type="application/rss+xml" title="{{ page.tag | escape }}" href="{{ page.url | append: 'feed.xml' | absolute_url }}">
+  {%- endif -%}
 
+  {%- comment -%}
+    Fontes: as famílias descarregadas por tools/fetch-fonts.mjs são servidas
+    pelo próprio site (assets/fonts/local/<chave>.css). Só as que ainda não
+    estão no projeto é que caem para o Google Fonts.
+  {%- endcomment -%}
+  {%- assign body_key = t.font_body | default: "inter" -%}
+  {%- assign head_key = t.font_headings | default: body_key -%}
+  {%- assign local_fonts = site.data.fonts_local.families | default: empty -%}
+  {%- assign body_local = local_fonts | where: "key", body_key | first -%}
+  {%- assign head_local = local_fonts | where: "key", head_key | first -%}
+  {%- if body_local and body_local.preload != "" -%}
+  <link rel="preload" as="font" type="font/woff2" href="{{ body_local.preload | relative_url }}" crossorigin>
+  {%- endif -%}
+  {%- if body_local -%}
+  <link rel="stylesheet" href="{{ body_local.css | relative_url }}?v={{ site.time | date: '%s' }}">
+  {%- endif -%}
+  {%- if head_local and head_local.key != body_key -%}
+  <link rel="stylesheet" href="{{ head_local.css | relative_url }}?v={{ site.time | date: '%s' }}">
+  {%- endif -%}
+  {%- assign remote_body = "" -%}
+  {%- assign remote_head = "" -%}
+  {%- unless body_local -%}{%- assign remote_body = bf.family -%}{%- endunless -%}
+  {%- unless head_local -%}
+    {%- if hf.family != bf.family -%}{%- assign remote_head = hf.family -%}{%- endif -%}
+  {%- endunless -%}
+  {%- if remote_body != "" or remote_head != "" -%}
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  {%- if bf.family == hf.family -%}
-    {%- if bf.family != "" -%}
-  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family={{ bf.family }}&amp;display=swap">
-    {%- endif -%}
-  {%- else -%}
-  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family={{ bf.family }}&amp;family={{ hf.family }}&amp;display=swap">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?{% if remote_body != '' %}family={{ remote_body }}{% endif %}{% if remote_body != '' and remote_head != '' %}&amp;{% endif %}{% if remote_head != '' %}family={{ remote_head }}{% endif %}&amp;display=swap">
   {%- endif -%}
 
   <link rel="stylesheet" href="{{ '/assets/css/fontawsome.css' | relative_url }}">
@@ -64,6 +88,10 @@
   {%- endcase -%}
 
   {%- if page.layout == "preview" -%}
+  {%- comment -%} O estúdio de temas troca de fonte no browser: carrega todas as locais. {%- endcomment -%}
+  {%- for local_font in local_fonts -%}
+  <link rel="stylesheet" href="{{ local_font.css | relative_url }}?v={{ site.time | date: '%s' }}">
+  {%- endfor -%}
   {%- assign preview_templates = "aurora,magazine,portfolio,studio,journal,split,grid,gallery,minimal,timeline" | split: "," -%}
   {%- for preview_template in preview_templates -%}
   <link rel="stylesheet" href="{{ '/styles/templates/' | append: preview_template | append: '.css' | relative_url }}?v={{ site.time | date: '%s' }}">
@@ -80,17 +108,13 @@
 
   {%- include metadata.html -%}
 
-  {%- assign analytics_code = s.analytics_code | default: "" | strip -%}
-  {%- if analytics_code != "" -%}
-  {{ analytics_code }}
-  {%- elsif site.google_analytics and site.google_analytics != "" -%}
-  <script async src="https://www.googletagmanager.com/gtag/js?id={{ site.google_analytics }}"></script>
-  <script>
-    window.dataLayer = window.dataLayer || [];
-    function gtag() { dataLayer.push(arguments); }
-    gtag('js', new Date());
-    gtag('config', '{{ site.google_analytics }}');
-  </script>
+  {%- comment -%}
+    Analítica sem cookies: o beacon do Cloudflare não usa cookies nem guarda
+    nada no navegador, por isso não precisa de aviso de consentimento.
+  {%- endcomment -%}
+  {%- assign analytics_token = s.analytics_token | default: "" | strip -%}
+  {%- if s.analytics_provider == "cloudflare" and analytics_token != "" -%}
+  <script defer src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon='{"token":"{{ analytics_token }}"}'></script>
   {%- endif -%}
 
 </head>

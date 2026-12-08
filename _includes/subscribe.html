@@ -1,0 +1,21 @@
+{%- assign s = site.data.settings -%}
+{%- assign ui = site.data.ui -%}
+{%- assign newsletter = s.newsletter_url | default: "" | strip -%}
+
+<section class="contact" id="assinar">
+  <h2 class="contact__title">{{ ui.subscribe_title | default: "Aviso por email" }}</h2>
+  {%- if newsletter != "" -%}
+  <p class="contact__hint">{{ ui.subscribe_hint | default: "Receba um email quando sair um artigo novo. Pode cancelar quando quiser." }}</p>
+  <form class="contact__form" action="{{ newsletter }}" method="post" target="_blank" rel="noopener">
+    <div class="contact__field contact__field--full">
+      <label for="newsletter-email">{{ ui.form_email | default: "Email" }} *</label>
+      <input id="newsletter-email" name="email" type="email" required maxlength="160" autocomplete="email" placeholder="o.seu@email.pt">
+    </div>
+    <button class="contact__submit" type="submit">{{ ui.subscribe_cta | default: "Assinar" }}</button>
+  </form>
+  <p class="contact__hint">{{ ui.subscribe_note | default: "O endereço fica na lista do serviço de email, não neste site. Cada aviso traz uma ligação para cancelar." }}</p>
+  {%- else -%}
+  <p class="contact__hint">{{ ui.subscribe_off | default: "A assinatura por email ainda não está ligada. Entretanto, pode seguir o site por RSS:" }}</p>
+  <p><a class="btn btn--ghost" href="{{ '/feed.xml' | relative_url }}">{{ ui.rss_topic | default: "Assinar o RSS" }}</a></p>
+  {%- endif -%}
+</section>

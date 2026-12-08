@@ -2,7 +2,6 @@
 <html lang="{{ site.lang | default: 'pt-PT' }}" data-mode="{{ site.data.theme.mode | default: 'auto' }}">
   {%- include head.html -%}
   <body class="{% if page.body_class %}{{ page.body_class }}{% else %}tpl-{{ site.data.theme.template | default: 'aurora' }}{% endif %} layout-{{ page.layout | default: 'page' }}" data-zoom="{{ site.data.theme.image_zoom | default: true }}"{% if page.preview_static %} data-preview-static{% endif %}>
-    {%- include analytics-noscript.html -%}
     <a class="skip-link" href="#main">Saltar para o conteúdo</a>
 
     {%- if site.data.theme.show_progress and page.layout == "post" -%}

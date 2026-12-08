@@ -128,18 +128,38 @@ Uso recomendado:
 
 Para apps completos e independentes, continue a usar a galeria `/apps/`.
 
-### Google Analytics / Tag Manager
+### Analítica sem cookies
 
-Em **Definições › Geral → Código do Google Analytics / Tag Manager**, cole o
-bloco `<script>…</script>` fornecido pelo Google. Há um segundo campo,
-**Código `<noscript>` do Google Tag Manager**, para o bloco `<noscript>` que o
-Google manda colocar logo após o `<body>`.
+O site não carrega Google Analytics nem Tag Manager. Em **Definições › Geral →
+Analítica** escolhe-se entre **Sem analítica** e **Cloudflare Web Analytics**,
+que não usa cookies, não guarda nada no navegador e por isso dispensa o aviso de
+consentimento. Com o Cloudflare escolhido, cole em **Token do Cloudflare Web
+Analytics** o token do beacon (Cloudflare → Web analytics → site do domínio).
 
-O código do `<head>` é inserido uma única vez em todas as páginas e artigos; o
-`<noscript>` é inserido logo após o `<body>`. Se o campo do `<head>` estiver
-vazio, o site não carrega analytics; se existir um ID antigo em
-`google_analytics` no `_config.yml`, o código colado tem prioridade e o bloco
-antigo não é repetido.
+O beacon é carregado uma única vez em todas as páginas, no `<head>`. Sem token
+não é carregada analítica nenhuma.
+
+### Assinatura por email
+
+A página `/assinar/` mostra um formulário que envia o email para a lista do
+serviço escolhido (por exemplo, o embed do Buttondown). Basta colar em
+**Definições › Geral → Endereço do formulário da lista de emails** o endereço de
+embed do serviço: o site não guarda endereços nem precisa de chave de API. Sem
+esse endereço, a página mostra apenas a ligação para o RSS.
+
+### Índice «Nesta página»
+
+Os artigos com três ou mais títulos ganham um índice no topo, construído em
+`assets/js/toc.js` a partir dos `h2`/`h3` do corpo. O texto do título vem de
+`_data/ui.yml` (`toc`); nos artigos curtos o índice não aparece.
+
+### Séries de artigos
+
+O campo `serie` do front matter (CMS: **Artigos → Série**) agrupa artigos em
+partes. Os artigos com o mesmo nome aparecem no fim de cada um, por ordem de
+data, em `_includes/post_series.html`, e cada série tem uma página própria em
+`/series/<nome>/` (`_layouts/serie.html`), gerada em `lib/jekyll.mjs` e listada
+no sitemap. A caixa só aparece quando a série tem dois ou mais artigos.
 
 | Opção | Valores | Efeito |
 | --- | --- | --- |

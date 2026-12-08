@@ -7,6 +7,7 @@ import {
   loadSite,
   renderWithLayouts,
 } from './lib/jekyll.mjs';
+import { syncImages } from './lib/images.mjs';
 
 const ROOT = path.dirname(fileURLToPath(import.meta.url));
 const OUT_DIR = path.join(ROOT, '_site');
@@ -33,6 +34,10 @@ function outputPathForRoute(urlPath) {
 async function build() {
   await fs.rm(OUT_DIR, { recursive: true, force: true });
   await fs.mkdir(OUT_DIR, { recursive: true });
+
+  // Gera as versões redimensionadas antes de copiar uploads/ e antes de ler
+  // _data, para o include media.html já ter as larguras disponíveis.
+  await syncImages(ROOT);
 
   for (const dir of STATIC_DIRS) {
     await copyDirIfExists(path.join(ROOT, dir), path.join(OUT_DIR, dir));

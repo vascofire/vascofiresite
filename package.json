@@ -9,7 +9,8 @@
     "start": "node server.mjs",
     "build": "node build.mjs",
     "build:cloudflare": "node build.mjs && node tools/pages-files.mjs",
-    "lint": "node --check server.mjs && node --check build.mjs && node --check lib/jekyll.mjs",
+    "lint": "node --check server.mjs && node --check build.mjs && node --check lib/jekyll.mjs && node --check lib/images.mjs && node --check tools/fetch-fonts.mjs",
+    "fonts": "node tools/fetch-fonts.mjs",
     "cms": "npx decap-server",
     "test": "node --test cms-oauth/worker.test.mjs form-mailer/worker.test.mjs",
     "clean": "node -e \"import('node:fs/promises').then(fs => fs.rm('_site', { recursive: true, force: true }))\""
@@ -23,5 +24,8 @@
     "js-yaml": "^5.5.0",
     "liquidjs": "^10.31.0",
     "marked": "^18.4.0"
+  },
+  "devDependencies": {
+    "sharp": "^0.35.6"
   }
 }

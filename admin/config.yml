@@ -105,6 +105,13 @@ collections:
           hint: "Os temas alimentam a página /tags/ e os artigos relacionados.",
         }
       - {
+          label: "Série",
+          name: "serie",
+          widget: "string",
+          required: false,
+          hint: "Nome da série a que este artigo pertence (ex.: Fotografia de rua). Artigos com o mesmo nome aparecem juntos, por ordem de data, em /series/<nome>/.",
+        }
+      - {
           label: "Comentários",
           name: "comments",
           widget: "boolean",
@@ -739,20 +746,26 @@ collections:
             widget: "text"
             required: false
             hint: "Usada nos motores de busca e nas partilhas."
-          - label: "Código do Google Analytics / Tag Manager"
-            name: "analytics_code"
-            widget: "code"
-            output_code_only: true
-            default_language: "html"
+          - label: "Analítica"
+            name: "analytics_provider"
+            widget: "select"
+            options:
+              [
+                { label: "Sem analítica", value: "none" },
+                { label: "Cloudflare Web Analytics (sem cookies)", value: "cloudflare" },
+              ]
+            default: "cloudflare"
+            hint: "A analítica do Cloudflare não usa cookies nem pede consentimento. Depois de ativar, cole o token abaixo."
+          - label: "Token do Cloudflare Web Analytics"
+            name: "analytics_token"
+            widget: "string"
             required: false
-            hint: "Cole o bloco <script>…</script> fornecido pelo Google. É inserido uma única vez no <head> de todas as páginas e artigos. Deixe vazio para desativar."
-          - label: "Código <noscript> do Google Tag Manager"
-            name: "analytics_noscript"
-            widget: "code"
-            output_code_only: true
-            default_language: "html"
+            hint: "Em Cloudflare → Web analytics, crie um site para este domínio e copie o token do beacon JS. Vazio, não é carregada nenhuma analítica."
+          - label: "Endereço do formulário da lista de emails"
+            name: "newsletter_url"
+            widget: "string"
             required: false
-            hint: "Cole o bloco <noscript>…</noscript> fornecido pelo Google. É inserido logo após o <body> em todas as páginas. Deixe vazio para não usar."
+            hint: "URL de embed do serviço da lista (ex.: https://buttondown.email/api/emails/embed-subscribe/<utilizador>). Vazio, a página /assinar/ mostra só o RSS."
           - label: "Autor"
             name: "author"
             widget: "string"
