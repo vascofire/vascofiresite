@@ -418,6 +418,12 @@
 }
 .tpl-atlas .post__hero img,
 .tpl-atlas .post__hero .media-svg { border-radius: var(--radius-lg); }
+/* Relacionados com a mesma largura e recuo do cabeçalho e da imagem. */
+.tpl-atlas .post__layout > .related {
+  width: min(100%, var(--measure-hero));
+  margin-inline: auto;
+}
+.tpl-atlas .related .section-head__link { white-space: nowrap; }
 .tpl-atlas .prose blockquote {
   border-left: 0;
   padding-left: 1.6rem;
