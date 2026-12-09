@@ -12,6 +12,19 @@ author_bio: Escrevo sobre aquilo que me interessa. Este texto pode ser alterado
   no gestor de conteúdos.
 author_image: /uploads/vasco-3.jpg
 footer_text: © 2026 Vasco Bondo. Todos os direitos reservados.
+# Ligações fixas do rodapé. Vazio, o site usa Início, Temas, Pesquisar, RSS e Editar.
+footer_links:
+  - name: Início
+    url: /
+  - name: Temas
+    url: /tags/
+  - name: Pesquisar
+    url: /search/
+  - name: RSS
+    url: /feed.xml
+  - name: Editar
+    url: /admin/
+    tab: true
 brand_mode: text
 logo: /uploads/palanca.jpg
 logo_svg: ""

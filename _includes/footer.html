@@ -40,17 +40,24 @@
       {%- if menu_in_footer -%}
       {%- include menu.html variant="footer" -%}
       {%- endif -%}
-      {%- unless menu_urls contains "|/|" -%}
+      {%- if s.footer_links -%}
+        {%- for link in s.footer_links -%}
+          {%- if link.name and link.url -%}
+            {%- assign link_key = "|" | append: link.url | append: "|" -%}
+            {%- assign link_href = link.url | relative_url -%}
+            {%- if link.url contains "://" -%}{%- assign link_href = link.url -%}{%- endif -%}
+            {%- unless menu_urls contains link_key -%}
+      <a href="{{ link_href }}"{% if link.tab %} target="_blank" rel="noopener"{% endif %}>{{ link.name }}</a>
+            {%- endunless -%}
+          {%- endif -%}
+        {%- endfor -%}
+      {%- else -%}
       <a href="{{ '/' | relative_url }}">{{ ui.home }}</a>
-      {%- endunless -%}
-      {%- unless menu_urls contains "|/tags/|" -%}
       <a href="{{ '/tags/' | relative_url }}">{{ ui.tags }}</a>
-      {%- endunless -%}
-      {%- unless menu_urls contains "|/search/|" -%}
       <a href="{{ '/search/' | relative_url }}">{{ ui.search }}</a>
-      {%- endunless -%}
       <a href="{{ '/feed.xml' | relative_url }}">RSS</a>
       <a href="{{ '/admin/' | relative_url }}" target="_blank" rel="noopener">{{ ui.edit }}</a>
+      {%- endif -%}
     </nav>
 
     <div class="footer__social">
@@ -61,6 +68,6 @@
   </div>
   <div class="wrap footer__base">
     <p class="footer__text{% if highlight == "copyright" %} is-highlight{% endif %}">{{ s.footer_text }}</p>
-    <p>Feito com Node.js · CMS no navegador · <a href="{{ '/admin/' | relative_url }}">Entrar</a></p>
+    <p>{{ ui.footer_note | default: "Feito com Node.js · CMS no navegador" }} · <a href="{{ '/admin/' | relative_url }}">{{ ui.login | default: "Entrar" }}</a></p>
   </div>
 </footer>

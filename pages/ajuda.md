@@ -71,7 +71,7 @@ registado.
 | **Imagem de destaque** | Não | Imagem que aparece no topo do artigo e nos cartões da página inicial. Proporção 16:9, mínimo ~1200 px de largura. |
 | **Imagem em código SVG** | Não | Código `<svg>…</svg>` que substitui a imagem de destaque no cartão e no topo do artigo. |
 | **Legenda da imagem** | Não | Texto pequeno por baixo da imagem de destaque. |
-| **Temas** | Não | Etiquetas escolhidas de uma lista fixa. Pode escolher as que quiser; alimentam as páginas `/tags/<tema>/` e os artigos relacionados. |
+| **Temas** | Não | Etiquetas escolhidas da lista de temas, em **Definições › Temas**. Pode escolher as que quiser; alimentam as páginas `/tags/<tema>/` e os artigos relacionados. |
 | **Série** | Não | Nome da série a que o artigo pertence. Todos os artigos com o mesmo nome ficam ligados entre si, por ordem de data, em `/series/<nome>/`. |
 | **Artigos relacionados** | Não | Escolha até três artigos para aparecerem no fim deste. Vazio, o site escolhe artigos com o mesmo tema. |
 | **Comentários** | Não | Liga ou desliga a caixa de comentários só neste artigo. |
@@ -87,10 +87,11 @@ de artigo do tema escolhido.
 
 ### Temas
 
-As opções são Design, Fotografia, Cultura, Viagens, Código, Livros, Cozinha,
-Pessoal, Ciência, Música, Entretenimento, Jogos, Aplicativos, Programação,
-Educação, Sociedade, Desporto, Tecnologia, Saúde, Negócios, Política e
-Opinião. Pode escolher as que quiser. Os temas aparecem no artigo, na página
+As opções vêm da lista de temas, em **Definições › Temas**. A lista começa com
+Design, Fotografia, Cultura, Viagens, Código, Livros, Cozinha, Pessoal, Ciência,
+Música, Entretenimento, Jogos, Aplicativos, Programação, Educação, Sociedade,
+Desporto, Tecnologia, Saúde, Negócios, Política e Opinião; pode acrescentar,
+mudar o nome ou apagar temas nessa lista. Os temas aparecem no artigo, na página
 `/tags/` e na lista de artigos relacionados no fim de cada texto; cada tema tem
 a sua própria página em `/tags/<tema>/`, com os artigos, apps e documentos que o
 usam.
@@ -214,11 +215,67 @@ mostram “Abrir documento” e o ficheiro vive em `documentos/` ou num Release/
 O ficheiro em si (HTML, `.exe`, `.apk` ou PDF) carrega-se no GitHub, não no
 gestor; aqui preenche-se o cartão.
 
-O texto do campo **Descrição** (nos apps) e **Resumo** (nos documentos) não fica
-no cartão: aparece na página de detalhe de cada item, em
-`/apps/<endereço>/detalhes/` ou `/documentos/<endereço>/`, a que se chega pelo
-botão **Detalhes** do cartão. O guia completo está no `README.md`, em “Galeria de
-apps, jogos e documentos”.
+O gestor só carrega imagens. Os ficheiros dos jogos e dos documentos vão sempre
+pelo GitHub.
+
+### Qual dos três casos
+
+| O que publica | Onde fica o ficheiro | Botão no cartão |
+| --- | --- | --- |
+| Jogo ou app em HTML | `apps/<endereço>/index.html` | **Iniciar** |
+| `.exe` ou `.apk` | Release do GitHub | **Transferir** |
+| PDF, EPUB ou Markdown | `documentos/` até 25 MiB | **Abrir documento** |
+
+### 1. Jogo ou app que corre no navegador
+
+1. No GitHub, crie a pasta `apps/<endereço>/` e carregue `index.html`, com os
+   CSS, JS e imagens que precisar. Exemplo: `apps/jogo-da-memoria/index.html`.
+2. Em **Aplicações e jogos**, crie o cartão: **Título**, **Subtítulo**, **Data**,
+   **Miniatura** (16:9, cerca de 1200×675 px, carregada em Multimédia) e
+   **Descrição**.
+3. Escolha **Tipo** *Jogável no browser* e escreva **Ligação** `/apps/<endereço>/`,
+   com as duas barras.
+4. Preencha **Categoria**, **Temas**, **Ordem**, **Em destaque** e **Estado**.
+5. Publique. O cartão aparece em `/apps/` com o botão **Iniciar** e a página de
+   detalhe em `/apps/<endereço>/detalhes/`.
+
+Nunca crie `apps/index.html`: esse endereço é a página da galeria.
+
+### 2. App para transferir (`.exe`, `.apk`)
+
+1. No GitHub, abra **Releases → Draft a new release** e anexe o ficheiro.
+2. Crie o cartão como no caso 1, mas com **Tipo** *Transferível*.
+3. Em **Ligação**, cole o endereço do ficheiro do Release.
+4. Preencha **Plataforma**, **Tamanho** e **Versão**: aparecem por baixo do
+   botão **Transferir**.
+
+Não ponha `.exe` ou `.apk` no repositório. O Cloudflare Pages limita cada
+ficheiro a 25 MiB e os binários ficam no histórico Git para sempre.
+
+### 3. Documento
+
+1. No GitHub, carregue o PDF, EPUB ou Markdown para `documentos/`. A pasta é
+   criada com o primeiro ficheiro. Acima de 25 MiB, use um Release ou R2.
+2. Em **Documentos**, crie o cartão: **Título**, **Subtítulo**, **Data**, **Capa**,
+   **Categoria**, **Formato**, **Tamanho** e **Resumo**.
+3. Em **Ficheiro**, escreva `/documentos/<nome-do-ficheiro>.pdf` ou cole o
+   endereço do Release.
+4. Preencha **Ordem**, **Em destaque** e **Estado**, e publique. O cartão entra em
+   `/apps/` com **Abrir documento** e a página de detalhe em
+   `/documentos/<endereço>/`.
+
+### O que aparece onde
+
+O texto de **Descrição** (apps) e **Resumo** (documentos) não fica no cartão:
+aparece na página de detalhe de cada item, em `/apps/<endereço>/detalhes/` ou
+`/documentos/<endereço>/`, a que se chega pelo botão **Detalhes** do cartão.
+
+O endereço sai do **título**, não do nome do ficheiro do cartão: «Jogo da
+Memória» dá `jogo-da-memoria`. Use o mesmo nome na pasta do jogo. Os **Temas**
+vêm da lista em **Definições › Temas**.
+
+O guia técnico, com os limites de tamanho e de ficheiros, está no `README.md`, em
+“Galeria de apps, jogos e documentos”.
 
 ## Definições › Geral
 
@@ -236,6 +293,7 @@ Identidade do site e conteúdo do cabeçalho.
 | **Biografia do autor** | Parágrafo curto no fim de cada artigo, por baixo do nome. |
 | **Fotografia do autor** | Retrato quadrado mostrado junto à assinatura. |
 | **Texto do rodapé** | Normalmente o aviso de copyright. |
+| **Ligações do rodapé** | As ligações fixas do rodapé: **Nome**, **Ligação** e **Abrir noutro separador?**. Vazio, o site usa Início, Temas, Pesquisar, RSS e Editar. As ligações que já estão no menu não se repetem. |
 | **Título do site** | Texto (o nome do site) ou imagem/SVG (o logótipo). Em imagem, o logótipo ocupa o lugar do nome no topo e no rodapé. |
 | **Logótipo** | Imagem do topo. Em modo texto fica ao lado do nome; em modo imagem é o próprio título. |
 | **Favicon** | Ícone da aba do navegador (`.ico` ou `.png` quadrado). |
@@ -247,8 +305,41 @@ Identidade do site e conteúdo do cabeçalho.
 | **Ampliar imagens ao clicar?** | Abre as imagens numa camada maior (*lightbox*). |
 | **Botão do cabeçalho** | Texto do botão sobre o cabeçalho. Vazio esconde o botão. |
 | **Ligação do botão** | Para onde o botão leva (por exemplo `#artigos` ou `/about/`). |
-| **Onde aparece o menu** | No topo e no rodapé, só no topo, só no rodapé ou em nenhum. O rodapé mantém sempre as ligações fixas (Início, Temas, Pesquisar, RSS, Editar). |
+| **Onde aparece o menu** | No topo e no rodapé, só no topo, só no rodapé ou em nenhum. O rodapé mostra sempre as suas próprias ligações, definidas em **Ligações do rodapé**. |
 | **Menu do site** | Lista de ligações do menu: **Nome**, **Ligação** e **Abrir noutro separador?**. Recomendado até cinco itens; as páginas com **Mostrar no menu** ligado entram depois. |
+
+## Definições › Temas
+
+A lista de temas que aparece no campo **Temas** dos artigos e das apps.
+
+| Campo | Utilidade |
+| --- | --- |
+| **Lista de temas** | Cada linha é um tema, com um **Nome**. Use os botões de acrescentar e apagar para mudar a lista. |
+
+Um tema novo fica logo disponível nos artigos. Apagar um tema não altera os
+artigos que já o usam: o nome antigo continua no artigo até o mudar. Os temas
+com artigos têm sempre página em `/tags/<tema>/`.
+
+## Definições › Textos do site
+
+As palavras e frases fixas que aparecem em todas as páginas: títulos de secções,
+botões, avisos e ligações. Mudar aqui o texto não mexe no código nem no conteúdo.
+
+| Campo | Onde aparece |
+| --- | --- |
+| **Áreas do conhecimento** e **Frase das áreas** | Título e frase da lista de temas na página inicial do template Atlas. |
+| **Nesta página** | Título do índice de secções, no topo dos artigos longos. |
+| **Temas**, **Todos os temas**, **Assinar o RSS** | Nomes dos temas e ligações das páginas `/tags/`. |
+| **Aviso por email** e os restantes campos da assinatura | Caixa de assinatura da página `/assinar/`. |
+| **Comentários** e **Comentários fechados** | Caixa de comentários no fim dos artigos. |
+| **Enviar mensagem** e os restantes campos do formulário | Formulário de contacto das páginas. |
+| **Pode também gostar**, **Série**, **Parte**, **de** | Caixas de artigos relacionados e de séries. |
+| **Pesquisar** e os restantes campos da pesquisa | Caixa e página de pesquisa. |
+| **Apps e jogos**, **Documentos**, **Iniciar**, **Transferir**, **Abrir documento** | Galeria `/apps/` e páginas de detalhe. |
+| **Nota do rodapé** e **Entrar** | Frase pequena no fundo do rodapé e a ligação para o gestor. |
+
+Os campos que não estão nesta tabela são textos de apoio, como «Ler artigo»,
+«Artigo anterior» ou «Sem resultados». Todos se podem mudar.
 
 ## Tema e aspeto
 

@@ -72,3 +72,5 @@ docs: Documentos
 docs_empty: Ainda não há documentos publicados.
 apps_empty: Ainda não há apps nem jogos publicados.
 wip: Em construção
+footer_note: Feito com Node.js · CMS no navegador
+login: Entrar

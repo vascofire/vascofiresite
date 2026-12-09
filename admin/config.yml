@@ -74,35 +74,15 @@ collections:
       - {
           label: "Temas",
           name: "tags",
-          widget: "select",
+          widget: "relation",
+          collection: "settings",
+          file: "tags",
           multiple: true,
           required: false,
-          options:
-            [
-              "Design",
-              "Fotografia",
-              "Cultura",
-              "Viagens",
-              "Código",
-              "Livros",
-              "Cozinha",
-              "Pessoal",
-              "Ciência",
-              "Música",
-              "Entretenimento",
-              "Jogos",
-              "Aplicativos",
-              "Programação",
-              "Educação",
-              "Sociedade",
-              "Desporto",
-              "Tecnologia",
-              "Saúde",
-              "Negócios",
-              "Política",
-              "Opinião",
-            ],
-          hint: "Os temas alimentam a página /tags/ e os artigos relacionados.",
+          search_fields: ["items.*.name"],
+          display_fields: ["items.*.name"],
+          value_field: "items.*.name",
+          hint: "Os temas vêm da lista em Definições › Temas. Alimentam a página /tags/ e os artigos relacionados.",
         }
       - {
           label: "Série",
@@ -275,7 +255,19 @@ collections:
         widget: "select"
         options: [Jogos, Aplicativos, Ferramentas, Educação, Utilidades, Experiências]
         hint: "Organiza a galeria em filtros."
-      - { label: "Temas", name: "tags", widget: "select", multiple: true,  required: false, options: [Design, Fotografia, Cultura, Viagens, Código, Livros, Cozinha, Pessoal, Ciência, Música, Entretenimento, Jogos, Aplicativos, Programação, Educação, Sociedade, Desporto, Tecnologia, Saúde, Negócios, Política, Opinião], hint: "Etiquetas opcionais; usam o mesmo vocabulário dos artigos." }
+      - {
+          label: "Temas",
+          name: "tags",
+          widget: "relation",
+          collection: "settings",
+          file: "tags",
+          multiple: true,
+          required: false,
+          search_fields: ["items.*.name"],
+          display_fields: ["items.*.name"],
+          value_field: "items.*.name",
+          hint: "Etiquetas opcionais; vêm da mesma lista dos artigos, em Definições › Temas.",
+        }
       - { label: "Ligação", name: "url", widget: "string", hint: "Jogável: /apps/<endereço>/ (com barras). Transferível: link do ficheiro num Release do GitHub." }
       - label: "Plataforma"
         name: "plataforma"
@@ -798,6 +790,15 @@ collections:
             name: "footer_text"
             widget: "string"
             hint: "Normalmente o aviso de copyright."
+          - label: "Ligações do rodapé"
+            name: "footer_links"
+            widget: "list"
+            required: false
+            hint: "As ligações fixas do rodapé. Vazio, o site usa Início, Temas, Pesquisar, RSS e Editar. As ligações que já estão no menu não se repetem."
+            fields:
+              - { label: "Nome", name: "name", widget: "string", hint: "Texto da ligação." }
+              - { label: "Ligação", name: "url", widget: "string", hint: "Endereço no site (ex.: /tags/) ou link externo." }
+              - { label: "Abrir noutro separador?", name: "tab", widget: "boolean", default: false, required: false }
           - label: "Título do site"
             name: "brand_mode"
             widget: "select"
@@ -900,6 +901,100 @@ collections:
                   default: false,
                   required: false,
                 }
+
+      # ------------------------------------------------------------ Temas
+      - label: "Temas"
+        name: "tags"
+        file: "_data/tags.yml"
+        fields:
+          - label: "Lista de temas"
+            name: "items"
+            widget: "list"
+            required: false
+            hint: "Os temas que pode escolher nos artigos e nas apps. Acrescente, edite ou apague itens; a lista aparece no campo «Temas» de cada artigo. Apagar um tema não altera os artigos que já o usam."
+            fields:
+              - { label: "Nome", name: "name", widget: "string", hint: "Nome do tema, como aparece no site (ex.: Fotografia)." }
+
+      # ------------------------------------------------------------ Textos do site
+      - label: "Textos do site"
+        name: "ui"
+        file: "_data/ui.yml"
+        fields:
+          - { label: "Início", name: "home", widget: "string", hint: "Ligação para a página inicial, no rodapé." }
+          - { label: "Últimos artigos", name: "latest", widget: "string", hint: "Título da lista de artigos recentes." }
+          - { label: "Em destaque", name: "featured", widget: "string", hint: "Etiqueta dos artigos em destaque." }
+          - { label: "Ver todos", name: "all_posts", widget: "string", hint: "Botão que leva à lista completa de artigos." }
+          - { label: "Artigos", name: "posts", widget: "string", hint: "Nome dos artigos nas listas." }
+          - { label: "Ler artigo", name: "read_more", widget: "string", hint: "Botão de cada cartão de artigo." }
+          - { label: "min de leitura", name: "read_time", widget: "string", hint: "Aparece depois do número de minutos." }
+          - { label: "Nesta página", name: "toc", widget: "string", hint: "Título do índice de secções dos artigos longos." }
+          - { label: "Publicado a", name: "published", widget: "string", hint: "Antes da data de publicação." }
+          - { label: "por", name: "by", widget: "string", hint: "Antes do nome do autor." }
+          - { label: "Escrito por", name: "written_by", widget: "string", hint: "Antes do nome do autor, na assinatura." }
+          - { label: "Mini aplicativo", name: "mini_app", widget: "string", hint: "Etiqueta dos artigos com HTML embutido." }
+          - { label: "Espaço para experimentar", name: "app_slot_title", widget: "string", hint: "Título por cima do mini aplicativo." }
+          - { label: "itens", name: "items", widget: "string", hint: "Plural de contagem, por exemplo «3 itens»." }
+          - { label: "item", name: "item", widget: "string", hint: "Singular de contagem." }
+          - { label: "Áreas do conhecimento", name: "areas", widget: "string", hint: "Título da lista de temas na página inicial do template Atlas." }
+          - { label: "Frase das áreas", name: "areas_hint", widget: "text", hint: "Frase por baixo do título das áreas do conhecimento." }
+          - { label: "Temas", name: "tags", widget: "string", hint: "Nome dos temas no site e no rodapé." }
+          - { label: "Todos os temas", name: "all_tags", widget: "string", hint: "Botão que leva à lista completa de temas." }
+          - { label: "Assinar o RSS", name: "rss_topic", widget: "string", hint: "Ligação para o feed na página de um tema." }
+          - { label: "Aviso por email", name: "subscribe_title", widget: "string", hint: "Título da caixa de assinatura." }
+          - { label: "Frase da assinatura", name: "subscribe_hint", widget: "text", hint: "Texto por baixo do título da assinatura." }
+          - { label: "Assinar", name: "subscribe_cta", widget: "string", hint: "Botão da caixa de assinatura." }
+          - { label: "Nota da assinatura", name: "subscribe_note", widget: "text", hint: "Nota pequena por baixo do botão." }
+          - { label: "Assinatura desligada", name: "subscribe_off", widget: "text", hint: "Aviso quando a lista de emails não está configurada." }
+          - { label: "Partilhar", name: "share", widget: "string", hint: "Título dos botões de partilha." }
+          - { label: "Comentários", name: "comments", widget: "string", hint: "Título da caixa de comentários." }
+          - { label: "Comentários fechados", name: "comments_off", widget: "text", hint: "Aviso quando os comentários estão desligados no artigo." }
+          - { label: "Enviar mensagem", name: "form_title", widget: "string", hint: "Título do formulário de contacto." }
+          - { label: "Nota do formulário", name: "form_hint", widget: "string", hint: "Texto por baixo do título do formulário." }
+          - { label: "Nome", name: "form_name", widget: "string", hint: "Etiqueta do campo do nome." }
+          - { label: "Email", name: "form_email", widget: "string", hint: "Etiqueta do campo do email." }
+          - { label: "Assunto", name: "form_subject", widget: "string", hint: "Etiqueta do campo do assunto." }
+          - { label: "Mensagem", name: "form_message", widget: "string", hint: "Etiqueta do campo da mensagem." }
+          - { label: "Enviar", name: "form_send", widget: "string", hint: "Botão do formulário." }
+          - { label: "Mensagem enviada", name: "form_ok", widget: "text", hint: "Aviso de sucesso." }
+          - { label: "Erro de envio", name: "form_error", widget: "text", hint: "Aviso quando o envio falha." }
+          - { label: "Limite de envios", name: "form_limit", widget: "text", hint: "Aviso quando o visitante envia demasiadas mensagens." }
+          - { label: "Serviço indisponível", name: "form_offline", widget: "text", hint: "Aviso quando o serviço de mensagens não responde." }
+          - { label: "A enviar", name: "form_sending", widget: "string", hint: "Texto do botão enquanto a mensagem segue." }
+          - { label: "Pode também gostar", name: "related", widget: "string", hint: "Título dos artigos relacionados." }
+          - { label: "Série", name: "series", widget: "string", hint: "Nome da caixa das séries." }
+          - { label: "Parte", name: "series_part", widget: "string", hint: "Antes do número da parte." }
+          - { label: "de", name: "series_of", widget: "string", hint: "Entre o número da parte e o total." }
+          - { label: "Artigo anterior", name: "previous_post", widget: "string", hint: "Ligação para o artigo anterior." }
+          - { label: "Artigo seguinte", name: "next_post", widget: "string", hint: "Ligação para o artigo seguinte." }
+          - { label: "Menu", name: "menu", widget: "string", hint: "Nome do menu para leitores de ecrã." }
+          - { label: "Alternar modo claro/escuro", name: "toggle_mode", widget: "string", hint: "Descrição do botão do tema." }
+          - { label: "Editar", name: "edit", widget: "string", hint: "Ligação para o gestor de conteúdos." }
+          - { label: "Sem artigos", name: "empty", widget: "string", hint: "Aviso quando ainda não há artigos." }
+          - { label: "Pesquisar", name: "search", widget: "string", hint: "Nome da pesquisa." }
+          - { label: "Texto da caixa de pesquisa", name: "search_placeholder", widget: "string", hint: "Texto dentro da caixa de pesquisa." }
+          - { label: "Nota da pesquisa", name: "search_hint", widget: "text", hint: "Explica o que a pesquisa procura." }
+          - { label: "Sem resultados", name: "search_empty", widget: "string", hint: "Aviso quando a pesquisa não encontra nada." }
+          - { label: "resultados", name: "search_results", widget: "string", hint: "Plural de contagem dos resultados." }
+          - { label: "resultado", name: "search_result", widget: "string", hint: "Singular de contagem dos resultados." }
+          - { label: "Erro da pesquisa", name: "search_error", widget: "text", hint: "Aviso quando o índice não carrega." }
+          - { label: "Talvez procure", name: "suggestions", widget: "string", hint: "Título das sugestões de pesquisa." }
+          - { label: "Página", name: "page", widget: "string", hint: "Nome das páginas nos resultados." }
+          - { label: "Voltar ao início", name: "back_home", widget: "string", hint: "Botão de regresso à página inicial." }
+          - { label: "Arquivo", name: "archive", widget: "string", hint: "Nome do arquivo por data." }
+          - { label: "Apps e jogos", name: "apps", widget: "string", hint: "Nome da galeria de apps e jogos." }
+          - { label: "Todos", name: "all", widget: "string", hint: "Filtro que mostra tudo." }
+          - { label: "Filtrar por categoria", name: "filter", widget: "string", hint: "Nome do filtro da galeria." }
+          - { label: "Iniciar", name: "start", widget: "string", hint: "Botão dos jogos que correm no navegador." }
+          - { label: "Transferir", name: "download", widget: "string", hint: "Botão dos ficheiros para descarregar." }
+          - { label: "Abrir documento", name: "open_doc", widget: "string", hint: "Botão dos documentos." }
+          - { label: "Detalhes", name: "details", widget: "string", hint: "Título dos detalhes de um item." }
+          - { label: "Voltar à galeria", name: "back_to_gallery", widget: "string", hint: "Botão de regresso à galeria." }
+          - { label: "Documentos", name: "docs", widget: "string", hint: "Nome da lista de documentos." }
+          - { label: "Sem documentos", name: "docs_empty", widget: "string", hint: "Aviso quando ainda não há documentos." }
+          - { label: "Sem apps", name: "apps_empty", widget: "string", hint: "Aviso quando ainda não há apps nem jogos." }
+          - { label: "Em construção", name: "wip", widget: "string", hint: "Selo dos itens ainda em construção." }
+          - { label: "Nota do rodapé", name: "footer_note", widget: "string", hint: "Frase pequena no fundo do rodapé, antes de «Entrar»." }
+          - { label: "Entrar", name: "login", widget: "string", hint: "Ligação para o gestor de conteúdos, no rodapé." }
 
       # ------------------------------------------------------------ Comentários
       - label: "Comentários"
