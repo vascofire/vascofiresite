@@ -124,6 +124,11 @@ function readMessage(body) {
     if (value !== undefined && typeof value !== 'string') return null;
     message[field] = (value || '').trim().slice(0, limit);
   }
+  // Um campo de uma linha não pode levar CR, LF ou TAB. No assunto do email,
+  // uma quebra de linha criava um cabeçalho novo (Bcc, por exemplo).
+  for (const field of ['name', 'email', 'subject', 'pageUrl', 'pageTitle']) {
+    message[field] = message[field].replace(/[\r\n\t]+/g, ' ').replace(/\s{2,}/g, ' ').trim();
+  }
   if (!message.name || !message.message) return null;
   if (message.email && !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(message.email)) return null;
   return message;

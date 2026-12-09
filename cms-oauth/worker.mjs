@@ -188,6 +188,8 @@ async function finishAuth(request, url, env) {
         client_id: env.GITHUB_CLIENT_ID,
         client_secret: env.GITHUB_CLIENT_SECRET,
         code,
+        // O GitHub confirma outra vez que o retorno é o deste Worker.
+        redirect_uri: `${url.origin}/callback`,
       }),
     });
     data = await res.json();
@@ -212,6 +214,7 @@ async function finishAuth(request, url, env) {
   return new Response(messagePage(message, origins), {
     headers: {
       "content-type": "text/html; charset=utf-8",
+      "content-security-policy": "default-src 'none'; script-src 'unsafe-inline'; frame-ancestors 'none'",
       "cache-control": "no-store",
       // O state já foi usado: o cookie não serve para outro login.
       "set-cookie": stateCookie("", 0),
@@ -282,6 +285,7 @@ function page(title, body, status = 200) {
       status,
       headers: {
         "content-type": "text/html; charset=utf-8",
+        "content-security-policy": "default-src 'none'; style-src 'unsafe-inline'; frame-ancestors 'none'",
         "cache-control": "no-store",
       },
     }

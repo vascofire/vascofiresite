@@ -158,6 +158,7 @@ test("/callback com o state certo troca o código e entrega o token à origem do
     client_id: "cid",
     client_secret: "segredo",
     code: "abc123",
+    redirect_uri: `${WORKER}/callback`,
   });
 
   const html = await res.text();

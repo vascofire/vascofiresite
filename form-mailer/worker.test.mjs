@@ -158,6 +158,32 @@ test("uma falha do binding responde 502", async () => {
   assert.equal(res.status, 502);
 });
 
+test("quebras de linha no nome e no assunto não entram nos cabeçalhos", async () => {
+  const sent = [];
+  const res = await worker.fetch(
+    request("/send", {
+      body: {
+        ...message,
+        name: "Ana\r\nBcc: vitima@exemplo.pt",
+        subject: "Oi\nX-Custom: injetado",
+      },
+    }),
+    envWith(async (payload) => {
+      sent.push(payload);
+    })
+  );
+
+  assert.equal(res.status, 200);
+  assert.equal(sent.length, 1);
+  const [payload] = sent;
+  assert.equal(/[\r\n]/.test(payload.subject), false, "o assunto não leva CR nem LF");
+  assert.equal(
+    payload.subject,
+    "[Contacto] Oi X-Custom: injetado — Ana Bcc: vitima@exemplo.pt"
+  );
+  assert.equal(payload.text.includes("\r"), false);
+});
+
 test("o estado público não mostra os endereços nem o segredo", async () => {
   const res = await worker.fetch(
     request("/", { method: "GET", token: null }),

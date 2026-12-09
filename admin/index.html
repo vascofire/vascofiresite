@@ -11,7 +11,13 @@
 <body>
   <!-- Decap CMS. A autenticação é feita pelo backend GitHub definido em
        config.yml, através do proxy OAuth que está em cms-oauth/. -->
-  <script src="https://unpkg.com/decap-cms@^3.0.0/dist/decap-cms.js"></script>
+  <!-- Versão fixa e integridade: se o unpkg ou o pacote forem alterados, o
+       navegador recusa o script em vez de o correr nesta origem. -->
+  <script
+    src="https://unpkg.com/decap-cms@3.19.0/dist/decap-cms.js"
+    integrity="sha384-MAdObDadoqoePDQvPhzv1agDE3KloGTIeks4xnidQUtcLLejonvqG0S6cAMuNa2D"
+    crossorigin="anonymous"
+  ></script>
 
   <!-- Painel de pré-visualização das opções visuais: mostra o site real,
        já com as escolhas da barra de menus feitas no editor. -->
