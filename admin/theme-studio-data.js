@@ -291,6 +291,11 @@
     { value: 'ardosia', label: 'Ardósia e Terracota Suave', colors: { bg: '#faf8f5', surface: '#f0ece6', accent: '#d96b43', text: '#1e2022' } },
     { value: 'branco', label: 'Branco', colors: { bg: '#ffffff', surface: '#f7f7f9', accent: '#111214', text: '#111214' } },
     { value: 'preto', label: 'Preto', colors: { bg: '#111113', surface: '#19191c', accent: '#ffffff', text: '#f5f5f6' } },
+    { value: 'cartografia', label: 'Cartografia', colors: { bg: '#f7f3ea', surface: '#f1ebdf', accent: '#2f3d7a', text: '#1c1a16' } },
+    { value: 'herbario', label: 'Herbário', colors: { bg: '#f4f6ee', surface: '#edf0e3', accent: '#3f5d3a', text: '#171d13' } },
+    { value: 'observatorio', label: 'Observatório', colors: { bg: '#f1f3f7', surface: '#e9edf4', accent: '#22336b', text: '#10141d' } },
+    { value: 'gazeta', label: 'Gazeta', colors: { bg: '#f8f7f4', surface: '#f2f0eb', accent: '#a3282f', text: '#191714' } },
+    { value: 'meridiano', label: 'Meridiano', colors: { bg: '#f3f6f2', surface: '#ebf0eb', accent: '#135e57', text: '#111917' } },
     { value: 'personalizar', label: 'Personalizar', colors: { bg: '#f7f7f9', surface: '#f1f1f5', accent: '#334155', text: '#14161c' }, colorsExtra: { surface_2: '#e8e8ef', muted: '#5c6472', border: '#e0e0e8', accent_on: '#ffffff', accent_2: '#334155', accent_strong: '#1e293b' }, colorsDark: { bg: '#0b0d10', surface: '#12151a', surface_2: '#1a1e25', text: '#e8ecf2', muted: '#98a1ad', border: '#242931', accent: '#a3c0f2', accent_on: '#0b0d10', accent_2: '#a3c0f2', accent_strong: '#c7d8fa' } }
   ];
 

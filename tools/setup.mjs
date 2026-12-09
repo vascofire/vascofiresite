@@ -53,6 +53,11 @@ const PALETTES = [
   'ardosia',
   'branco',
   'preto',
+  'cartografia',
+  'herbario',
+  'observatorio',
+  'gazeta',
+  'meridiano',
   'personalizar',
 ]
 /* ----------------------------------------------------------- utilidades */

@@ -165,7 +165,7 @@ no sitemap. A caixa só aparece quando a série tem dois ou mais artigos.
 | Opção | Valores | Efeito |
 | --- | --- | --- |
 | `template` | `aurora`, `magazine`, `portfolio`, `studio`, `journal`, `split`, `grid`, `gallery`, `minimal`, `timeline`, `atlas` | Estrutura das páginas |
-| `palette` | `oceano`, `floresta`, `ambar`, `violeta`, `grafite`, `rosa`, `petroleo`, `indigo`, `naval`, `vinho`, `oliva`, `ardosia`, `branco`, `preto`, `personalizar` | Fundo principal e destaques que combinam com ele (claro e escuro) |
+| `palette` | `oceano`, `floresta`, `ambar`, `violeta`, `grafite`, `rosa`, `petroleo`, `indigo`, `naval`, `vinho`, `oliva`, `ardosia`, `branco`, `preto`, `cartografia`, `herbario`, `observatorio`, `gazeta`, `meridiano`, `personalizar` | Fundo principal e destaques que combinam com ele (claro e escuro) |
 | `accent` | qualquer hex, ex. `#ff5c35` | Substitui a cor da paleta |
 | `mode` | `auto`, `light`, `dark` | Modo de cor inicial (o visitante pode alternar) |
 | `radius` | `sharp`, `soft`, `round` ou qualquer valor CSS | Cantos dos cartões e imagens |
@@ -205,6 +205,14 @@ As seis paletas originais cobrem os casos mais vivos (`rosa`, `ambar`,
 terracota). Duas são a preto e branco: `branco` (fundo branco-puro com destaques
 pretos) e `preto` (fundo preto-puro com destaques brancos), cada uma com as
 versões clara e escura.
+
+O template **Atlas** tem um conjunto próprio de cinco paletas, pensadas para
+os seus dois destaques: `cartografia` (papel quente, tinta índigo e siena),
+`herbario` (papel verde, musgo e ameixa), `observatorio` (cinza-frio,
+azul-meia-noite e cobre), `gazeta` (papel jornal, carmim e azul-ardósia) e
+`meridiano` (verde-tinta e latão). Funcionam com qualquer template, mas a
+combinação de dois tons foi escolhida a olhar para a página inicial do Atlas:
+manchete, índice de áreas, fio de leitura e citações.
 
 A paleta **Personalizar** permite escolher o fundo principal, o fundo
 secundário, as superfícies, o texto, o texto secundário, as bordas e dois

@@ -424,6 +424,11 @@ collections:
                 { label: "🧱 Ardósia e Terracota Suave — fundo areia, destaque terracota", value: "ardosia" },
                 { label: "⬜ Branco — fundo branco-puro, destaques pretos", value: "branco" },
                 { label: "◼️ Preto — fundo preto-puro, destaques brancos", value: "preto" },
+                { label: "🗺️ Cartografia — papel quente, tinta índigo e siena", value: "cartografia" },
+                { label: "🪴 Herbário — papel verde, musgo e ameixa", value: "herbario" },
+                { label: "🔭 Observatório — cinza-frio, azul-meia-noite e cobre", value: "observatorio" },
+                { label: "📰 Gazeta — papel jornal, carmim e azul-ardósia", value: "gazeta" },
+                { label: "🧭 Meridiano — verde-tinta e latão", value: "meridiano" },
                 { label: "🎨 Personalizar — fundo, texto e destaques à escolha", value: "personalizar" },
               ]
             default: "oceano"
