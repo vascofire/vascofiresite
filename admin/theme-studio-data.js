@@ -322,8 +322,8 @@
     {
       id: 'brand',
       title: 'Marca e favicon',
-      description: 'Logótipo e ícone do site. O SVG tem prioridade sobre a imagem quando existe.',
-      start: 'Logótipo'
+      description: 'Título em texto ou imagem, logótipo e ícone do site. O SVG tem prioridade sobre a imagem quando existe.',
+      start: 'Título do site'
     },
     {
       id: 'header',
@@ -333,9 +333,9 @@
     },
     {
       id: 'menu',
-      title: 'Menu do topo',
-      description: 'Ligações manuais do menu. As páginas com “Mostrar no menu” aparecem a seguir.',
-      start: 'Menu do topo'
+      title: 'Menu',
+      description: 'Onde o menu aparece e as suas ligações. As páginas com “Mostrar no menu” aparecem a seguir.',
+      start: 'Onde aparece o menu'
     }
   ];
 

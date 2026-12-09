@@ -233,6 +233,21 @@ main { display: block; }
   letter-spacing: -.01em;
   white-space: nowrap;
 }
+/* Título do site como imagem: o logótipo ocupa o lugar do nome. */
+.brand--image .brand__logo--title {
+  width: auto;
+  height: 38px;
+  max-width: min(240px, 46vw);
+  border-radius: 0;
+  object-fit: contain;
+}
+.brand--image .brand__logo--title svg {
+  display: block;
+  width: auto;
+  height: 100%;
+  max-width: 100%;
+  border-radius: 0;
+}
 
 .nav__menu {
   display: flex;
@@ -1523,6 +1538,8 @@ body.preview-view-article .prev__combined-only { display: none !important; }
   align-items: start;
 }
 .footer__title { font-family: var(--font-head); font-weight: 650; font-size: 1.05rem; color: var(--footer-text, var(--text)); }
+.footer__logo { display: block; width: auto; height: 34px; max-width: 220px; object-fit: contain; }
+.footer__logo svg { display: block; width: auto; height: 100%; }
 .footer__tagline { color: var(--footer-text, var(--muted)); font-size: .9rem; margin-top: .35rem; }
 .footer__text { color: var(--footer-text, var(--muted)); font-size: .82rem; margin-top: 1rem; }
 .footer__base .footer__text { margin-top: 0; }

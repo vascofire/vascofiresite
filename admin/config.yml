@@ -112,6 +112,18 @@ collections:
           hint: "Nome da série a que este artigo pertence (ex.: Fotografia de rua). Artigos com o mesmo nome aparecem juntos, por ordem de data, em /series/<nome>/.",
         }
       - {
+          label: "Artigos relacionados",
+          name: "related",
+          widget: "relation",
+          collection: "posts",
+          multiple: true,
+          required: false,
+          search_fields: ["title", "tags"],
+          display_fields: ["title"],
+          value_field: "{{slug}}",
+          hint: "Escolha até três artigos para aparecerem no fim deste. Vazio, o site escolhe artigos com o mesmo tema.",
+        }
+      - {
           label: "Comentários",
           name: "comments",
           widget: "boolean",
@@ -203,7 +215,7 @@ collections:
           name: "show",
           widget: "boolean",
           default: false,
-          hint: "Se ligado, o link aparece no menu do topo da página.",
+          hint: "Se ligado, o link entra no menu do site (no topo, no rodapé ou nos dois, conforme «Onde aparece o menu»).",
         }
       - { label: "Corpo", name: "body", widget: "markdown" }
       - {
@@ -786,6 +798,16 @@ collections:
             name: "footer_text"
             widget: "string"
             hint: "Normalmente o aviso de copyright."
+          - label: "Título do site"
+            name: "brand_mode"
+            widget: "select"
+            options:
+              [
+                { label: "Texto (nome do site)", value: "text" },
+                { label: "Imagem ou SVG (logótipo)", value: "image" },
+              ]
+            default: "text"
+            hint: "Imagem usa o logótipo abaixo, no topo e no rodapé. Sem logótipo, o nome aparece como texto."
           - label: "Logótipo"
             name: "logo"
             widget: "image"
@@ -851,7 +873,19 @@ collections:
             name: "cta_url"
             widget: "string"
             required: false
-          - label: "Menu do topo"
+          - label: "Onde aparece o menu"
+            name: "menu_location"
+            widget: "select"
+            options:
+              [
+                { label: "No topo e no rodapé", value: "both" },
+                { label: "Só no topo", value: "header" },
+                { label: "Só no rodapé", value: "footer" },
+                { label: "Em nenhum dos dois", value: "none" },
+              ]
+            default: "header"
+            hint: "Escolhe onde as ligações do menu aparecem. O rodapé mantém sempre as ligações fixas (Início, Temas, Pesquisar, RSS, Editar)."
+          - label: "Menu do site"
             name: "items"
             widget: "list"
             required: false

@@ -12,6 +12,7 @@ author_bio: Escrevo sobre aquilo que me interessa. Este texto pode ser alterado
   no gestor de conteúdos.
 author_image: /uploads/vasco-3.jpg
 footer_text: © 2026 Vasco Bondo. Todos os direitos reservados.
+brand_mode: text
 logo: /uploads/palanca.jpg
 logo_svg: ""
 favicon: /uploads/favicon.ico
@@ -24,6 +25,7 @@ bannerheight: 52vh
 upzoom: true
 cta_label: Ler os artigos
 cta_url: "#artigos"
+menu_location: header
 items:
   - name: Sobre
     siteurl: /about/

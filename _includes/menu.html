@@ -1,0 +1,34 @@
+{%- comment -%}
+  Ligações do menu: as de Definições › Geral (items) e as páginas com
+  «Mostrar no menu» ligado. O variant escolhe as classes: "header" para a
+  barra do topo, "footer" para o rodapé.
+{%- endcomment -%}
+{%- assign s = site.data.settings -%}
+{%- assign variant = include.variant | default: "header" -%}
+{%- assign menu_urls = "|" -%}
+{%- for item in s.items -%}
+  {%- if item.siteurl -%}{%- assign menu_urls = menu_urls | append: item.siteurl | append: "|" -%}{%- endif -%}
+{%- endfor -%}
+
+{%- for item in s.items -%}
+  {%- if item.name and item.siteurl -%}
+    {%- if variant == "header" -%}
+    <a class="nav__link{% if page.url contains item.siteurl %} is-active{% endif %}" href="{{ item.siteurl }}"{% if item.tab %} target="_blank" rel="noopener"{% endif %}>{{ item.name }}</a>
+    {%- else -%}
+    <a href="{{ item.siteurl }}"{% if item.tab %} target="_blank" rel="noopener"{% endif %}>{{ item.name }}</a>
+    {%- endif -%}
+  {%- endif -%}
+{%- endfor -%}
+
+{%- for p in site.pages -%}
+  {%- if p.show == true and p.title -%}
+    {%- assign page_key = "|" | append: p.url | append: "|" -%}
+    {%- unless menu_urls contains page_key -%}
+      {%- if variant == "header" -%}
+    <a class="nav__link{% if page.url == p.url %} is-active{% endif %}" href="{{ p.url | relative_url }}">{{ p.title }}</a>
+      {%- else -%}
+    <a href="{{ p.url | relative_url }}">{{ p.title }}</a>
+      {%- endif -%}
+    {%- endunless -%}
+  {%- endif -%}
+{%- endfor -%}

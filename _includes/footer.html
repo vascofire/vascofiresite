@@ -3,20 +3,52 @@
 {%- assign t = site.data.theme -%}
 {%- assign footer_style = t.footer_style | default: "simple" -%}
 {%- assign highlight = t.footer_highlight | default: "none" -%}
+{%- assign menu_location = s.menu_location | default: "header" -%}
+{%- assign menu_in_footer = false -%}
+{%- if menu_location == "both" or menu_location == "footer" -%}{%- assign menu_in_footer = true -%}{%- endif -%}
+{%- assign brand_mode = s.brand_mode | default: "text" -%}
+
+{%- comment -%}
+  Com o menu no rodapé, as ligações fixas que já lá estão não se repetem.
+{%- endcomment -%}
+{%- assign menu_urls = "|" -%}
+{%- if menu_in_footer -%}
+  {%- for item in s.items -%}
+    {%- if item.siteurl -%}{%- assign menu_urls = menu_urls | append: item.siteurl | append: "|" -%}{%- endif -%}
+  {%- endfor -%}
+  {%- for p in site.pages -%}
+    {%- if p.show == true and p.title -%}{%- assign menu_urls = menu_urls | append: p.url | append: "|" -%}{%- endif -%}
+  {%- endfor -%}
+{%- endif -%}
 
 <footer class="footer footer--{{ footer_style }}">
   <div class="wrap footer__inner">
     <div class="footer__brand">
+      {%- if brand_mode == "image" and s.logo_svg and s.logo_svg != "" -%}
+      {%- include media.html svg=s.logo_svg wrapper_class="footer__logo" alt=s.title -%}
+      {%- elsif brand_mode == "image" and s.logo and s.logo != "" -%}
+      {%- include media.html src=s.logo class="footer__logo" alt=s.title -%}
+      {%- else -%}
       <p class="footer__title{% if highlight == "brand" %} is-highlight{% endif %}">{{ s.title }}</p>
+      {%- endif -%}
       {%- if s.tagline and s.tagline != "" -%}
       <p class="footer__tagline{% if highlight == "tagline" %} is-highlight{% endif %}">{{ s.tagline }}</p>
       {%- endif -%}
     </div>
 
     <nav class="footer__nav" aria-label="{{ ui.menu | default: 'Menu' }}">
+      {%- if menu_in_footer -%}
+      {%- include menu.html variant="footer" -%}
+      {%- endif -%}
+      {%- unless menu_urls contains "|/|" -%}
       <a href="{{ '/' | relative_url }}">{{ ui.home }}</a>
+      {%- endunless -%}
+      {%- unless menu_urls contains "|/tags/|" -%}
       <a href="{{ '/tags/' | relative_url }}">{{ ui.tags }}</a>
+      {%- endunless -%}
+      {%- unless menu_urls contains "|/search/|" -%}
       <a href="{{ '/search/' | relative_url }}">{{ ui.search }}</a>
+      {%- endunless -%}
       <a href="{{ '/feed.xml' | relative_url }}">RSS</a>
       <a href="{{ '/admin/' | relative_url }}" target="_blank" rel="noopener">{{ ui.edit }}</a>
     </nav>

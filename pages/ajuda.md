@@ -73,6 +73,7 @@ registado.
 | **Legenda da imagem** | Não | Texto pequeno por baixo da imagem de destaque. |
 | **Temas** | Não | Etiquetas escolhidas de uma lista fixa. Pode escolher as que quiser; alimentam as páginas `/tags/<tema>/` e os artigos relacionados. |
 | **Série** | Não | Nome da série a que o artigo pertence. Todos os artigos com o mesmo nome ficam ligados entre si, por ordem de data, em `/series/<nome>/`. |
+| **Artigos relacionados** | Não | Escolha até três artigos para aparecerem no fim deste. Vazio, o site escolhe artigos com o mesmo tema. |
 | **Comentários** | Não | Liga ou desliga a caixa de comentários só neste artigo. |
 | **Autor** | Não | Outro nome para assinar este artigo. Vazio usa o autor de **Definições › Geral**. |
 | **Biografia** | Não | Parágrafo no fim do artigo. Vazio usa a biografia de **Definições › Geral**. |
@@ -152,7 +153,7 @@ novas.
 | **Data** | Opcional; aparece como data no cabeçalho da página. |
 | **Imagem de topo** | Imagem grande a seguir ao cabeçalho. |
 | **Imagem de topo em código SVG** | Opcional. Código `<svg>…</svg>` que substitui a imagem de topo. |
-| **Mostrar no menu?** | Se ligado, a página entra no menu do topo do site, a seguir às ligações definidas em Definições → Geral. |
+| **Mostrar no menu?** | Se ligado, a página entra no menu do site, a seguir às ligações definidas em Definições → Geral. O menu aparece no topo, no rodapé ou nos dois, conforme **Onde aparece o menu**. |
 | **Formulário de contacto?** | Mostra o formulário de contacto nesta página (ver [Definições › Formulário de contacto](#definições--formulário-de-contacto)). |
 | **Identificador do formulário** | Só separa os formulários no servidor; por omissão `contacto`. Não aparece a quem visita. |
 | **Corpo** | O conteúdo, em Markdown. |
@@ -235,7 +236,8 @@ Identidade do site e conteúdo do cabeçalho.
 | **Biografia do autor** | Parágrafo curto no fim de cada artigo, por baixo do nome. |
 | **Fotografia do autor** | Retrato quadrado mostrado junto à assinatura. |
 | **Texto do rodapé** | Normalmente o aviso de copyright. |
-| **Logótipo** | Imagem do topo, ao lado do nome do site. |
+| **Título do site** | Texto (o nome do site) ou imagem/SVG (o logótipo). Em imagem, o logótipo ocupa o lugar do nome no topo e no rodapé. |
+| **Logótipo** | Imagem do topo. Em modo texto fica ao lado do nome; em modo imagem é o próprio título. |
 | **Favicon** | Ícone da aba do navegador (`.ico` ou `.png` quadrado). |
 | **Imagem do cabeçalho** | Fotografia grande da página inicial. Mínimo 1600 px de largura. |
 | **Título no cabeçalho** | O título grande sobre a imagem inicial. |
@@ -245,7 +247,8 @@ Identidade do site e conteúdo do cabeçalho.
 | **Ampliar imagens ao clicar?** | Abre as imagens numa camada maior (*lightbox*). |
 | **Botão do cabeçalho** | Texto do botão sobre o cabeçalho. Vazio esconde o botão. |
 | **Ligação do botão** | Para onde o botão leva (por exemplo `#artigos` ou `/about/`). |
-| **Menu do topo** | Lista de ligações do menu: **Nome**, **Ligação** e **Abrir noutro separador?**. Recomendado até cinco itens; as páginas com **Mostrar no menu** ligado entram depois. |
+| **Onde aparece o menu** | No topo e no rodapé, só no topo, só no rodapé ou em nenhum. O rodapé mantém sempre as ligações fixas (Início, Temas, Pesquisar, RSS, Editar). |
+| **Menu do site** | Lista de ligações do menu: **Nome**, **Ligação** e **Abrir noutro separador?**. Recomendado até cinco itens; as páginas com **Mostrar no menu** ligado entram depois. |
 
 ## Tema e aspeto
 
@@ -482,7 +485,7 @@ dessa lista o envio recebe 403.
 `/admin`, separador **Mensagens**, e não no `/admin/` diferentes. Se o aviso por email estiver ligado, procure também em
 `contacto@vascofire.eu.org` (e no correio não desejado).
 
-**O menu ficou com demasiados itens.** Reduza a lista **Menu do topo** ou desligue
+**O menu ficou com demasiados itens.** Reduza a lista **Menu do site** ou desligue
 **Mostrar no menu?** na página que já não precisa de destaque.
 
 **Um artigo novo não aparece na página inicial.** Verifique a **Data de

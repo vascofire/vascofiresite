@@ -1,42 +1,43 @@
 {%- assign s = site.data.settings -%}
 {%- assign t = site.data.theme -%}
 {%- assign ui = site.data.ui -%}
-{%- assign menu_urls = "|" -%}
-{%- for item in s.items -%}
-  {%- if item.siteurl -%}{%- assign menu_urls = menu_urls | append: item.siteurl | append: "|" -%}{%- endif -%}
-{%- endfor -%}
+{%- assign menu_location = s.menu_location | default: "header" -%}
+{%- assign menu_in_header = false -%}
+{%- if menu_location == "both" or menu_location == "header" -%}{%- assign menu_in_header = true -%}{%- endif -%}
+{%- assign brand_mode = s.brand_mode | default: "text" -%}
+{%- assign brand_image = "" -%}
+{%- if s.logo_svg and s.logo_svg != "" -%}
+  {%- assign brand_image = "svg" -%}
+{%- elsif s.logo and s.logo != "" -%}
+  {%- assign brand_image = "img" -%}
+{%- endif -%}
 
 <header class="nav nav--{{ t.navbar_layout | default: 'bar' }}{% if t.fixednavbar %} nav--fixed{% endif %}" data-nav-color="{{ t.navbar_color_mode | default: 'palette' }}">
   <div class="wrap nav__inner">
-    <a class="brand" href="{{ '/' | relative_url }}" aria-label="{{ s.title }}" data-preview-live>
-      {%- if s.logo_svg and s.logo_svg != "" -%}
+    <a class="brand{% if brand_mode == 'image' and brand_image != '' %} brand--image{% endif %}" href="{{ '/' | relative_url }}" aria-label="{{ s.title }}" data-preview-live>
+      {%- if brand_mode == "image" and brand_image == "svg" -%}
+        {%- include media.html svg=s.logo_svg wrapper_class="brand__logo brand__logo--title" alt=s.title -%}
+      {%- elsif brand_mode == "image" and brand_image == "img" -%}
+        {%- include media.html src=s.logo class="brand__logo brand__logo--title" alt=s.title -%}
+      {%- else -%}
+        {%- if brand_image == "svg" -%}
         {%- include media.html svg=s.logo_svg wrapper_class="brand__logo brand__logo--svg" decorative=true -%}
-      {%- elsif s.logo and s.logo != "" -%}
+        {%- elsif brand_image == "img" -%}
         {%- include media.html src=s.logo class="brand__logo" wrapper_class="brand__logo brand__logo--svg" width="34" height="34" decorative=true -%}
+        {%- endif -%}
+        <span class="brand__name">{{ s.title }}</span>
       {%- endif -%}
-      <span class="brand__name">{{ s.title }}</span>
     </a>
 
+    {%- if menu_in_header -%}
     <nav class="nav__menu" id="site-menu" aria-label="{{ ui.menu | default: 'Menu' }}">
       <a class="nav__link{% if page.url == '/' %} is-active{% endif %}" href="{{ '/' | relative_url }}" data-preview-live>{{ ui.home }}</a>
 
-      {%- for item in s.items -%}
-        {%- if item.name and item.siteurl -%}
-      <a class="nav__link{% if page.url contains item.siteurl %} is-active{% endif %}" href="{{ item.siteurl }}"{% if item.tab %} target="_blank" rel="noopener"{% endif %}>{{ item.name }}</a>
-        {%- endif -%}
-      {%- endfor -%}
-
-      {%- for p in site.pages -%}
-        {%- if p.show == true and p.title -%}
-          {%- assign page_key = "|" | append: p.url | append: "|" -%}
-          {%- unless menu_urls contains page_key -%}
-      <a class="nav__link{% if page.url == p.url %} is-active{% endif %}" href="{{ p.url | relative_url }}">{{ p.title }}</a>
-          {%- endunless -%}
-        {%- endif -%}
-      {%- endfor -%}
+      {%- include menu.html variant="header" -%}
 
       <a class="nav__link nav__link--muted" href="{{ '/search/' | relative_url }}">{% if ui.search %}{{ ui.search }}{% else %}Pesquisar{% endif %}</a>
     </nav>
+    {%- endif -%}
 
     <div class="nav__actions">
       {%- unless page.hide_theme_toggle -%}
@@ -47,9 +48,11 @@
       <a class="icon-btn" href="{{ '/admin/' | relative_url }}" target="_blank" rel="noopener" aria-label="{{ ui.edit | default: 'Editar' }}" title="{{ ui.edit | default: 'Editar' }}">
         <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path fill="currentColor" d="M4 17.2V20h2.8l8.3-8.3-2.8-2.8L4 17.2ZM19.7 7.3a1 1 0 0 0 0-1.4l-1.6-1.6a1 1 0 0 0-1.4 0l-1.3 1.3 2.8 2.8 1.5-1.1Z"/></svg>
       </a>
+      {%- if menu_in_header -%}
       <button class="icon-btn nav__toggle" type="button" data-nav-toggle aria-expanded="false" aria-controls="site-menu" aria-label="{{ ui.menu | default: 'Menu' }}">
         <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path fill="currentColor" d="M3 6h18v2H3V6Zm0 5h18v2H3v-2Zm0 5h18v2H3v-2Z"/></svg>
       </button>
+      {%- endif -%}
     </div>
   </div>
 </header>
