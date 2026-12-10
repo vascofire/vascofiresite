@@ -1,18 +1,14 @@
 title: Vascofire.eu.org
 tagline: Ideias, histórias e notas
 description: Um site pessoal com um gestor de conteúdos no navegador.
-# Analítica sem cookies: "cloudflare" usa o beacon do Cloudflare Web Analytics
-# (basta o token). "none" desliga tudo.
 analytics_provider: cloudflare
 analytics_token: ""
-# Endereço de embed do serviço da lista de emails (página /assinar/).
 newsletter_url: ""
 author: Vasco Bondo
 author_bio: Escrevo sobre aquilo que me interessa. Este texto pode ser alterado
   no gestor de conteúdos.
 author_image: /uploads/vasco-3.jpg
 footer_text: © 2026 Vasco Bondo. Todos os direitos reservados.
-# Ligações fixas do rodapé. Vazio, o site usa Início, Temas, Pesquisar, RSS e Editar.
 footer_links:
   - name: Início
     url: /
@@ -26,10 +22,10 @@ footer_links:
     url: /admin/
     tab: true
 brand_mode: text
-logo: /uploads/palanca.jpg
+logo: /uploads/vascofire-proposta-3-sem-fundo-svg.svg
 logo_svg: ""
 favicon: /uploads/favicon.ico
-header_feature_image: /uploads/pages.jpg
+header_feature_image: /uploads/vascofire-proposta-3-com-texto-4-svg.svg
 header_feature_svg: ""
 header_text: Histórias para ler devagar
 header_sub: Um blog simples, rápido e sem distrações.
