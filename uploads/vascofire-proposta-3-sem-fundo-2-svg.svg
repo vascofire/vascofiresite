@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 256 256">
+  <defs>
+    <style>
+      .cls-1{fill:none;stroke:#1d4ed8;stroke-width:26;stroke-linecap:round}
+      .cls-2{fill:none;stroke:#38bdf8;stroke-width:12;stroke-linecap:round;stroke-linejoin:round}
+      .cls-3{fill:none;stroke:#38bdf8;stroke-width:9;stroke-linecap:round;stroke-linejoin:round}
+      .cls-4{fill:#c8102e}
+      .cls-5{fill:#eab308}
+    </style>
+  </defs>
+  <title>Vascofire Proposta 3 Sem fundo-svg.svg</title>
+  <g id="Layer_1" data-name="Layer 1">
+    <path d="M220.185 205.792 C254.409 158.081 247.496 91.948 204.164 52.524 C160.832 13.1 95.058 13.1 51.726 52.524 C8.394 91.948 1.481 158.081 35.704 205.792" class="cls-1"/>
+    <path d="M52.939 223.438 C82.961 212.521 107.524 217.979 126.629 231.626 C145.733 217.979 170.297 212.521 200.318 223.438" class="cls-2"/>
+    <path d="M61.127 236.084 C87.055 227.896 108.889 231.99 126.629 242.907 C144.369 231.99 166.203 227.896 192.131 236.084" class="cls-3"/>
+    <path d="M126.629 46.037 C155.286 85.611 175.755 114.268 175.755 147.019 C175.755 174.312 153.921 193.416 126.629 193.416 C99.336 193.416 77.503 174.312 77.503 147.019 C77.503 114.268 97.972 85.611 126.629 46.037 Z" class="cls-4"/>
+    <circle cx="126.629" cy="151.113" r="17.74" class="cls-5"/>
+  </g>
+</svg>
