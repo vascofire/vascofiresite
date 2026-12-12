@@ -93,7 +93,7 @@
     navbar_shadow: 'default',
     navbar_shadow_color: '',
     fixednavbar: true,
-    hero_style: 'auto',
+    hero_style: 'template',
     card_style: 'soft',
     footer_style: 'simple',
     footer_bg: '',
@@ -143,7 +143,7 @@
     {
       id: 'header',
       title: 'Cabeçalho e cartões',
-      description: 'Estrutura do hero e dos cartões. A altura do cabeçalho está em Definições › Geral.',
+      description: 'O «Padrão do template» desenha o cabeçalho do template escolhido. As outras opções usam um cabeçalho comum. A altura do cabeçalho está em Definições › Geral.',
       start: 'hero_style'
     },
     {

@@ -4,11 +4,7 @@ layout: default
 {%- assign t = site.data.theme -%}
 {%- assign s = site.data.settings -%}
 
-{%- if t.template == "mosaico" -%}
-  {%- include home/mosaico-hero.html -%}
-{%- else -%}
-  {%- include hero.html -%}
-{%- endif -%}
+{%- include hero.html -%}
 
 <main id="main" class="wrap listing">
   {%- case t.template -%}

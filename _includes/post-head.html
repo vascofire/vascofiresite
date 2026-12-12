@@ -1,0 +1,101 @@
+{%- comment -%}
+  Cabeçalho do artigo, adaptado ao template escolhido.
+
+  O conteúdo é sempre o mesmo — temas, título, subtítulo, autor, data e
+  tempo de leitura. O que muda é a disposição:
+    · marginal  — data grande à margem (Journal, Timeline, Portfolio)
+    · record    — ficha técnica ao lado (Studio)
+    · standard  — linha de autor e data (restantes templates)
+
+  Recebe `post` (a página), `authors` (lista preparada no layout) e
+  `author_names` (nomes já ligados por «e»).
+{%- endcomment -%}
+
+{%- assign t = site.data.theme -%}
+{%- assign s = site.data.settings -%}
+{%- assign ui = site.data.ui -%}
+{%- assign key = t.template | default: "aurora" -%}
+{%- assign item = include.post -%}
+{%- assign post_authors = include.authors -%}
+{%- assign author_names = include.author_names -%}
+
+{%- assign variant = "standard" -%}
+{%- if key == "journal" or key == "timeline" or key == "portfolio" -%}
+  {%- assign variant = "marginal" -%}
+{%- elsif key == "studio" -%}
+  {%- assign variant = "record" -%}
+{%- endif -%}
+
+<header class="post__head post__head--{{ key }} post__head--{{ variant }} wrap">
+  {%- if variant == "marginal" -%}
+  <div class="post__marginal" aria-hidden="true">
+    <span class="post__marginal-day">{{ item.date | date: "%d" }}</span>
+    <span class="post__marginal-rest">{{ item.date | date: "%m.%Y" }}</span>
+  </div>
+  {%- endif -%}
+
+  <div class="post__headmain">
+    {%- if t.show_tags and item.tags.size > 0 -%}
+    <div class="post__kicker">
+      <div class="post__tags" data-tag-item>
+        {%- for tag in item.tags -%}
+        {%- assign tag_slug = tag | slugify -%}
+        <a class="post__tag" href="{{ '/tags/' | append: tag_slug | append: '/' | relative_url }}">{{ tag }}</a>
+        {%- endfor -%}
+      </div>
+    </div>
+    {%- endif -%}
+
+    <h1 class="post__title">{{ item.title }}</h1>
+
+    {%- if item.subtitle and item.subtitle != "" -%}
+    <p class="post__sub">{{ item.subtitle }}</p>
+    {%- endif -%}
+
+    {%- if variant == "record" -%}
+    <dl class="post__record">
+      <div class="post__record-row">
+        <dt>{{ ui.published }}</dt>
+        <dd><time datetime="{{ item.date | date_to_xmlschema }}">{% include date.html date=item.date %}</time></dd>
+      </div>
+      {%- if author_names and author_names != "" -%}
+      <div class="post__record-row" data-author-info{% unless t.show_author %} hidden{% endunless %}>
+        <dt>{{ ui.written_by }}</dt>
+        <dd>{{ author_names }}</dd>
+      </div>
+      {%- endif -%}
+      <div class="post__record-row" data-reading-time{% unless t.show_reading_time %} hidden{% endunless %}>
+        <dt>Tempo</dt>
+        <dd>{% include reading-time.html content=item.content %} {{ ui.read_time }}</dd>
+      </div>
+    </dl>
+    {%- else -%}
+    <div class="post__meta-row">
+      {%- if t.show_author and post_authors.size > 0 -%}
+      <div class="post-byline" data-author-info>
+        <span class="post-byline__avatars" aria-hidden="true">
+          {%- for a in post_authors limit: 3 -%}
+            {%- assign a_name = a.name | default: a -%}
+            {%- assign a_image = a.image | default: "" -%}
+            {%- if a_image == "" and a_name == s.author -%}{%- assign a_image = s.author_image -%}{%- endif -%}
+            {%- assign a_words = a_name | split: " " -%}
+            {%- assign a_initials = a_words.first | slice: 0 -%}
+            {%- if a_words.size > 1 -%}
+              {%- assign a_last = a_words.last | slice: 0 -%}
+              {%- assign a_initials = a_initials | append: a_last -%}
+            {%- endif -%}
+            {%- if a_image != "" -%}
+            <img class="author-avatar" src="{{ a_image | relative_url }}" alt="" width="28" height="28" loading="lazy">
+            {%- else -%}
+            <span class="author-avatar author-avatar--initials">{{ a_initials }}</span>
+            {%- endif -%}
+          {%- endfor -%}
+        </span>
+        <span class="post-byline__text">{{ ui.by }} {{ author_names }}</span>
+      </div>
+      {%- endif -%}
+      {%- include post_info.html post=item -%}
+    </div>
+    {%- endif -%}
+  </div>
+</header>

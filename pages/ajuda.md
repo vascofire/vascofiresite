@@ -394,7 +394,7 @@ destaque personalizada**, que a Personalizar substitui.
 | **Sombra da barra** | Padrão, sem sombra, suave, média ou forte. Só se aplica à barra flutuante; os campos aparecem quando esse tipo está escolhido. |
 | **Cor da sombra** | Opcional; vazio usa preto. Só se aplica à barra flutuante. |
 | **Fixe a navegação no topo?** | Se ligado, o menu acompanha a leitura. |
-| **Cabeçalho inicial** | Automático, Com imagem, Só texto ou Sem cabeçalho. |
+| **Cabeçalho inicial** | Padrão do template, Com imagem, Dividido, Centrado, Minimal, Só texto ou Sem cabeçalho. O «Padrão do template» usa o cabeçalho desenhado para o template escolhido. |
 | **Estilo dos cartões** | Suave (sombra), Plano ou Com contorno. |
 | **Estilo do rodapé** | Simples (três colunas), Centrado, Minimal (só marca e copyright) ou Destaque (nome grande, menu por baixo). |
 | **Cor de fundo do rodapé** | Opcional; vazio mantém o fundo do template. |

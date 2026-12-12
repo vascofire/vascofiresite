@@ -108,6 +108,13 @@ Escolha-se em **CMS → Definições → Tema e aspeto → Template**, ou em
 | `atlas` | Revista de conhecimento: manchete, índice de áreas e leitura em fio | Publicações multi-temática, ciência, ensino |
 | `mosaico` | Revista em blocos: artigo em destaque, temas com ícones e grelha de leitura | Publicações multi-temática, educação, cultura |
 
+O cabeçalho da página inicial e o cabeçalho do artigo seguem o template
+escolhido, sem passos extra: `_includes/hero-template.html` e
+`_includes/post-head.html`, desenhados em `styles/templates/heroes.css` e
+`styles/templates/posts.css`. O artigo muda de abertura (data à margem,
+ficha técnica, título largo ou centrado); o corpo, o índice, as partilhas,
+os autores e os comentários são iguais em todos os templates.
+
 Cada template tem o seu CSS em `styles/templates/` e partilha os mesmos
 componentes (`styles/theme.css`), pelo que melhorias num sítio aplicam-se a
 todos.
@@ -172,7 +179,7 @@ no sitemap. A caixa só aparece quando a série tem dois ou mais artigos.
 | `radius` | `sharp`, `soft`, `round` ou qualquer valor CSS | Cantos dos cartões e imagens |
 | `width` | `narrow`, `normal`, `wide` ou qualquer largura CSS | Largura máxima do conteúdo |
 | `font_body` / `font_headings` | ver `_data/fonts.yml` | Tipografia (Google Fonts) |
-| `hero_style` | `auto`, `image`, `split`, `centered`, `minimal`, `plain`, `none` | Cabeçalho da página inicial |
+| `hero_style` | `template`, `image`, `split`, `centered`, `minimal`, `plain`, `none` | Cabeçalho da página inicial. `template` usa o cabeçalho próprio do template; `auto` continua aceite e cai em `template` |
 | `card_style` | `soft`, `flat`, `bordered` | Aspeto dos cartões |
 | `navbar_layout` | `bar`, `floating`, `minimal`, `pill` | Desenho da barra de navegação |
 | `footer_style` | `simple`, `centered`, `minimal`, `statement` | Disposição do rodapé |

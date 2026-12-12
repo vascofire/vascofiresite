@@ -28,49 +28,8 @@ layout: default
   {%- endif -%}
 {%- endfor -%}
 
-<article class="post">
-  <header class="post__head wrap">
-    {%- if t.show_tags and page.tags.size > 0 -%}
-    <div class="post__kicker">
-      <div class="post__tags" data-tag-item>
-        {%- for tag in page.tags -%}
-        {%- assign tag_slug = tag | slugify -%}
-        <a class="post__tag" href="{{ '/tags/' | append: tag_slug | append: '/' | relative_url }}">{{ tag }}</a>
-        {%- endfor -%}
-      </div>
-    </div>
-    {%- endif -%}
-    <h1 class="post__title">{{ page.title }}</h1>
-    {%- if page.subtitle and page.subtitle != "" -%}
-    <p class="post__sub">{{ page.subtitle }}</p>
-    {%- endif -%}
-    <div class="post__meta-row">
-      {%- if t.show_author and post_authors.size > 0 -%}
-      <div class="post-byline" data-author-info>
-        <span class="post-byline__avatars" aria-hidden="true">
-          {%- for a in post_authors limit: 3 -%}
-            {%- assign a_name = a.name | default: a -%}
-            {%- assign a_image = a.image | default: "" -%}
-            {%- if a_image == "" and a_name == s.author -%}{%- assign a_image = s.author_image -%}{%- endif -%}
-            {%- assign a_words = a_name | split: " " -%}
-            {%- assign a_initials = a_words.first | slice: 0 -%}
-            {%- if a_words.size > 1 -%}
-              {%- assign a_last = a_words.last | slice: 0 -%}
-              {%- assign a_initials = a_initials | append: a_last -%}
-            {%- endif -%}
-            {%- if a_image != "" -%}
-            <img class="author-avatar" src="{{ a_image | relative_url }}" alt="" width="28" height="28" loading="lazy">
-            {%- else -%}
-            <span class="author-avatar author-avatar--initials">{{ a_initials }}</span>
-            {%- endif -%}
-          {%- endfor -%}
-        </span>
-        <span class="post-byline__text">{{ ui.by }} {{ author_names }}</span>
-      </div>
-      {%- endif -%}
-      {%- include post_info.html post=page -%}
-    </div>
-  </header>
+<article class="post post--tpl post--tpl-{{ t.template | default: 'aurora' }}">
+  {%- include post-head.html post=page authors=post_authors author_names=author_names -%}
 
   {%- assign hero_alt = page.caption | default: page.title -%}
   {%- if page.image_svg and page.image_svg != "" -%}

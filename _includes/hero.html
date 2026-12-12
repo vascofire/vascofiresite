@@ -2,6 +2,21 @@
 {%- assign s = site.data.settings -%}
 {%- assign ui = site.data.ui -%}
 
+{%- assign hero_mode = t.hero_style | default: "template" -%}
+
+{%- comment -%}
+  «Padrão do template»: cada template desenha o seu próprio cabeçalho.
+  O valor antigo «auto» continua a cair aqui, para não quebrar sites já
+  configurados. As restantes opções usam o cabeçalho comum, abaixo.
+{%- endcomment -%}
+{%- if hero_mode == "template" or hero_mode == "auto" -%}
+  {%- if t.template == "mosaico" -%}
+    {%- include home/mosaico-hero.html -%}
+  {%- else -%}
+    {%- include hero-template.html -%}
+  {%- endif -%}
+{%- else -%}
+
 {%- assign has_svg = false -%}
 {%- if s.header_feature_svg and s.header_feature_svg != "" -%}{%- assign has_svg = true -%}{%- endif -%}
 {%- if s.header_feature_image and s.header_feature_image contains "<svg" -%}{%- assign has_svg = true -%}{%- endif -%}
@@ -12,7 +27,6 @@
 {%- assign has_media = false -%}
 {%- if has_svg or has_image -%}{%- assign has_media = true -%}{%- endif -%}
 
-{%- assign hero_mode = t.hero_style | default: "auto" -%}
 {%- assign hero_class = "hero--plain" -%}
 {%- assign overlay_text = false -%}
 
@@ -37,15 +51,8 @@
     {%- endif -%}
   {%- when "minimal" -%}
     {%- assign hero_class = "hero--minimal" -%}
-  {%- when "plain" -%}
-    {%- assign hero_class = "hero--plain" -%}
   {%- else -%}
-    {%- if has_media -%}
-      {%- assign hero_class = "hero--image" -%}
-      {%- assign overlay_text = true -%}
-    {%- else -%}
-      {%- assign hero_class = "hero--plain" -%}
-    {%- endif -%}
+    {%- assign hero_class = "hero--plain" -%}
 {%- endcase -%}
 
 {%- assign show_hero = true -%}
@@ -77,4 +84,6 @@
     {%- endif -%}
   </div>
 </section>
+{%- endif -%}
+
 {%- endif -%}

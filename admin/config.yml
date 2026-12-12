@@ -669,7 +669,7 @@ collections:
             widget: "select"
             options:
               [
-                { label: "Automático (imagem/SVG se existir)", value: "auto" },
+                { label: "Padrão do template", value: "template" },
                 { label: "Capa com imagem ou SVG de fundo", value: "image" },
                 { label: "Dividido (texto + imagem/SVG ao lado)", value: "split" },
                 { label: "Centrado", value: "centered" },
@@ -677,8 +677,8 @@ collections:
                 { label: "Só texto (alinhado à esquerda)", value: "plain" },
                 { label: "Sem cabeçalho", value: "none" },
               ]
-            default: "auto"
-            hint: "Muda a estrutura do cabeçalho inicial em todos os templates."
+            default: "template"
+            hint: "«Padrão do template» usa o cabeçalho desenhado para o template escolhido. As outras opções substituem-no por um cabeçalho comum. O texto, o subtítulo, a imagem e o botão vêm de Definições › Cabeçalho."
           - label: "Estilo dos cartões"
             name: "card_style"
             widget: "select"

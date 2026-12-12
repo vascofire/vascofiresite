@@ -499,7 +499,7 @@
 
   /* -------------------------------------------------------- cabeçalho */
 
-  var HERO_MODES = ['hero--image', 'hero--split', 'hero--centered', 'hero--minimal', 'hero--plain', 'hero--none']
+  var HERO_MODES = ['hero--tpl', 'hero--image', 'hero--split', 'hero--centered', 'hero--minimal', 'hero--plain', 'hero--none']
 
   function applyHero(key) {
     snapshot()
@@ -507,7 +507,7 @@
     var hero = site.hero
     var section = hero.element
 
-    if (!key) {
+    if (!key || key === 'template' || key === 'auto') {
       section.style.display = hero.display
       section.className = hero.classes
       if (hero.inner) hero.inner.style.color = hero.color

@@ -28,7 +28,7 @@ navbar_radius: default
 navbar_shadow: default
 navbar_shadow_color: ""
 fixednavbar: true
-hero_style: auto
+hero_style: template
 card_style: soft
 footer_style: simple
 footer_bg: ""

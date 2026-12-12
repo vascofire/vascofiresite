@@ -1,0 +1,180 @@
+/* =========================================================
+   ARTIGO DO TEMPLATE — cada template abre o artigo à sua maneira.
+
+   O Markup vem de _includes/post-head.html. Aqui ficam a base e o
+   desenho próprio de cada template para o cabeçalho do artigo:
+   data à margem, ficha técnica, título largo, moldura, etc.
+   O corpo do artigo, o índice, as partilhas, os autores e os
+   comentários continuam iguais em todos os templates.
+   ========================================================= */
+
+/* ---------- Base ---------- */
+.post--tpl .post__head { padding-top: clamp(2.25rem, 5vw, 4rem); }
+.post--tpl .post__headmain { min-width: 0; }
+.post__marginal {
+  display: flex;
+  flex-direction: column;
+  gap: 0.1rem;
+  color: var(--accent);
+  font-family: var(--font-head);
+  font-variant-numeric: tabular-nums;
+  line-height: 1;
+}
+.post__marginal-day { font-size: clamp(2rem, 1.5rem + 1.6vw, 3rem); font-weight: 650; letter-spacing: -0.04em; }
+.post__marginal-rest { color: var(--muted); font-size: 0.78rem; letter-spacing: 0.08em; }
+.post__record { margin: 0; padding: 0; }
+.post__record-row {
+  display: grid;
+  grid-template-columns: 6rem minmax(0, 1fr);
+  gap: 1rem;
+  padding-block: 0.6rem;
+  border-bottom: 1px solid var(--border);
+}
+.post__record-row:first-child { border-top: 1px solid var(--border); }
+.post__record-row dt {
+  color: var(--muted);
+  font-size: 0.7rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+.post__record-row dd { margin: 0; color: var(--text); font-size: 0.88rem; }
+.post__record-row[hidden] { display: none; }
+
+/* ---------- Aurora ---------- */
+.post--tpl-aurora .post__head { padding-top: clamp(2.75rem, 6vw, 4.5rem); }
+.post--tpl-aurora .post__title { max-width: 22ch; }
+.post--tpl-aurora .post__kicker { margin-bottom: 1.35rem; }
+.post--tpl-aurora .post__kicker,
+.post--tpl-aurora .post__tags,
+.post--tpl-aurora .post__sub { margin-inline: auto; }
+.post--tpl-aurora .post__tags { justify-content: center; }
+
+/* ---------- Magazine ---------- */
+.post--tpl-magazine .post__head {
+  padding-top: clamp(1.5rem, 3vw, 2.25rem);
+  border-top: 4px solid var(--text);
+}
+.post--tpl-magazine .post__title { max-width: 24ch; }
+.post--tpl-magazine .post__sub { max-width: 58ch; }
+.post--tpl-magazine .post__meta-row { justify-content: space-between; border-top-color: var(--text); }
+
+/* ---------- Portfolio ---------- */
+.post--tpl-portfolio .post__head {
+  display: grid;
+  grid-template-columns: 7rem minmax(0, 1fr);
+  gap: clamp(1rem, 3vw, 2.5rem);
+  align-items: start;
+}
+.post--tpl-portfolio .post__head { text-align: left; }
+.post--tpl-portfolio .post__title { font-size: clamp(2.5rem, 1.8rem + 3.2vw, 4.4rem); max-width: 17ch; }
+.post--tpl-portfolio .post__sub { max-width: 46ch; }
+
+/* ---------- Studio ---------- */
+.post--tpl-studio .post__head { padding-top: 1.5rem; border-top: 2px solid var(--text); }
+.post--tpl-studio .post__title { max-width: 24ch; }
+.post--tpl-studio .post__record {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  margin-top: 1.75rem;
+  border-top: 1px solid var(--border);
+}
+.post--tpl-studio .post__record-row {
+  grid-template-columns: 7rem minmax(0, 1fr);
+  padding: 0.85rem clamp(0.75rem, 2vw, 1.5rem) 0.85rem 0;
+  border-bottom: 0;
+  border-right: 1px solid var(--border);
+}
+.post--tpl-studio .post__record-row:last-child { border-right: 0; }
+
+/* ---------- Journal ---------- */
+.post--tpl-journal .post__head { text-align: center; }
+.post--tpl-journal .post__marginal {
+  flex-direction: row;
+  justify-content: center;
+  align-items: baseline;
+  gap: 0.5rem;
+  margin-bottom: 1.1rem;
+  font-family: var(--font-body);
+  color: var(--muted);
+  font-size: 0.76rem;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+}
+.post--tpl-journal .post__marginal-day { font-size: 0.76rem; font-weight: 600; letter-spacing: 0.18em; }
+.post--tpl-journal .post__title { max-width: 24ch; margin-inline: auto; }
+.post--tpl-journal .post__sub { margin-inline: auto; }
+.post--tpl-journal .post__kicker,
+.post--tpl-journal .post__tags,
+.post--tpl-journal .post__meta-row { justify-content: center; }
+
+/* ---------- Split ---------- */
+.post--tpl-split .post__head { padding-left: clamp(1rem, 3vw, 2rem); border-left: 3px solid var(--accent); }
+.post--tpl-split .post__title { max-width: 20ch; }
+
+/* ---------- Grid ---------- */
+.post--tpl-grid .post__head {
+  width: min(100% - 2.5rem, var(--measure-hero));
+  padding: clamp(1.5rem, 4vw, 2.5rem);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--surface);
+}
+.post--tpl-grid .post__title { max-width: 24ch; }
+
+/* ---------- Gallery ---------- */
+.post--tpl-gallery .post__head { text-align: center; }
+.post--tpl-gallery .post__title { max-width: 26ch; margin-inline: auto; }
+.post--tpl-gallery .post__sub { margin-inline: auto; }
+.post--tpl-gallery .post__kicker,
+.post--tpl-gallery .post__tags,
+.post--tpl-gallery .post__meta-row { justify-content: center; }
+
+/* ---------- Minimal ---------- */
+.post--tpl-minimal .post__head { padding-top: clamp(3rem, 7vw, 5rem); }
+.post--tpl-minimal .post__title { max-width: 24ch; }
+.post--tpl-minimal .post__kicker { margin-bottom: 1.5rem; }
+
+/* ---------- Timeline ---------- */
+.post--tpl-timeline .post__head {
+  display: grid;
+  grid-template-columns: 7rem minmax(0, 1fr);
+  gap: clamp(1rem, 3vw, 2.5rem);
+  align-items: start;
+}
+.post--tpl-timeline .post__marginal-day { color: var(--accent); }
+.post--tpl-timeline .post__title { max-width: 22ch; }
+
+/* ---------- Atlas ---------- */
+.post--tpl-atlas .post__head {
+  padding-top: 1.25rem;
+  border-top: 1px solid var(--atlas-line, var(--border));
+}
+.post--tpl-atlas .post__title { max-width: 26ch; }
+
+/* ---------- Mosaico ---------- */
+.post--tpl-mosaico .post__head { padding-top: clamp(2rem, 4vw, 3rem); }
+.post--tpl-mosaico .post__title { max-width: 22ch; }
+.post--tpl-mosaico .post__title::after {
+  content: "";
+  display: block;
+  width: clamp(72px, 18%, 140px);
+  height: 5px;
+  margin-top: 1.1rem;
+  border-radius: 999px;
+  background: linear-gradient(90deg, var(--accent) 0%, var(--accent-2) 100%);
+}
+.post--tpl-mosaico .post__kicker { margin-bottom: 1.25rem; }
+
+/* ---------- Ecrãs pequenos ---------- */
+@media (max-width: 760px) {
+  .post--tpl-portfolio .post__head,
+  .post--tpl-timeline .post__head { grid-template-columns: minmax(0, 1fr); gap: 0.9rem; }
+  .post--tpl-portfolio .post__marginal,
+  .post--tpl-timeline .post__marginal { flex-direction: row; align-items: baseline; gap: 0.5rem; }
+  .post--tpl-portfolio .post__marginal-day,
+  .post--tpl-timeline .post__marginal-day { font-size: 1.6rem; }
+  .post--tpl-studio .post__record { grid-template-columns: minmax(0, 1fr); }
+  .post--tpl-studio .post__record-row { border-right: 0; border-bottom: 1px solid var(--border); }
+  .post--tpl-grid .post__head { width: min(100% - 1.5rem, var(--measure-hero)); }
+  .post--tpl-split .post__head { border-left-width: 2px; }
+}
