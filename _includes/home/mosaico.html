@@ -1,0 +1,149 @@
+{%- assign t = site.data.theme -%}
+{%- assign s = site.data.settings -%}
+{%- assign ui = site.data.ui -%}
+{%- assign posts = paginator.posts | default: site.posts -%}
+
+{%- if posts.size == 0 -%}
+  <p class="empty">{{ ui.empty }}</p>
+{%- else -%}
+
+  {%- assign post_tags = site.posts | map: "tags" | join: "," | split: "," -%}
+  {%- assign area_tags = post_tags | where_exp: "tag", "tag != ''" | uniq | sort -%}
+
+  {%- comment -%} Temas com contagem, cada um com um ícone SVG que herda a cor do cartão. {%- endcomment -%}
+  {%- if area_tags.size > 0 -%}
+  <section class="mosaic-areas" id="temas" aria-labelledby="mosaic-areas-title">
+    <div class="mosaic-areas__head">
+      <p class="mosaic-areas__kicker">{{ ui.tags }}</p>
+      <h2 class="mosaic-areas__title" id="mosaic-areas-title">{{ ui.areas }}</h2>
+      <p class="mosaic-areas__hint">{{ ui.areas_hint }}</p>
+    </div>
+    <div class="mosaic-areas__grid">
+      {%- for tag in area_tags limit: 6 -%}
+        {%- assign tag_posts = site.posts | where_exp: "p", "p.tags contains tag" -%}
+        {%- assign tag_slug = tag | slugify -%}
+      <a class="mosaic-area" href="{{ '/tags/' | append: tag_slug | append: '/' | relative_url }}">
+        <span class="mosaic-area__icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            {%- case forloop.index -%}
+              {%- when 1 -%}
+            <path d="M22 10v6M2 10l10-5 10 5-10 5z"/><path d="M6 12v5c3 3 9 3 12 0v-5"/>
+              {%- when 2 -%}
+            <polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/>
+              {%- when 3 -%}
+            <path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/>
+              {%- when 4 -%}
+            <path d="M10 2v7.31"/><path d="M14 9.3V2"/><path d="M8.5 2h7"/><path d="M14 9.3a6.5 6.5 0 1 1-4 0"/>
+              {%- when 5 -%}
+            <line x1="12" y1="20" x2="12" y2="10"/><line x1="18" y1="20" x2="18" y2="4"/><line x1="6" y1="20" x2="6" y2="16"/>
+              {%- else -%}
+            <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/>
+            {%- endcase -%}
+          </svg>
+        </span>
+        <span class="mosaic-area__name">{{ tag }}</span>
+        <span class="mosaic-area__count">{{ tag_posts.size }} {% if tag_posts.size == 1 %}artigo{% else %}artigos{% endif %}</span>
+        <span class="mosaic-area__arrow" aria-hidden="true">↗</span>
+      </a>
+      {%- endfor -%}
+    </div>
+    <p class="mosaic-areas__all"><a class="section-head__link" href="{{ '/tags/' | relative_url }}">{{ ui.all_tags }}</a></p>
+  </section>
+  {%- endif -%}
+
+  <section class="mosaic-featured" id="artigos" aria-labelledby="mosaic-featured-title">
+    <div class="mosaic-featured__head">
+      <p class="mosaic-featured__kicker">{{ ui.featured }}</p>
+      <h2 class="mosaic-featured__title" id="mosaic-featured-title">{{ ui.latest }}</h2>
+    </div>
+
+    <div class="mosaic-grid">
+      {%- comment -%} O primeiro artigo já aparece no cabeçalho. {%- endcomment -%}
+      {%- for post in posts offset: 1 -%}
+        {%- assign cover_variant = forloop.index0 | modulo: 3 -%}
+        {%- assign post_author = post.authors.first.name | default: post.author -%}
+        {%- if post_author == nil or post_author == "" -%}{%- assign post_author = s.author -%}{%- endif -%}
+        {%- assign author_words = post_author | split: " " -%}
+        {%- assign initials = author_words.first | slice: 0 -%}
+        {%- if author_words.size > 1 -%}
+          {%- assign last_init = author_words.last | slice: 0 -%}
+          {%- assign initials = initials | append: last_init -%}
+        {%- endif -%}
+        {%- assign post_alt = post.caption | default: post.title -%}
+      <article class="mosaic-card">
+        <a class="mosaic-card__cover" href="{{ post.url | relative_url }}" tabindex="-1" aria-hidden="true">
+          {%- if post.image_svg and post.image_svg != "" -%}
+            {%- include media.html svg=post.image_svg src=post.image alt=post_alt loading="lazy" width="800" height="450" -%}
+          {%- elsif post.image and post.image != "" -%}
+            {%- include media.html src=post.image alt=post_alt loading="lazy" width="800" height="450" -%}
+          {%- else -%}
+          <svg viewBox="0 0 400 200" preserveAspectRatio="xMidYMid slice" focusable="false">
+            {%- case cover_variant -%}
+              {%- when 1 -%}
+            <rect width="400" height="200" fill="var(--text)"/>
+            <path d="M0 150 Q 100 100 200 130 T 400 120 L 400 200 L 0 200 Z" fill="var(--accent)" fill-opacity="0.9"/>
+            <path d="M0 170 Q 100 140 200 160 T 400 150 L 400 200 L 0 200 Z" fill="var(--accent-2)" fill-opacity="0.8"/>
+            <circle cx="80" cy="50" r="25" fill="var(--accent-2)"/>
+            <circle cx="340" cy="40" r="8" fill="var(--accent)"/>
+            <circle cx="300" cy="70" r="5" fill="var(--bg)"/>
+              {%- when 2 -%}
+            <rect width="400" height="200" fill="var(--accent-2)"/>
+            <rect x="50" y="40" width="100" height="130" rx="4" fill="var(--bg)"/>
+            <rect x="60" y="55" width="80" height="3" fill="var(--text)"/>
+            <rect x="60" y="65" width="60" height="3" fill="var(--text)" opacity="0.55"/>
+            <rect x="60" y="75" width="70" height="3" fill="var(--text)" opacity="0.55"/>
+            <rect x="60" y="95" width="80" height="3" fill="var(--accent)"/>
+            <rect x="60" y="105" width="50" height="3" fill="var(--text)" opacity="0.55"/>
+            <rect x="180" y="60" width="100" height="130" rx="4" fill="var(--bg)" transform="rotate(8 230 125)"/>
+            <rect x="280" y="50" width="90" height="120" rx="4" fill="var(--text)" transform="rotate(-5 325 110)"/>
+              {%- else -%}
+            <rect width="400" height="200" fill="var(--surface-2)"/>
+            <circle cx="320" cy="60" r="80" fill="var(--accent)" fill-opacity="0.85"/>
+            <circle cx="100" cy="150" r="60" fill="var(--accent-2)" fill-opacity="0.9"/>
+            <rect x="150" y="80" width="120" height="80" rx="8" fill="var(--text)"/>
+            <path d="M180 105l-14 15 14 15M240 105l14 15-14 15" stroke="var(--bg)" stroke-width="4" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+            {%- endcase -%}
+          </svg>
+          {%- endif -%}
+        </a>
+
+        <div class="mosaic-card__body">
+          <p class="mosaic-card__kicker">
+            {%- if post.tags.size > 0 -%}
+            <span class="mosaic-card__tag" data-tag-item{% unless t.show_tags %} hidden{% endunless %}>{{ post.tags | first }}</span>
+            {%- endif -%}
+            <span class="mosaic-card__time" data-reading-time{% unless t.show_reading_time %} hidden{% endunless %}>{% include reading-time.html content=post.content %} {{ ui.read_time }}</span>
+          </p>
+
+          <h3 class="mosaic-card__title"><a href="{{ post.url | relative_url }}">{{ post.title }}</a></h3>
+          <p class="mosaic-card__excerpt">{{ post.excerpt | strip_html | normalize_whitespace | truncatewords: 22 }}</p>
+
+          <div class="mosaic-card__author">
+            <span class="mosaic-card__avatar" aria-hidden="true">{{ initials }}</span>
+            <span class="mosaic-card__author-text">
+              <span class="mosaic-card__author-name" data-author-info{% unless t.show_author %} hidden{% endunless %}>{{ post_author }}</span>
+              <span class="mosaic-card__date"><time datetime="{{ post.date | date_to_xmlschema }}">{% include date.html date=post.date %}</time></span>
+            </span>
+          </div>
+        </div>
+      </article>
+      {%- endfor -%}
+    </div>
+  </section>
+
+  <section class="mosaic-news" aria-label="{{ ui.subscribe_title }}">
+    <svg class="mosaic-news__bg" viewBox="0 0 1200 400" preserveAspectRatio="xMidYMid slice" aria-hidden="true" focusable="false">
+      <defs>
+        <pattern id="mosaic-dots" x="0" y="0" width="40" height="40" patternUnits="userSpaceOnUse">
+          <circle cx="2" cy="2" r="1.5" fill="var(--accent)"/>
+        </pattern>
+      </defs>
+      <rect width="1200" height="400" fill="url(#mosaic-dots)"/>
+      <circle cx="100" cy="100" r="150" fill="var(--accent)" fill-opacity="0.16"/>
+      <circle cx="1100" cy="300" r="200" fill="var(--accent-2)" fill-opacity="0.14"/>
+    </svg>
+    <div class="mosaic-news__inner">
+      {%- include subscribe.html -%}
+    </div>
+  </section>
+{%- endif -%}

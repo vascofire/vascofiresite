@@ -273,6 +273,12 @@
       label: 'Atlas',
       description: 'Revista de conhecimento: manchete, índice de áreas e leitura em fio.',
       layout: 'atlas'
+    },
+    {
+      value: 'mosaico',
+      label: 'Mosaico',
+      description: 'Revista em blocos: artigo em destaque, temas com ícones e grelha de leitura.',
+      layout: 'mosaico'
     }
   ];
 

@@ -1,0 +1,661 @@
+/* =========================================================
+   MOSAICO — revista de conhecimento em blocos: cartão de
+   destaque, temas com ícones e uma grelha de leitura.
+   Todas as cores — incluindo as manchas, linhas, pontos e
+   ícones dos SVGs — vêm dos tokens da paleta (--accent,
+   --accent-2, --surface, --text), pelo que qualquer paleta
+   e qualquer modo claro/escuro mudam o desenho por inteiro.
+   ========================================================= */
+
+.tpl-mosaico {
+  --mosaic-line: color-mix(in srgb, var(--text) 13%, transparent);
+}
+
+.tpl-mosaico .listing {
+  padding-top: clamp(2rem, 5vw, 3.5rem);
+  padding-bottom: 1rem;
+}
+
+/* ---------- Cabeçalho ---------- */
+.tpl-mosaico .mosaic-hero {
+  position: relative;
+  overflow: hidden;
+  padding-block: clamp(2.5rem, 7vw, 6rem);
+  background:
+    linear-gradient(180deg, var(--surface) 0%, var(--bg) 72%);
+  border-bottom: 1px solid var(--mosaic-line);
+}
+
+.tpl-mosaico .mosaic-hero__bg {
+  position: absolute;
+  top: 0;
+  right: -8%;
+  width: min(60%, 820px);
+  height: 100%;
+  z-index: 0;
+  pointer-events: none;
+}
+
+.tpl-mosaico .mosaic-hero__inner {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.25fr);
+  gap: clamp(2rem, 5vw, 4rem);
+  align-items: center;
+}
+
+.tpl-mosaico .mosaic-hero__copy {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+}
+
+.tpl-mosaico .mosaic-hero__badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.55rem;
+  margin-bottom: 1.5rem;
+  padding: 0.45rem 1rem;
+  border: 1px solid var(--mosaic-line);
+  border-radius: 999px;
+  background: var(--bg);
+  box-shadow: 0 6px 18px -12px color-mix(in srgb, var(--text) 55%, transparent);
+  color: var(--muted);
+  font-size: 0.84rem;
+  font-weight: 500;
+}
+
+.tpl-mosaico .mosaic-hero__dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 999px;
+  background: var(--accent);
+  animation: mosaic-pulse 2.4s ease-in-out infinite;
+}
+
+@keyframes mosaic-pulse {
+  0%, 100% { transform: scale(1); opacity: 1; }
+  50% { transform: scale(1.35); opacity: 0.65; }
+}
+
+.tpl-mosaico .mosaic-hero__title {
+  font-size: clamp(2.4rem, 1.7rem + 3.4vw, 4.4rem);
+  line-height: 1.03;
+  letter-spacing: -0.035em;
+  max-width: 16ch;
+  text-wrap: balance;
+}
+
+/* Sublinhado da paleta: primeiro --accent, depois --accent-2. */
+.tpl-mosaico .mosaic-hero__title::after {
+  content: "";
+  display: block;
+  width: clamp(72px, 18%, 140px);
+  height: 5px;
+  margin-top: 1.15rem;
+  border-radius: 999px;
+  background: linear-gradient(90deg, var(--accent) 0%, var(--accent-2) 100%);
+}
+
+.tpl-mosaico .mosaic-hero__sub {
+  max-width: 44ch;
+  margin-top: 1.4rem;
+  color: var(--muted);
+  font-size: clamp(1.02rem, 0.98rem + 0.35vw, 1.16rem);
+  line-height: 1.65;
+}
+
+.tpl-mosaico .mosaic-hero__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  margin-top: 1.9rem;
+}
+
+.tpl-mosaico .mosaic-hero__stats {
+  display: flex;
+  flex-wrap: wrap;
+  gap: clamp(1.5rem, 4vw, 2.75rem);
+  margin-top: 2.5rem;
+  padding-top: 1.75rem;
+  border-top: 1px solid var(--mosaic-line);
+  width: 100%;
+}
+
+.tpl-mosaico .mosaic-stat {
+  display: flex;
+  flex-direction: column;
+  gap: 0.1rem;
+}
+
+.tpl-mosaico .mosaic-stat__num {
+  font-family: var(--font-head);
+  font-size: clamp(1.5rem, 1.3rem + 0.8vw, 1.9rem);
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.02em;
+}
+
+.tpl-mosaico .mosaic-stat__label {
+  color: var(--muted);
+  font-size: 0.82rem;
+}
+
+/* ---------- Destaque: imagem em cima, texto em baixo ---------- */
+.tpl-mosaico .mosaic-hero__visual {
+  display: flex;
+  justify-content: center;
+}
+
+.tpl-mosaico .mosaic-feature {
+  display: flex;
+  flex-direction: column;
+  width: min(100%, 560px);
+}
+
+/* Cartão da imagem: sozinho, mais largo, com a animação de 12 s.
+   Ciclo: 7 s de movimento e 5 s de pausa (58,33% a 100%). */
+.tpl-mosaico .mosaic-feature__media {
+  display: block;
+  width: min(440px, 84%);
+  aspect-ratio: 5 / 4;
+  overflow: hidden;
+  border: 1px solid var(--mosaic-line);
+  border-radius: 18px;
+  background: var(--bg);
+  box-shadow: 0 24px 60px -34px color-mix(in srgb, var(--text) 70%, transparent);
+  animation: mosaic-float 12s ease-in-out infinite;
+}
+
+.tpl-mosaico .mosaic-feature__media:hover {
+  border-color: var(--accent);
+}
+
+@keyframes mosaic-float {
+  0% { transform: translateY(0) rotate(0deg); }
+  29.17% { transform: translateY(-14px) rotate(-1deg); }
+  58.33%, 100% { transform: translateY(0) rotate(0deg); }
+}
+
+.tpl-mosaico .mosaic-feature__media svg,
+.tpl-mosaico .mosaic-feature__media img,
+.tpl-mosaico .mosaic-feature__media .media-svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+/* Cartão do texto: escuro, parado, no canto inferior direito da imagem. */
+.tpl-mosaico .mosaic-feature__body {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  width: min(427px, calc(100% - 130px));
+  margin: -48px 0 0 130px;
+  padding: 1.3rem 1.4rem 1.45rem;
+  border-radius: 16px;
+  background: var(--text);
+  color: var(--bg);
+  box-shadow: 0 26px 60px -36px color-mix(in srgb, var(--text) 85%, transparent);
+}
+
+.tpl-mosaico .mosaic-feature__meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.6rem;
+  color: color-mix(in srgb, var(--bg) 68%, transparent);
+  font-size: 0.76rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.tpl-mosaico .mosaic-feature__tag {
+  padding: 0.22rem 0.65rem;
+  border-radius: 6px;
+  background: color-mix(in srgb, var(--bg) 16%, transparent);
+  color: var(--bg);
+  font-size: 0.68rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.tpl-mosaico .mosaic-feature__title {
+  font-family: var(--font-head);
+  font-size: clamp(1.08rem, 1rem + 0.45vw, 1.3rem);
+  font-weight: 650;
+  line-height: 1.26;
+  letter-spacing: -0.018em;
+}
+
+.tpl-mosaico .mosaic-feature__excerpt {
+  color: color-mix(in srgb, var(--bg) 74%, transparent);
+  font-size: 0.86rem;
+  line-height: 1.55;
+}
+
+/* ---------- Temas ---------- */
+.tpl-mosaico .mosaic-areas {
+  margin-top: clamp(2.5rem, 6vw, 4.5rem);
+  padding: clamp(1.6rem, 4vw, 3rem);
+  border-radius: var(--radius-lg);
+  background:
+    radial-gradient(120% 140% at 100% 0%, color-mix(in srgb, var(--accent) 22%, transparent) 0%, transparent 58%),
+    var(--text);
+  color: var(--bg);
+}
+
+.tpl-mosaico .mosaic-areas__head {
+  max-width: 46rem;
+  margin-bottom: clamp(1.5rem, 3vw, 2.25rem);
+}
+
+.tpl-mosaico .mosaic-areas__kicker {
+  margin-bottom: 0.5rem;
+  color: color-mix(in srgb, var(--bg) 66%, transparent);
+  font-size: 0.72rem;
+  font-weight: 650;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+}
+
+.tpl-mosaico .mosaic-areas__title {
+  font-size: clamp(1.6rem, 1.25rem + 1.5vw, 2.4rem);
+  letter-spacing: -0.025em;
+}
+
+.tpl-mosaico .mosaic-areas__hint {
+  margin-top: 0.7rem;
+  color: color-mix(in srgb, var(--bg) 64%, transparent);
+  font-size: 0.94rem;
+  line-height: 1.6;
+}
+
+.tpl-mosaico .mosaic-areas__grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(220px, 100%), 1fr));
+  gap: 0.85rem;
+}
+
+.tpl-mosaico .mosaic-area {
+  display: grid;
+  grid-template-columns: 56px minmax(0, 1fr) auto;
+  grid-template-areas:
+    "icon name arrow"
+    "icon count arrow";
+  align-items: center;
+  gap: 0.1rem 0.9rem;
+  padding: 1rem 1.1rem;
+  border: 1px solid color-mix(in srgb, var(--bg) 14%, transparent);
+  border-radius: 16px;
+  background: color-mix(in srgb, var(--bg) 6%, transparent);
+  color: inherit;
+  transition: transform 0.25s var(--ease), background 0.25s var(--ease), border-color 0.25s var(--ease);
+}
+
+.tpl-mosaico .mosaic-area:hover {
+  transform: translateY(-4px);
+  background: color-mix(in srgb, var(--bg) 11%, transparent);
+  border-color: color-mix(in srgb, var(--bg) 32%, transparent);
+}
+
+.tpl-mosaico .mosaic-area__icon {
+  grid-area: icon;
+  display: grid;
+  place-items: center;
+  width: 56px;
+  height: 56px;
+  border-radius: 14px;
+  background: linear-gradient(135deg, var(--accent) 0%, var(--accent-2) 100%);
+  color: var(--accent-on);
+}
+
+.tpl-mosaico .mosaic-area__icon svg {
+  width: 26px;
+  height: 26px;
+}
+
+.tpl-mosaico .mosaic-area__name {
+  grid-area: name;
+  font-family: var(--font-head);
+  font-size: 1.02rem;
+  font-weight: 650;
+  letter-spacing: -0.012em;
+  overflow-wrap: anywhere;
+}
+
+.tpl-mosaico .mosaic-area__count {
+  grid-area: count;
+  color: color-mix(in srgb, var(--bg) 62%, transparent);
+  font-size: 0.78rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.tpl-mosaico .mosaic-area__arrow {
+  grid-area: arrow;
+  color: color-mix(in srgb, var(--bg) 68%, transparent);
+  font-size: 0.95rem;
+  transition: transform 0.2s var(--ease), color 0.2s var(--ease);
+}
+
+.tpl-mosaico .mosaic-area:hover .mosaic-area__arrow {
+  transform: translate(2px, -2px);
+  color: var(--bg);
+}
+
+.tpl-mosaico .mosaic-areas__all {
+  margin-top: 1.35rem;
+}
+
+.tpl-mosaico .mosaic-areas__all .section-head__link {
+  color: color-mix(in srgb, var(--bg) 74%, transparent);
+  border-color: color-mix(in srgb, var(--bg) 24%, transparent);
+}
+
+.tpl-mosaico .mosaic-areas__all .section-head__link:hover {
+  color: var(--bg);
+  border-color: var(--bg);
+}
+
+/* ---------- Artigos em destaque ---------- */
+.tpl-mosaico .mosaic-featured {
+  margin-top: clamp(2.75rem, 6vw, 4.5rem);
+}
+
+.tpl-mosaico .mosaic-featured__head {
+  margin-bottom: clamp(1.4rem, 3vw, 2rem);
+}
+
+.tpl-mosaico .mosaic-featured__kicker {
+  margin-bottom: 0.45rem;
+  color: var(--accent);
+  font-size: 0.72rem;
+  font-weight: 650;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+}
+
+.tpl-mosaico .mosaic-featured__title {
+  font-size: clamp(1.7rem, 1.35rem + 1.7vw, 2.5rem);
+  letter-spacing: -0.026em;
+}
+
+.tpl-mosaico .mosaic-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(290px, 100%), 1fr));
+  gap: clamp(1.1rem, 2.4vw, 1.75rem);
+}
+
+.tpl-mosaico .mosaic-card {
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  border: 1px solid var(--mosaic-line);
+  border-radius: var(--radius-lg);
+  background: var(--surface);
+  transition: transform 0.25s var(--ease), box-shadow 0.25s var(--ease), border-color 0.25s var(--ease);
+}
+
+.tpl-mosaico .mosaic-card:hover {
+  transform: translateY(-6px);
+  border-color: var(--accent);
+  box-shadow: 0 26px 54px -34px color-mix(in srgb, var(--text) 60%, transparent);
+}
+
+.tpl-mosaico .mosaic-card__cover {
+  display: block;
+  overflow: hidden;
+  background: var(--surface-2);
+}
+
+.tpl-mosaico .mosaic-card__cover svg,
+.tpl-mosaico .mosaic-card__cover img,
+.tpl-mosaico .mosaic-card__cover .media-svg {
+  width: 100%;
+  aspect-ratio: 2 / 1;
+  object-fit: cover;
+  display: block;
+  transition: transform 0.6s var(--ease);
+}
+
+.tpl-mosaico .mosaic-card:hover .mosaic-card__cover img,
+.tpl-mosaico .mosaic-card:hover .mosaic-card__cover svg,
+.tpl-mosaico .mosaic-card:hover .mosaic-card__cover .media-svg {
+  transform: scale(1.035);
+}
+
+.tpl-mosaico .mosaic-card__body {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 0.55rem;
+  padding: 1.3rem 1.35rem 1.4rem;
+}
+
+.tpl-mosaico .mosaic-card__kicker {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.6rem;
+  font-size: 0.78rem;
+}
+
+.tpl-mosaico .mosaic-card__tag {
+  color: var(--accent);
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.tpl-mosaico .mosaic-card__time {
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.tpl-mosaico .mosaic-card__title {
+  font-size: clamp(1.14rem, 1.06rem + 0.35vw, 1.3rem);
+  line-height: 1.24;
+  letter-spacing: -0.018em;
+}
+
+.tpl-mosaico .mosaic-card__title a:hover {
+  color: var(--accent);
+}
+
+.tpl-mosaico .mosaic-card__excerpt {
+  color: var(--muted);
+  font-size: 0.92rem;
+  line-height: 1.6;
+}
+
+.tpl-mosaico .mosaic-card__author {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  margin-top: auto;
+  padding-top: 1rem;
+  border-top: 1px solid var(--mosaic-line);
+}
+
+.tpl-mosaico .mosaic-card__avatar {
+  display: grid;
+  place-items: center;
+  width: 38px;
+  height: 38px;
+  flex: 0 0 auto;
+  border-radius: 999px;
+  background: linear-gradient(135deg, var(--accent) 0%, var(--accent-2) 100%);
+  color: var(--accent-on);
+  font-size: 0.82rem;
+  font-weight: 700;
+}
+
+.tpl-mosaico .mosaic-card__author-text {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.tpl-mosaico .mosaic-card__author-name {
+  font-size: 0.9rem;
+  font-weight: 600;
+}
+
+.tpl-mosaico .mosaic-card__date {
+  color: var(--muted);
+  font-size: 0.76rem;
+}
+
+/* ---------- Aviso por email ---------- */
+.tpl-mosaico .mosaic-news {
+  position: relative;
+  overflow: hidden;
+  margin-top: clamp(2.75rem, 6vw, 4.5rem);
+  padding: clamp(1.75rem, 4vw, 3rem);
+  border: 1px solid color-mix(in srgb, var(--accent) 26%, var(--border));
+  border-radius: var(--radius-lg);
+  background: color-mix(in srgb, var(--accent) 7%, var(--surface));
+}
+
+.tpl-mosaico .mosaic-news__bg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  opacity: 0.5;
+  pointer-events: none;
+}
+
+.tpl-mosaico .mosaic-news__inner {
+  position: relative;
+  z-index: 1;
+}
+
+.tpl-mosaico .mosaic-news .contact {
+  margin-top: 0;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  border-radius: 0;
+}
+
+.tpl-mosaico .mosaic-news .contact__title {
+  font-size: clamp(1.45rem, 1.2rem + 1.2vw, 2.05rem);
+  letter-spacing: -0.024em;
+}
+
+.tpl-mosaico .mosaic-news .contact__hint {
+  max-width: 58ch;
+}
+
+.tpl-mosaico .mosaic-news .contact__form {
+  max-width: 34rem;
+}
+
+/* ---------- Artigo e página ---------- */
+.tpl-mosaico .post__title,
+.tpl-mosaico .page__title {
+  letter-spacing: -0.03em;
+}
+
+.tpl-mosaico .post__tag {
+  border-color: color-mix(in srgb, var(--accent) 30%, var(--border));
+  background: color-mix(in srgb, var(--accent) 7%, transparent);
+  color: var(--accent);
+}
+
+.tpl-mosaico .post__hero img,
+.tpl-mosaico .post__hero .media-svg {
+  border-radius: var(--radius-lg);
+}
+
+/* ---------- Rodapé ---------- */
+.tpl-mosaico .footer {
+  background: var(--footer-bg, color-mix(in srgb, var(--surface) 60%, var(--bg)));
+  border-top: 1px solid var(--mosaic-line);
+}
+
+/* ---------- Responsivo ---------- */
+@media (max-width: 960px) {
+  .tpl-mosaico .mosaic-hero__inner {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .tpl-mosaico .mosaic-hero__visual {
+    margin-top: 1.5rem;
+  }
+  .tpl-mosaico .mosaic-feature {
+    width: min(100%, 480px);
+    margin-inline: auto;
+  }
+  .tpl-mosaico .mosaic-feature__media {
+    width: min(320px, 82%);
+  }
+  .tpl-mosaico .mosaic-feature__body {
+    width: min(310px, 84%);
+    margin-left: min(150px, 38%);
+  }
+  .tpl-mosaico .mosaic-hero__bg {
+    width: 100%;
+    right: 0;
+    opacity: 0.7;
+  }
+}
+
+@media (max-width: 700px) {
+  .tpl-mosaico .mosaic-feature__media {
+    width: 100%;
+    aspect-ratio: 4 / 3;
+  }
+  .tpl-mosaico .mosaic-feature__body {
+    width: calc(100% - 24px);
+    margin: -52px 0 0 auto;
+  }
+  .tpl-mosaico .mosaic-areas__grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (max-width: 480px) {
+  .tpl-mosaico .mosaic-hero__title {
+    font-size: clamp(2rem, 1.6rem + 3.6vw, 2.6rem);
+  }
+  .tpl-mosaico .mosaic-hero__stats {
+    gap: 1.4rem;
+  }
+  .tpl-mosaico .mosaic-feature__body {
+    width: 100%;
+    margin-top: -40px;
+    padding: 1.1rem 1.15rem 1.2rem;
+  }
+  .tpl-mosaico .mosaic-area {
+    grid-template-columns: 48px minmax(0, 1fr) auto;
+  }
+  .tpl-mosaico .mosaic-area__icon {
+    width: 48px;
+    height: 48px;
+  }
+  .tpl-mosaico .mosaic-area__icon svg {
+    width: 22px;
+    height: 22px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tpl-mosaico .mosaic-feature__media {
+    animation: none;
+  }
+  .tpl-mosaico .mosaic-hero__dot {
+    animation: none;
+  }
+  .tpl-mosaico .mosaic-card,
+  .tpl-mosaico .mosaic-area,
+  .tpl-mosaico .mosaic-card__cover svg,
+  .tpl-mosaico .mosaic-card__cover img,
+  .tpl-mosaico .mosaic-card__cover .media-svg {
+    transition: none;
+  }
+}

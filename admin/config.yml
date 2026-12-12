@@ -408,6 +408,7 @@ collections:
                 { label: "Minimal — lista sem imagens", value: "minimal" },
                 { label: "Timeline — cronologia por ano", value: "timeline" },
                 { label: "Atlas — revista de conhecimento por áreas", value: "atlas" },
+                { label: "Mosaico — revista em blocos, temas e cartões", value: "mosaico" },
               ]
             hint: "Muda a estrutura da página inicial e do artigo. O conteúdo mantém-se."
           - label: "Paleta de cores"

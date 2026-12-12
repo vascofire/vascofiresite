@@ -1,0 +1,110 @@
+{%- assign s = site.data.settings -%}
+{%- assign ui = site.data.ui -%}
+{%- assign posts = paginator.posts | default: site.posts -%}
+{%- assign author_count = site.data.authors.authors.size | default: 0 -%}
+{%- assign post_tags = site.posts | map: "tags" | join: "," | split: "," -%}
+{%- assign tag_count = post_tags | where_exp: "tag", "tag != ''" | uniq | size -%}
+
+{%- comment -%}
+  Cabeçalho do template Mosaico. Todos os desenhos — manchas, linhas e
+  pontos do SVG — usam var(--accent) e var(--accent-2), pelo que mudam com a
+  paleta e com o modo claro/escuro escolhidos no CMS.
+{%- endcomment -%}
+<section class="mosaic-hero" aria-labelledby="mosaic-title">
+  <svg class="mosaic-hero__bg" viewBox="0 0 800 800" preserveAspectRatio="xMidYMid slice" aria-hidden="true" focusable="false">
+    <defs>
+      <linearGradient id="mosaic-wash-1" x1="0%" y1="0%" x2="100%" y2="100%">
+        <stop offset="0%" stop-color="var(--accent)" stop-opacity="0.3"/>
+        <stop offset="100%" stop-color="var(--accent-2)" stop-opacity="0.12"/>
+      </linearGradient>
+      <linearGradient id="mosaic-wash-2" x1="0%" y1="0%" x2="100%" y2="100%">
+        <stop offset="0%" stop-color="var(--text)" stop-opacity="0.1"/>
+        <stop offset="100%" stop-color="var(--accent)" stop-opacity="0.22"/>
+      </linearGradient>
+    </defs>
+    <circle cx="500" cy="300" r="280" fill="url(#mosaic-wash-1)"/>
+    <circle cx="650" cy="550" r="180" fill="url(#mosaic-wash-2)"/>
+    <path d="M 200 100 Q 400 200 600 150 T 800 400" stroke="var(--accent)" stroke-width="2" fill="none" opacity="0.35"/>
+    <path d="M 100 400 Q 300 500 500 450 T 900 600" stroke="var(--accent-2)" stroke-width="2" fill="none" opacity="0.35"/>
+    <circle cx="300" cy="200" r="5" fill="var(--accent)" opacity="0.7"/>
+    <circle cx="700" cy="150" r="7" fill="var(--accent-2)" opacity="0.7"/>
+    <circle cx="450" cy="600" r="5" fill="var(--text)" opacity="0.45"/>
+    <circle cx="200" cy="500" r="3" fill="var(--accent)" opacity="0.6"/>
+  </svg>
+
+  <div class="wrap mosaic-hero__inner">
+    <div class="mosaic-hero__copy">
+      <p class="mosaic-hero__badge">
+        <span class="mosaic-hero__dot" aria-hidden="true"></span>
+        {%- if s.tagline and s.tagline != "" -%}{{ s.tagline }}{%- else -%}{{ ui.latest }}{%- endif -%}
+      </p>
+
+      <h1 class="mosaic-hero__title" id="mosaic-title">{{ s.header_text | default: s.title }}</h1>
+
+      {%- if s.header_sub and s.header_sub != "" -%}
+      <p class="mosaic-hero__sub">{{ s.header_sub }}</p>
+      {%- elsif s.description and s.description != "" -%}
+      <p class="mosaic-hero__sub">{{ s.description }}</p>
+      {%- endif -%}
+
+      <div class="mosaic-hero__actions">
+        <a class="btn btn--solid" href="{{ s.cta_url | default: '#artigos' }}">{{ s.cta_label | default: ui.read_more }}</a>
+        <a class="btn btn--ghost" href="{{ '/tags/' | relative_url }}">{{ ui.tags }}</a>
+      </div>
+
+      <div class="mosaic-hero__stats">
+        <div class="mosaic-stat">
+          <span class="mosaic-stat__num">{{ site.posts.size }}</span>
+          <span class="mosaic-stat__label">{{ ui.posts }}</span>
+        </div>
+        <div class="mosaic-stat">
+          <span class="mosaic-stat__num">{{ author_count }}</span>
+          <span class="mosaic-stat__label">Autores</span>
+        </div>
+        <div class="mosaic-stat">
+          <span class="mosaic-stat__num">{{ tag_count }}</span>
+          <span class="mosaic-stat__label">{{ ui.tags }}</span>
+        </div>
+      </div>
+    </div>
+
+    {%- if posts.size > 0 -%}
+    {%- assign featured = posts.first -%}
+    {%- assign featured_alt = featured.caption | default: featured.title -%}
+    <div class="mosaic-hero__visual">
+      <div class="mosaic-feature">
+        <a class="mosaic-feature__media" href="{{ featured.url | relative_url }}" tabindex="-1" aria-hidden="true">
+          {%- if featured.image_svg and featured.image_svg != "" -%}
+            {%- include media.html svg=featured.image_svg src=featured.image alt=featured_alt loading="eager" fetchpriority="high" width="800" height="640" -%}
+          {%- elsif featured.image and featured.image != "" -%}
+            {%- include media.html src=featured.image alt=featured_alt loading="eager" fetchpriority="high" width="800" height="640" -%}
+          {%- else -%}
+          <svg viewBox="0 0 400 320" preserveAspectRatio="xMidYMid slice" focusable="false">
+            <rect width="400" height="320" fill="var(--surface-2)"/>
+            <circle cx="300" cy="80" r="90" fill="var(--accent)" fill-opacity="0.85"/>
+            <circle cx="80" cy="260" r="70" fill="var(--accent-2)" fill-opacity="0.9"/>
+            <rect x="120" y="110" width="160" height="120" rx="10" fill="var(--text)"/>
+            <path d="M165 150l-18 20 18 20M235 150l18 20-18 20" stroke="var(--bg)" stroke-width="5" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+          {%- endif -%}
+        </a>
+
+        <div class="mosaic-feature__body">
+          <p class="mosaic-feature__meta">
+            {%- if featured.tags.size > 0 -%}
+            <span class="mosaic-feature__tag" data-tag-item{% unless site.data.theme.show_tags %} hidden{% endunless %}>{{ featured.tags | first }}</span>
+            {%- else -%}
+            <span class="mosaic-feature__tag">{{ ui.featured }}</span>
+            {%- endif -%}
+            <span data-reading-time{% unless site.data.theme.show_reading_time %} hidden{% endunless %}>{% include reading-time.html content=featured.content %} {{ ui.read_time }}</span>
+            <time datetime="{{ featured.date | date_to_xmlschema }}">{% include date.html date=featured.date %}</time>
+          </p>
+
+          <h2 class="mosaic-feature__title"><a href="{{ featured.url | relative_url }}">{{ featured.title }}</a></h2>
+          <p class="mosaic-feature__excerpt">{{ featured.excerpt | strip_html | normalize_whitespace | truncatewords: 12 }}</p>
+        </div>
+      </div>
+    </div>
+    {%- endif -%}
+  </div>
+</section>

@@ -4,7 +4,11 @@ layout: default
 {%- assign t = site.data.theme -%}
 {%- assign s = site.data.settings -%}
 
-{%- include hero.html -%}
+{%- if t.template == "mosaico" -%}
+  {%- include home/mosaico-hero.html -%}
+{%- else -%}
+  {%- include hero.html -%}
+{%- endif -%}
 
 <main id="main" class="wrap listing">
   {%- case t.template -%}
@@ -28,6 +32,8 @@ layout: default
       {%- include home/timeline.html -%}
     {%- when "atlas" -%}
       {%- include home/atlas.html -%}
+    {%- when "mosaico" -%}
+      {%- include home/mosaico.html -%}
     {%- else -%}
       {%- include home/aurora.html -%}
   {%- endcase -%}

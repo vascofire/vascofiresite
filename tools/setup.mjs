@@ -38,6 +38,7 @@ const TEMPLATES = [
   'minimal',
   'timeline',
   'atlas',
+  'mosaico',
 ]
 const PALETTES = [
   'oceano',

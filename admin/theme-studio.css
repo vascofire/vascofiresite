@@ -480,6 +480,16 @@
   opacity: .3;
 }
 
+.tstudio-mini--mosaico > span:first-child {
+  grid-column: 1 / -1;
+  opacity: .3;
+}
+
+.tstudio-mini--mosaico > span:nth-child(2),
+.tstudio-mini--mosaico > span:nth-child(3) {
+  grid-column: span 2;
+}
+
 /* ---------------------------------------------------------- tooltip */
 
 .tstudio-tooltip {
