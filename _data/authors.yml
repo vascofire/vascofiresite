@@ -1,0 +1,8 @@
+# Autores do site. Editável em Autores, no gestor de conteúdos.
+# O autor marcado com primary: true é usado quando um artigo não escolhe autores.
+authors:
+  - name: Vasco Bondo
+    bio: Escrevo sobre aquilo que me interessa. Este texto pode ser alterado no
+      gestor de conteúdos.
+    image: /uploads/vasco-3.jpg
+    primary: true

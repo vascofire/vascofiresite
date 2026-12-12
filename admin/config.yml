@@ -31,6 +31,18 @@ logo_url: https://vascofire.eu.org/uploads/logo.jpg
 media_folder: "uploads"
 public_folder: "/uploads"
 
+# Limita a largura das imagens carregadas no editor a 1600 px. O formato não
+# muda: os ficheiros continuam JPG ou PNG, para o lib/images.mjs poder gerar as
+# versões 480/960/1440. Os ficheiros SVG não são processados.
+media_processing:
+  enabled: true
+  width: 1600
+  quality: 82
+  strip_metadata: true
+  format:
+    enabled: false
+    default: webp
+
 collections:
   # ---------------------------------------------------------------- Artigos
   - name: "posts"
@@ -112,26 +124,19 @@ collections:
           hint: "Desligue para fechar os comentários neste artigo.",
         }
       - {
-          label: "Autor",
-          name: "author",
-          widget: "string",
+          label: "Autores",
+          name: "authors",
+          widget: "relation",
+          collection: "authors",
+          file: "authors",
+          multiple: true,
           required: false,
-          hint: "Deixe vazio para usar o autor definido em Geral. Útil quando o texto é de um colaborador.",
+          search_fields: ["authors.*.name"],
+          display_fields: ["authors.*.name"],
+          value_field: "authors.*.name",
+          hint: "Escolha quem escreveu o artigo, pela ordem em que aparece. Vazio, entra o autor principal da coleção Autores.",
         }
-      - {
-          label: "Biografia",
-          name: "author_bio",
-          widget: "text",
-          required: false,
-          hint: "Aparece no fim do artigo. Vazio usa a biografia definida em Geral.",
-        }
-      - {
-          label: "Fotografia",
-          name: "author_image",
-          widget: "image",
-          required: false,
-          hint: "Vazio usa a fotografia definida em Geral.",
-        }
+      - { label: "Autor (formato antigo)", name: "author", widget: "hidden", required: false }
       - { label: "Corpo do artigo", name: "body", widget: "markdown" }
       - {
           label: "HTML embutido",
@@ -729,6 +734,42 @@ collections:
           - { label: "Ampliar imagens (lightbox)", name: "image_zoom", widget: "boolean", default: true, hint: "Permite ampliar as imagens dos artigos ao clicar." }
           - { label: "Comentários ligados por omissão", name: "comments_default", widget: "boolean", default: true, hint: "Define se os novos artigos têm comentários ligados por padrão." }
 
+  # ---------------------------------------------------------------- Autores
+  - name: "authors"
+    label: "Autores"
+    label_singular: "Autor"
+    description: "Pessoas que escrevem no site. Marque um autor como principal: ele entra nos artigos que não escolhem autores."
+    files:
+      - label: "Autores"
+        name: "authors"
+        file: "_data/authors.yml"
+        fields:
+          - label: "Lista de autores"
+            name: "authors"
+            widget: "list"
+            summary: "{{fields.name}}"
+            fields:
+              - label: "Nome"
+                name: "name"
+                widget: "string"
+                hint: "Nome que aparece nos artigos e nos metadados."
+              - label: "Biografia"
+                name: "bio"
+                widget: "text"
+                required: false
+                hint: "Texto curto que aparece no fim dos artigos deste autor."
+              - label: "Fotografia"
+                name: "image"
+                widget: "image"
+                required: false
+                hint: "Fotografia redonda junto ao nome. Sem foto, aparecem as iniciais."
+              - label: "Autor principal"
+                name: "primary"
+                widget: "boolean"
+                default: false
+                required: false
+                hint: "Só um autor deve ficar marcado. É usado quando um artigo não declara autores."
+
   # ---------------------------------------------------------------- Definições
   - label: "Definições"
     name: "settings"
@@ -776,21 +817,6 @@ collections:
             widget: "string"
             required: false
             hint: "URL de embed do serviço da lista (ex.: https://buttondown.email/api/emails/embed-subscribe/<utilizador>). Vazio, a página /assinar/ mostra só o RSS."
-          - label: "Autor"
-            name: "author"
-            widget: "string"
-            required: false
-            hint: "Nome do autor do site, usado nos artigos e metadados."
-          - label: "Biografia do autor"
-            name: "author_bio"
-            widget: "text"
-            required: false
-            hint: "Aparece no fim de cada artigo."
-          - label: "Fotografia do autor"
-            name: "author_image"
-            widget: "image"
-            required: false
-            hint: "Fotografia do autor, aparece nos artigos e na página Sobre."
           - label: "Texto do rodapé"
             name: "footer_text"
             widget: "string"

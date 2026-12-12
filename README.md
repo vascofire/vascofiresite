@@ -331,8 +331,15 @@ Também é possível desligar os comentários num artigo específico (campo
 - **Páginas** — Sobre, Contactos, etc.; o campo *Mostrar no menu* coloca-as na
   navegação.
 - **Blocos da página inicial** — cartões da página `/inicio/`.
+- **Autores** — nome, biografia e fotografia de cada autor, guardados em
+  `_data/authors.yml`. Marque um como **autor principal**: ele entra nos artigos
+  que não escolhem autores. No artigo, o campo **Autores** deixa escolher um ou
+  vários nomes da lista, pela ordem em que aparecem.
 - **Definições** — Geral, Tema e aspeto, Comentários, Formulário de contacto,
   Redes sociais, Partilha.
+
+Os artigos antigos continuam a funcionar com o campo `author` (texto). Um
+artigo sem autores nem `author` recebe o autor principal.
 
 O fluxo editorial está ativo: *Save* → *Set status: Ready* → *Publish*. Cada
 publicação faz commit no GitHub e o Cloudflare Pages reconstrói o site.

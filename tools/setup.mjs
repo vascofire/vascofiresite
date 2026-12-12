@@ -20,6 +20,7 @@ const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..')
 const FILES = {
   config: path.join(ROOT, '_config.yml'),
   settings: path.join(ROOT, '_data', 'settings.yml'),
+  authors: path.join(ROOT, '_data', 'authors.yml'),
   theme: path.join(ROOT, '_data', 'theme.yml'),
   comments: path.join(ROOT, '_data', 'comments.yml'),
   admin: path.join(ROOT, 'admin', 'config.yml'),
@@ -144,7 +145,7 @@ Uso: npm run setup [-- opções]
 Opções (todas opcionais):
   --title "Nome do site"        Nome apresentado no topo
   --description "Texto"         Descrição para motores de busca
-  --author "Nome"               Autor dos artigos
+  --author "Nome"               Autor principal (só usado ao criar _data/authors.yml)
   --url https://site.pt         Endereço final do site
   --repo utilizador/repo        Repositório no GitHub
   --branch main                 Ramo do repositório
@@ -161,13 +162,15 @@ Sem argumentos, o programa pergunta cada valor.
     return
   }
 
-  const [configText, settingsText, themeText, commentsText, adminText] = await Promise.all([
-    readText(FILES.config),
-    readText(FILES.settings),
-    readText(FILES.theme),
-    readText(FILES.comments),
-    readText(FILES.admin),
-  ])
+  const [configText, settingsText, authorsText, themeText, commentsText, adminText] =
+    await Promise.all([
+      readText(FILES.config),
+      readText(FILES.settings),
+      readText(FILES.authors),
+      readText(FILES.theme),
+      readText(FILES.comments),
+      readText(FILES.admin),
+    ])
 
   if (!configText || !adminText) {
     console.error('Não encontrei _config.yml ou admin/config.yml. Execute na raiz do projeto.')
@@ -269,7 +272,6 @@ Sem argumentos, o programa pergunta cada valor.
   let settings = settingsText
   settings = setKey(settings, 'title', values.title)
   settings = setKey(settings, 'description', values.description)
-  settings = setKey(settings, 'author', values.author)
   settings = setKey(
     settings,
     'footer_text',
@@ -304,9 +306,24 @@ Sem argumentos, o programa pergunta cada valor.
   admin = setKey(admin, 'display_url', values.url)
   admin = setKey(admin, 'logo_url', `${values.url}/uploads/logo.jpg`)
 
+  // O autor vive em _data/authors.yml. Só se cria quando ainda não existe,
+  // para não apagar fotos e biografias já preenchidas no gestor de conteúdos.
+  let authors = authorsText
+  if (!authors.trim()) {
+    authors =
+      '# Autores do site. Editável em Autores, no gestor de conteúdos.\n' +
+      '# O autor marcado com primary: true é usado quando um artigo não escolhe autores.\n' +
+      'authors:\n' +
+      `  - name: ${JSON.stringify(values.author)}\n` +
+      '    bio: ""\n' +
+      '    image: ""\n' +
+      '    primary: true\n'
+  }
+
   await Promise.all([
     writeText(FILES.config, config),
     writeText(FILES.settings, settings),
+    writeText(FILES.authors, authors),
     writeText(FILES.theme, theme),
     writeText(FILES.comments, comments),
     writeText(FILES.admin, admin),

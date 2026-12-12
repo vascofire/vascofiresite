@@ -313,12 +313,6 @@
       start: 'Analítica'
     },
     {
-      id: 'author',
-      title: 'Autor',
-      description: 'Quem escreve e como aparece no fim dos artigos.',
-      start: 'Autor'
-    },
-    {
       id: 'footer',
       title: 'Rodapé',
       description: 'Texto de copyright e ligações fixas do rodapé.',

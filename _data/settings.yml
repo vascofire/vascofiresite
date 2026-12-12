@@ -4,10 +4,6 @@ description: Um site pessoal com um gestor de conteúdos no navegador.
 analytics_provider: cloudflare
 analytics_token: ""
 newsletter_url: ""
-author: Vasco Bondo
-author_bio: Escrevo sobre aquilo que me interessa. Este texto pode ser alterado
-  no gestor de conteúdos.
-author_image: /uploads/vasco-3.jpg
 footer_text: © 2026 Vasco Bondo. Todos os direitos reservados.
 footer_links:
   - name: Início
