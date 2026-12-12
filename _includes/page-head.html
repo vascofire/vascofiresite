@@ -1,0 +1,67 @@
+{%- comment -%}
+  Cabeçalho da página fixa, adaptado ao template escolhido.
+
+  É o mesmo desenho do cabeçalho do artigo (`_includes/post-head.html` e
+  `styles/templates/posts.css`): temas, título, subtítulo e data quando a
+  página a tem. Uma página não tem autor nem autorias, por isso a variante
+  «record» (Studio) mostra só a data e a variante «marginal» (Journal,
+  Timeline, Portfolio) só aparece quando há data; sem data, o cabeçalho
+  fica simples mas mantém o aspeto do template.
+
+  Recebe `item` (a página).
+{%- endcomment -%}
+
+{%- assign t = site.data.theme -%}
+{%- assign ui = site.data.ui -%}
+{%- assign key = t.template | default: "aurora" -%}
+{%- assign item = include.item -%}
+
+{%- assign variant = "standard" -%}
+{%- if item.date -%}
+  {%- if key == "journal" or key == "timeline" or key == "portfolio" -%}
+    {%- assign variant = "marginal" -%}
+  {%- elsif key == "studio" -%}
+    {%- assign variant = "record" -%}
+  {%- endif -%}
+{%- endif -%}
+
+<header class="page__head post__head post__head--{{ key }} post__head--{{ variant }}{% unless item.date %} post__head--nodate{% endunless %} wrap">
+  {%- if variant == "marginal" -%}
+  <div class="post__marginal" aria-hidden="true">
+    <span class="post__marginal-day">{{ item.date | date: "%d" }}</span>
+    <span class="post__marginal-rest">{{ item.date | date: "%m.%Y" }}</span>
+  </div>
+  {%- endif -%}
+
+  <div class="post__headmain">
+    {%- if t.show_tags and item.tags.size > 0 -%}
+    <div class="post__kicker">
+      <div class="post__tags" data-tag-item>
+        {%- for tag in item.tags -%}
+        {%- assign tag_slug = tag | slugify -%}
+        <a class="post__tag" href="{{ '/tags/' | append: tag_slug | append: '/' | relative_url }}">{{ tag }}</a>
+        {%- endfor -%}
+      </div>
+    </div>
+    {%- endif -%}
+
+    <h1 class="post__title page__title">{{ item.title }}</h1>
+
+    {%- if item.subtitle and item.subtitle != "" -%}
+    <p class="post__sub page__sub">{{ item.subtitle }}</p>
+    {%- endif -%}
+
+    {%- if variant == "record" -%}
+    <dl class="post__record">
+      <div class="post__record-row">
+        <dt>{{ ui.published | default: "Publicado a" }}</dt>
+        <dd><time datetime="{{ item.date | date_to_xmlschema }}">{% include date.html date=item.date %}</time></dd>
+      </div>
+    </dl>
+    {%- elsif item.date and variant != "marginal" -%}
+    <div class="post__meta-row">
+      <p class="meta"><time datetime="{{ item.date | date_to_xmlschema }}">{% include date.html date=item.date %}</time></p>
+    </div>
+    {%- endif -%}
+  </div>
+</header>

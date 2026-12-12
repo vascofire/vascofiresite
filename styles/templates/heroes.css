@@ -142,6 +142,7 @@
 .hero__thumb svg { display: block; width: 100%; height: 100%; object-fit: cover; aspect-ratio: 4 / 3; }
 .hero__thumb--1 { grid-column: 1 / -1; }
 .hero__thumb-blank { display: block; aspect-ratio: 4 / 3; background: linear-gradient(135deg, var(--surface-2), var(--surface)); }
+.hero__thumb--svg svg { display: block; width: 100%; height: 100%; aspect-ratio: 4 / 3; }
 
 /* ---------- Aurora ---------- */
 .tpl-aurora .hero--tpl {

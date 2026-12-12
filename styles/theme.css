@@ -1621,7 +1621,7 @@ footer.footer .is-highlight { color: var(--accent); font-weight: 600; }
   .footer__social ul { justify-content: flex-start; }
 }
 
-@media (max-width: 760px) {
+@media (max-width: 1080px) {
   .nav__toggle { display: inline-grid; }
   .nav__menu {
     position: absolute;
@@ -1639,6 +1639,9 @@ footer.footer .is-highlight { color: var(--accent); font-weight: 600; }
   .nav__link { width: 100%; padding: .8rem 0; border-bottom: 1px solid var(--border); }
   .nav__link::after { display: none; }
   .nav__actions { margin-left: auto; }
+}
+
+@media (max-width: 760px) {
   .grid--2, .grid--3 { grid-template-columns: 1fr; }
   .post__title { font-size: clamp(1.7rem, 1.2rem + 3vw, 2.4rem); }
   .footer__inner { grid-template-columns: 1fr; gap: 1.75rem; }

@@ -108,12 +108,16 @@ Escolha-se em **CMS → Definições → Tema e aspeto → Template**, ou em
 | `atlas` | Revista de conhecimento: manchete, índice de áreas e leitura em fio | Publicações multi-temática, ciência, ensino |
 | `mosaico` | Revista em blocos: artigo em destaque, temas com ícones e grelha de leitura | Publicações multi-temática, educação, cultura |
 
-O cabeçalho da página inicial e o cabeçalho do artigo seguem o template
-escolhido, sem passos extra: `_includes/hero-template.html` e
-`_includes/post-head.html`, desenhados em `styles/templates/heroes.css` e
-`styles/templates/posts.css`. O artigo muda de abertura (data à margem,
-ficha técnica, título largo ou centrado); o corpo, o índice, as partilhas,
-os autores e os comentários são iguais em todos os templates.
+O cabeçalho da página inicial, o cabeçalho do artigo e o cabeçalho da
+página fixa seguem o template escolhido, sem passos extra:
+`_includes/hero-template.html`, `_includes/post-head.html` e
+`_includes/page-head.html`, desenhados em `styles/templates/heroes.css` e
+`styles/templates/posts.css`. O artigo e a página fixa mudam de abertura
+(data à margem, ficha técnica, título largo ou centrado); o corpo, o
+índice, as partilhas, os autores e os comentários são iguais em todos os
+templates. A página fixa não tem autor nem tempo de leitura, por isso a
+ficha do Studio mostra só a data, a margem só aparece quando a página tem
+data, e sem data o cabeçalho fica simples mas com o aspeto do template.
 
 Cada template tem o seu CSS em `styles/templates/` e partilha os mesmos
 componentes (`styles/theme.css`), pelo que melhorias num sítio aplicam-se a

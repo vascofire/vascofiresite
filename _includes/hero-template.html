@@ -155,18 +155,30 @@
 
       {%- when "gallery" -%}
     <div class="hero__aside hero__aside--gallery" aria-hidden="true">
-      {%- for post in posts limit: 3 -%}
-        {%- assign alt = post.caption | default: post.title -%}
-      <span class="hero__thumb hero__thumb--{{ forloop.index }}">
-        {%- if post.image_svg and post.image_svg != "" -%}
-          {%- include media.html svg=post.image_svg src=post.image alt=alt loading="eager" width="640" height="480" -%}
-        {%- elsif post.image and post.image != "" -%}
-          {%- include media.html src=post.image alt=alt loading="eager" width="640" height="480" -%}
-        {%- else -%}
-          <span class="hero__thumb-blank"></span>
-        {%- endif -%}
+      <span class="hero__thumb hero__thumb--1 hero__thumb--svg">
+        <svg viewBox="0 0 640 480" role="presentation" focusable="false" aria-hidden="true">
+          <rect width="640" height="480" fill="var(--surface-2)"/>
+          <circle cx="320" cy="190" r="86" fill="none" stroke="var(--accent)" stroke-width="10"/>
+          <path d="M120 380 L260 240 L360 340 L440 260 L530 380" fill="none" stroke="var(--accent-2)" stroke-width="12" stroke-linecap="round" stroke-linejoin="round"/>
+          <line x1="110" y1="410" x2="530" y2="410" stroke="var(--accent)" stroke-width="8" stroke-linecap="round"/>
+        </svg>
       </span>
-      {%- endfor -%}
+      <span class="hero__thumb hero__thumb--2 hero__thumb--svg">
+        <svg viewBox="0 0 640 480" role="presentation" focusable="false" aria-hidden="true">
+          <rect width="640" height="480" fill="var(--surface)"/>
+          <rect x="150" y="120" width="340" height="240" rx="18" fill="none" stroke="var(--accent-2)" stroke-width="10"/>
+          <circle cx="410" cy="185" r="30" fill="var(--accent)"/>
+          <path d="M150 330 L280 220 L370 300 L490 220" fill="none" stroke="var(--accent)" stroke-width="12" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+      </span>
+      <span class="hero__thumb hero__thumb--3 hero__thumb--svg">
+        <svg viewBox="0 0 640 480" role="presentation" focusable="false" aria-hidden="true">
+          <rect width="640" height="480" fill="var(--surface-2)"/>
+          <path d="M320 90 L470 360 L170 360 Z" fill="none" stroke="var(--accent)" stroke-width="12" stroke-linejoin="round"/>
+          <circle cx="320" cy="250" r="44" fill="none" stroke="var(--accent-2)" stroke-width="10"/>
+          <line x1="120" y1="410" x2="520" y2="410" stroke="var(--accent-2)" stroke-width="8" stroke-linecap="round"/>
+        </svg>
+      </span>
     </div>
     {%- endcase -%}
   </div>

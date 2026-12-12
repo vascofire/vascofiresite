@@ -66,7 +66,7 @@ registado.
 | Campo | Obrigatório | Para que serve |
 | --- | --- | --- |
 | **Título** | Sim | O `h1` do artigo, o título nas listagens, no RSS e no resultado da pesquisa. É também a base do endereço do artigo. |
-| **Subtítulo** | Não | Uma linha de apoio por baixo do título, no cabeçalho do artigo. |
+| **Subtítulo** | Não | Uma linha de apoio por baixo do título, no cabeçalho da página. O desenho do cabeçalho segue o template escolhido, tal como no artigo. |
 | **Data de publicação** | Sim | Define quando o artigo entra na ordem cronológica e o endereço `/ano/mês/dia/titulo/`. Datas no futuro ficam agendadas até esse dia. |
 | **Imagem de destaque** | Não | Imagem que aparece no topo do artigo e nos cartões da página inicial. Proporção 16:9, mínimo ~1200 px de largura. |
 | **Imagem em código SVG** | Não | Código `<svg>…</svg>` que substitui a imagem de destaque no cartão e no topo do artigo. |
@@ -151,7 +151,7 @@ novas.
 | **Título** | Cabeçalho da página e título na aba do navegador. |
 | **Subtítulo** | Linha de apoio por baixo do título. |
 | **Permalink** | O endereço, sempre a começar e acabar em `/` — por exemplo `/contactos/`. |
-| **Data** | Opcional; aparece como data no cabeçalho da página. |
+| **Data** | Opcional; aparece como data no cabeçalho da página, no desenho próprio do template (à margem, em ficha técnica ou numa linha, conforme o template) |
 | **Imagem de topo** | Imagem grande a seguir ao cabeçalho. |
 | **Imagem de topo em código SVG** | Opcional. Código `<svg>…</svg>` que substitui a imagem de topo. |
 | **Mostrar no menu?** | Se ligado, a página entra no menu do site, a seguir às ligações definidas em Definições → Geral. O menu aparece no topo, no rodapé ou nos dois, conforme **Onde aparece o menu**. |

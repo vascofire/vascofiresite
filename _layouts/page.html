@@ -4,16 +4,8 @@ layout: default
 {%- assign t = site.data.theme -%}
 {%- assign ui = site.data.ui -%}
 
-<article class="page">
-  <header class="page__head wrap">
-    <h1 class="page__title">{{ page.title }}</h1>
-    {%- if page.subtitle and page.subtitle != "" -%}
-    <p class="page__sub">{{ page.subtitle }}</p>
-    {%- endif -%}
-    {%- if page.date -%}
-    <p class="meta"><time datetime="{{ page.date | date_to_xmlschema }}">{% include date.html date=page.date %}</time></p>
-    {%- endif -%}
-  </header>
+<article class="page page--tpl page--tpl-{{ t.template | default: 'aurora' }}">
+  {%- include page-head.html item=page -%}
 
   {%- if page.image_svg and page.image_svg != "" -%}
   <figure class="post__hero wrap">
