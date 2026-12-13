@@ -20,6 +20,7 @@ const DATA_FILE = path.join(DATA_DIR, 'comments.json');
 const TABLE = 'comments';
 const OUTBOX = 'telegram_outbox';
 const FORM_TABLE = 'form_messages';
+const SUBSCRIBER_TABLE = 'inscritos';
 const SUPABASE_TIMEOUT_MS = 8000;
 
 export const driver = SUPABASE_URL && SUPABASE_KEY ? 'supabase' : 'file';
@@ -110,6 +111,8 @@ let comments = [];
 let notifications = [];
 // Mensagens do formulário de contacto (caixa de entrada da moderação).
 let formMessages = [];
+// Subscritores da newsletter própria (tabela `inscritos` no Supabase).
+let subscribers = [];
 let loaded = false;
 let writeChain = Promise.resolve();
 
@@ -121,6 +124,7 @@ async function loadFileStore() {
     comments = Array.isArray(parsed.comments) ? parsed.comments : [];
     notifications = Array.isArray(parsed.notifications) ? parsed.notifications : [];
     formMessages = Array.isArray(parsed.formMessages) ? parsed.formMessages : [];
+    subscribers = Array.isArray(parsed.subscribers) ? parsed.subscribers : [];
   } catch (err) {
     if (err.code !== 'ENOENT') {
       console.error(`[store] não foi possível ler ${DATA_FILE}: ${err.message}`);
@@ -132,7 +136,7 @@ async function loadFileStore() {
 
 // Grava sem deixar o ficheiro meio escrito: escreve num temporário e renomeia.
 function saveFileStore() {
-  const snapshot = JSON.stringify({ comments, notifications, formMessages }, null, 2);
+  const snapshot = JSON.stringify({ comments, notifications, formMessages, subscribers }, null, 2);
   writeChain = writeChain
     .then(async () => {
       const tmp = `${DATA_FILE}.tmp`;
@@ -622,4 +626,139 @@ export async function migrateFileToSupabase() {
   const count = Array.isArray(data) ? data.length : 0;
   console.log(`[migração] ${count} de ${rows.length} comentário(s) inseridos.`);
   return count;
+}
+
+// ---------------------------------------------------------- newsletter (inscritos)
+//
+// A tabela `inscritos` tem `email` único em minúsculas e `estado` em
+// ('ativo','cancelado'). Inscrever quem já existe reativa a linha (estado
+// 'ativo', nova data) em vez de criar duplicado; cancelar marca 'cancelado'
+// com data — a linha fica, para a exportação e o histórico não misturarem
+// cancelados com ativos. O token_hash é o SHA-256 do token da ligação de
+// cancelamento; o token em claro nunca é guardado.
+
+function fromSubscriberRow(row) {
+  return {
+    id: row.id,
+    email: row.email,
+    estado: row.estado,
+    origem: row.origem || '',
+    tokenHash: row.token_hash || '',
+    ipHash: row.ip_hash || '',
+    createdAt: row.created_at,
+    updatedAt: row.updated_at || row.created_at,
+    cancelledAt: row.cancelled_at || null,
+  };
+}
+
+function toSubscriberRow(s) {
+  return {
+    id: s.id,
+    email: s.email,
+    estado: s.estado,
+    origem: s.origem || null,
+    token_hash: s.tokenHash || null,
+    ip_hash: s.ipHash || null,
+    created_at: s.createdAt,
+    updated_at: s.updatedAt || s.createdAt,
+    cancelled_at: s.cancelledAt || null,
+  };
+}
+
+export async function getSubscriberByEmail(email) {
+  await initStore();
+  if (driver === 'supabase') {
+    const { data } = await supabaseRequest(`${SUBSCRIBER_TABLE}?email=eq.${enc(email)}&select=*&limit=1`);
+    return data && data[0] ? fromSubscriberRow(data[0]) : null;
+  }
+  return subscribers.find((s) => s.email === email) || null;
+}
+
+export async function getSubscriberByTokenHash(tokenHash) {
+  await initStore();
+  if (driver === 'supabase') {
+    const { data } = await supabaseRequest(`${SUBSCRIBER_TABLE}?token_hash=eq.${enc(tokenHash)}&select=*&limit=1`);
+    return data && data[0] ? fromSubscriberRow(data[0]) : null;
+  }
+  return subscribers.find((s) => s.tokenHash && s.tokenHash === tokenHash) || null;
+}
+
+// Insere ou reativa: um email já cancelado que volta a inscrever-se fica ativo
+// outra vez, com token novo (o antigo deixa de servir para cancelar).
+export async function upsertSubscriber(subscriber) {
+  await initStore();
+  if (driver === 'supabase') {
+    const { data } = await supabaseRequest(`${SUBSCRIBER_TABLE}?on_conflict=email&select=*`, {
+      method: 'POST',
+      headers: { prefer: 'resolution=merge-duplicates,return=representation' },
+      body: JSON.stringify([toSubscriberRow(subscriber)]),
+    });
+    return data && data[0] ? fromSubscriberRow(data[0]) : subscriber;
+  }
+  const index = subscribers.findIndex((s) => s.email === subscriber.email);
+  if (index >= 0) subscribers[index] = subscriber;
+  else subscribers.push(subscriber);
+  await saveFileStore();
+  return subscriber;
+}
+
+export async function setSubscriberEstado(id, estado, cancelledAt) {
+  await initStore();
+  if (driver === 'supabase') {
+    const { data } = await supabaseRequest(`${SUBSCRIBER_TABLE}?id=eq.${enc(id)}&select=*`, {
+      method: 'PATCH',
+      headers: { prefer: 'return=representation' },
+      body: JSON.stringify({ estado, cancelled_at: cancelledAt || null, updated_at: new Date().toISOString() }),
+    });
+    return data && data[0] ? fromSubscriberRow(data[0]) : null;
+  }
+  const sub = subscribers.find((s) => s.id === id);
+  if (!sub) return null;
+  sub.estado = estado;
+  sub.cancelledAt = cancelledAt || null;
+  sub.updatedAt = new Date().toISOString();
+  await saveFileStore();
+  return sub;
+}
+
+export async function listSubscribers(estado, limit = 10000) {
+  await initStore();
+  if (driver === 'supabase') {
+    const filter = estado === 'all' ? '' : `estado=eq.${enc(estado)}&`;
+    const { data } = await supabaseRequest(
+      `${SUBSCRIBER_TABLE}?${filter}select=*&order=created_at.asc&limit=${limit}`
+    );
+    return (data || []).map(fromSubscriberRow);
+  }
+  return subscribers
+    .filter((s) => estado === 'all' || s.estado === estado)
+    .sort((a, b) => (a.createdAt > b.createdAt ? 1 : -1))
+    .slice(0, limit);
+}
+
+export async function countSubscribers(estado) {
+  await initStore();
+  if (driver === 'supabase') {
+    const filter = estado === 'all' ? '' : `estado=eq.${enc(estado)}&`;
+    const { headers } = await supabaseRequest(`${SUBSCRIBER_TABLE}?${filter}select=id&limit=1`, {
+      headers: { prefer: 'count=exact' },
+    });
+    return totalFrom(headers);
+  }
+  return subscribers.filter((s) => estado === 'all' || s.estado === estado).length;
+}
+
+// Limite da newsletter por IP: conta as inscrições recentes de um hash de IP.
+export async function countRecentSubscribersByIpHash(ipHash) {
+  await initStore();
+  if (!ipHash) return 0;
+  const since = new Date(Date.now() - RATE_WINDOW_MS).toISOString();
+  if (driver === 'supabase') {
+    const { headers } = await supabaseRequest(
+      `${SUBSCRIBER_TABLE}?ip_hash=eq.${enc(ipHash)}&created_at=gte.${enc(since)}&select=id&limit=1`,
+      { headers: { prefer: 'count=exact' } }
+    );
+    return totalFrom(headers);
+  }
+  return subscribers.filter((s) => s.ipHash === ipHash && s.createdAt >= since).length;
 }

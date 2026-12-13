@@ -113,6 +113,40 @@ alter table public.form_messages enable row level security;
 -- Ver comentário acima sobre privilégios do service_role.
 grant select, insert, update, delete on public.form_messages to service_role;
 
+-- Newsletter própria (fase 1): subscritores guardados pelo comments-server em
+-- /api/newsletter/subscribe. O email é único em minúsculas; cancelar marca
+-- estado='cancelado' e guarda a data (a linha fica, para o histórico e a
+-- exportação não misturarem cancelados com ativos). O token_hash é o SHA-256
+-- da ligação de cancelamento; o token em claro nunca é guardado.
+create table if not exists public.inscritos (
+  id           uuid primary key,
+  email        text not null,
+  estado       text not null default 'ativo' check (estado in ('ativo', 'cancelado')),
+  origem       text,
+  token_hash   text,
+  ip_hash      text,
+  cancelled_at timestamptz,
+  created_at   timestamptz not null default now(),
+  updated_at   timestamptz not null default now()
+);
+
+-- Um email, uma linha: inscrever quem já existe atualiza a mesma linha
+-- (reativa quem cancelou) em vez de criar duplicado.
+create unique index if not exists inscritos_email_idx
+  on public.inscritos (lower(email));
+
+create index if not exists inscritos_estado_idx
+  on public.inscritos (estado, created_at desc);
+
+-- Limite por IP das inscrições.
+create index if not exists inscritos_rate_idx
+  on public.inscritos (ip_hash, created_at desc);
+
+alter table public.inscritos enable row level security;
+
+-- Ver comentário acima sobre privilégios do service_role.
+grant select, insert, update, delete on public.inscritos to service_role;
+
 alter table public.telegram_outbox enable row level security;
 
 -- Ver comentário acima sobre privilégios do service_role.

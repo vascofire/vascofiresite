@@ -125,3 +125,16 @@ export const FORM_MAILER_URL = (process.env.FORM_MAILER_URL || '')
   .trim()
   .replace(/\/+$/, '');
 export const FORM_MAILER_SECRET = (process.env.FORM_MAILER_SECRET || '').trim();
+
+// Newsletter própria (fase 1): as inscrições vivem na tabela `inscritos` do
+// Supabase. NEWSLETTER_TOKEN_SECRET assina a ligação de cancelamento que vai
+// em cada aviso; sem ele a ligação não pode ser criada nem verificada, por
+// isso o cancelamento responde 503 em vez de aceitar um token inventado. O
+// limite por IP é baixo: assinar uma vez chega, e repetir não acrescenta nada.
+export const NEWSLETTER_TOKEN_SECRET = (
+  process.env.NEWSLETTER_TOKEN_SECRET || ADMIN_TOKEN || ''
+).trim();
+export const NEWSLETTER_RATE_LIMIT = (() => {
+  const value = Number(process.env.NEWSLETTER_RATE_LIMIT || 3);
+  return Number.isInteger(value) && value > 0 ? value : 3;
+})();

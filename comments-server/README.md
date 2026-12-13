@@ -27,6 +27,9 @@ e as credenciais do Supabase.
 | `/api/admin/comments/<id>` | PATCH | `{"status":"approved"}` ou `{"status":"pending"}` |
 | `/api/admin/comments/<id>` | DELETE | apagar |
 | `/api/forms/<id>` | POST | formulário de contacto: guarda a mensagem (origem verificada, campo armadilha e limite por IP). Responde `{ok:true}` sem devolver o texto |
+| `/api/newsletter/subscribe` | POST | newsletter própria: guarda o email na tabela `inscritos` (minúsculas, `estado=ativo`) e devolve a ligação de cancelamento. Origem verificada, armadilha e limite por IP |
+| `/api/newsletter/unsubscribe?token=…` | GET/POST | cancela a inscrição dessa ligação e mostra uma página simples. Sem origem exigida (é a navegação do email) |
+| `/api/admin/newsletter?status=active&format=csv` | GET | exportação dos ativos (CSV: email e ligação de cancelamento) ou lista JSON com o `ADMIN_TOKEN` |
 | `/api/admin/forms?status=…` | GET | caixa de entrada do formulário: `unread`, `read` ou `all` |
 | `/api/admin/forms/<id>` | PATCH | `{"status":"read"}` ou `{"status":"unread"}` |
 | `/api/admin/forms/<id>` | DELETE | apagar uma mensagem do formulário |
@@ -326,6 +329,38 @@ Worker é registada no log (`[email] …`) e não muda a resposta.
 Para pôr o aviso a funcionar siga o [`form-mailer/README.md`](../form-mailer/README.md)
 (domínio onboardado, destino verificado, Worker publicado e segredo) e defina
 `FORM_MAILER_URL` e `FORM_MAILER_SECRET` na Vercel.
+
+## Newsletter própria (fase 1)
+
+A caixa de assinatura do site (`_includes/subscribe.html`) envia sem recarregar
+para `POST /api/newsletter/subscribe`, no mesmo serviço dos comentários. Os
+emails vivem na tabela `public.inscritos` do Supabase: um email, uma linha;
+cancelar marca `estado='cancelado'` com a data.
+
+- `POST /api/newsletter/subscribe` — `{email, pageUrl}`. Normaliza para
+  minúsculas, rejeita origem errada (403), campo armadilha `website` responde
+  `ok` sem guardar, limite `NEWSLETTER_RATE_LIMIT` (por omissão 3) por IP em
+  10 minutos. Reinscrever um email cancelado volta a pô-lo `ativo` com a mesma
+  ligação de cancelamento.
+- Ligação de cancelamento: `GET /api/newsletter/unsubscribe?token=…`. O token é
+  um HMAC do email com `NEWSLETTER_TOKEN_SECRET` (por omissão cai para o
+  `ADMIN_TOKEN`); só o SHA-256 fica na base de dados. Sem segredo configurado,
+  inscrição e cancelamento respondem 503.
+- Exportação: `GET /api/admin/newsletter?status=active&format=csv` (ou
+  `?status=cancelled`, `?status=all`; sem `format=csv` devolve JSON). Só
+  entram os ativos. O CSV tem duas colunas — email e ligação de cancelamento —
+  para colar em Cco no Gmail e para cada aviso poder trazer a ligação.
+
+```bash
+HOST=https://vascofiresite.vercel.app
+TOKEN=...   # o ADMIN_TOKEN
+
+curl -s -H "Authorization: Bearer $TOKEN" \
+  "$HOST/api/admin/newsletter?status=active&format=csv" -o inscritos.csv
+```
+
+O envio continua **manual** nesta fase: exportar, colar em Cco no Gmail e
+enviar a partir de um só remetente bem configurado (SPF/DKIM/DMARC alinhados).
 
 ## Avisos e moderação pelo Telegram
 

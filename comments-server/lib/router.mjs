@@ -21,7 +21,10 @@ import {
   MAX_NICKNAME,
   MAX_PAGE_ID,
   MODERATION,
+  NEWSLETTER_RATE_LIMIT,
+  NEWSLETTER_TOKEN_SECRET,
   PUBLIC_DIR,
+  SITE_URL,
   RATE_LIMIT,
   RATE_WINDOW_MS,
   TELEGRAM_CHAT_IDS,
@@ -41,20 +44,27 @@ import {
 import {
   countRecentByIpHash,
   countRecentFormsByIpHash,
+  countRecentSubscribersByIpHash,
+  countSubscribers,
   deleteComment,
   deleteFormMessage,
   driver,
   getComment,
+  getSubscriberByEmail,
+  getSubscriberByTokenHash,
   insertComment,
   insertFormMessage,
+  listSubscribers,
   lastTelegramError,
   listAdmin,
   listApproved,
   listFormMessages,
   setFormMessageStatus,
+  setSubscriberEstado,
   setStatus,
   stats,
   updateCommentContent,
+  upsertSubscriber,
 } from './store.mjs';
 import { answerCallback, getTelegramChat, getTelegramMe, settleMessage, telegramEnabled } from './telegram.mjs';
 import { flushTelegramQueue, queueCommentNotice, queueFormNotice } from './outbox.mjs';
@@ -237,6 +247,90 @@ async function handleTelegramUpdate(update) {
   await settleMessage(message, `🚫 Reprovado e eliminado${who}.`);
 }
 
+// ---------------------------------------------------------------- newsletter
+
+// Ligação de cancelamento: um token aleatório por inscrição. Só o SHA-256 fica
+// na base de dados (token_hash); o token em claro vai na ligação do email e
+// não é guardado. NEWSLETTER_TOKEN_SECRET não é usado para assinar: o token
+// aleatório já é secreto — o hash basta para o verificar. O segredo existe
+// para o serviço recusar (503) criar ligações quando não está configurado.
+function requireNewsletterSecret() {
+  if (!NEWSLETTER_TOKEN_SECRET) {
+    throw fail(503, 'NEWSLETTER_TOKEN_SECRET não está definido neste servidor.');
+  }
+}
+
+// Normaliza um email de inscrição: minúsculas e sem espaços. A tabela tem
+// `lower(email)` único, por isso "Ana@Exemplo.PT" e "ana@exemplo.pt" são a
+// mesma pessoa.
+function normalizeEmail(value) {
+  const email = String(value ?? '').trim().toLowerCase().slice(0, 160);
+  return /^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email) ? email : '';
+}
+
+// Vista pública de um inscrito: nunca sai o token_hash nem o hash do IP.
+function subscriberView(s) {
+  return {
+    email: s.email,
+    estado: s.estado,
+    origem: s.origem || '',
+    createdAt: s.createdAt,
+    updatedAt: s.updatedAt || s.createdAt,
+    cancelledAt: s.cancelledAt || null,
+  };
+}
+
+// Token da ligação de cancelamento: HMAC do email com o segredo da newsletter.
+// É determinístico — a exportação pode reconstruir a ligação de cada ativo sem
+// guardar tokens em claro, e só o SHA-256 dele fica na base de dados.
+function unsubscribeTokenFor(email) {
+  return crypto
+    .createHmac('sha256', NEWSLETTER_TOKEN_SECRET)
+    .update(`unsubscribe:${email}`)
+    .digest('base64url');
+}
+
+function unsubscribeUrlFor(req, email) {
+  const host = req.headers['x-forwarded-host'] || req.headers.host || '';
+  const base = host ? `https://${host}` : '';
+  return `${base}/api/newsletter/unsubscribe?token=${unsubscribeTokenFor(email)}`;
+}
+
+// CSV dos ativos para o envio manual em Cco: email e ligação de cancelamento.
+function subscribersCsv(list, req) {
+  const lines = ['email,unsubscribe_url'];
+  for (const s of list) {
+    const url = unsubscribeUrlFor(req, s.email);
+    lines.push(`"${String(s.email).replace(/"/g, '""')}","${url.replace(/"/g, '""')}"`);
+  }
+  return lines.join('\r\n') + '\r\n';
+}
+
+// Página simples do cancelamento: texto fixo, sem dados do inscrito (a ligação
+// é pública — quem a tem pode cancelar, mas não vê o email).
+function unsubscribeHtml(cancelled) {
+  const title = cancelled ? 'Inscrição cancelada' : 'Ligação inválida';
+  const body = cancelled
+    ? '<p>A sua inscrição foi cancelada. Não vai receber mais avisos por email.</p>'
+    : '<p>Esta ligação não é válida. Se chegou aqui por engano, ignore-a.</p>';
+  return `<!doctype html><html lang="pt"><head><meta charset="utf-8">` +
+    `<meta name="viewport" content="width=device-width,initial-scale=1">` +
+    `<title>${title} — Vascofire</title></head><body>` +
+    `<h1>${title}</h1>${body}` +
+    `<p><a href="${SITE_URL}/assinar/">Voltar à página de assinatura</a></p>` +
+    `</body></html>`;
+}
+
+function sendHtml(res, status, html) {
+  res.writeHead(status, {
+    'content-type': 'text/html; charset=utf-8',
+    'content-length': Buffer.byteLength(html),
+    'cache-control': 'no-store',
+    'x-content-type-options': 'nosniff',
+  });
+  res.end(res.headOnly ? undefined : html);
+}
+
 // ---------------------------------------------------------------- estáticos
 
 const staticCache = new Map();
@@ -412,6 +506,105 @@ export async function handle(req, res) {
       pending: updated.status !== 'approved',
       comment: publicComment(updated),
     }, cors);
+  }
+
+  // ------------------------------------------------------------- newsletter
+  // Inscrição: guarda o email na tabela `inscritos` e devolve uma ligação de
+  // cancelamento para o email de confirmação/aviso. O token em claro não fica
+  // guardado; só o SHA-256.
+  if (route === '/api/newsletter/subscribe') {
+    if (method !== 'POST') throw fail(405, 'Método não permitido.');
+    if (!originAllowed(req)) throw fail(403, 'Origem não autorizada.');
+    requireIpSecret();
+    requireNewsletterSecret();
+    const body = await readJson(req);
+
+    // Campo armadilha: só os bots o preenchem.
+    if (text(body.website, 100)) {
+      return sendJson(res, 201, { ok: true }, cors);
+    }
+
+    const email = normalizeEmail(body.email);
+    if (!email) throw fail(400, 'Indique um email válido.');
+
+    const ipHash = hashIp(clientIp(req));
+    const recent = await countRecentSubscribersByIpHash(ipHash);
+    if (recent >= NEWSLETTER_RATE_LIMIT) {
+      throw fail(429, 'Já fez vários pedidos de inscrição seguidos. Tente daqui a pouco.', {
+        'retry-after': String(Math.ceil(RATE_WINDOW_MS / 1000)),
+      });
+    }
+
+    const now = new Date().toISOString();
+    const existing = await getSubscriberByEmail(email);
+    const token = unsubscribeTokenFor(email);
+    const saved = await upsertSubscriber({
+      id: existing ? existing.id : crypto.randomUUID(),
+      email,
+      estado: 'ativo',
+      origem: text(body.pageUrl, 1000) || text(req.headers.origin, 200),
+      tokenHash: hashToken(token),
+      ipHash,
+      createdAt: existing ? existing.createdAt : now,
+      updatedAt: now,
+      cancelledAt: null,
+    });
+
+    return sendJson(res, 201, {
+      ok: true,
+      message: 'Inscrição confirmada. Vai receber um email quando sair um artigo novo.',
+      unsubscribeUrl: unsubscribeUrlFor(req, saved.email),
+    }, cors);
+  }
+
+  // Cancelamento: a ligação vem no email. GET mostra a página; POST também
+  // funciona (para um botão futuro). Sem origem exigida: é uma navegação normal.
+  if (route === '/api/newsletter/unsubscribe') {
+    if (method !== 'GET' && method !== 'POST') throw fail(405, 'Método não permitido.');
+    requireNewsletterSecret();
+    const token = text(url.searchParams.get('token'), 500);
+    if (!token) return sendHtml(res, 400, unsubscribeHtml(false));
+    const subscriber = await getSubscriberByTokenHash(hashToken(token));
+    if (!subscriber) return sendHtml(res, 404, unsubscribeHtml(false));
+    if (subscriber.estado !== 'cancelado') {
+      await setSubscriberEstado(subscriber.id, 'cancelado', new Date().toISOString());
+    }
+    return sendHtml(res, 200, unsubscribeHtml(true));
+  }
+
+  // ------------------------------------------------- newsletter (admin)
+  if (parts[0] === 'api' && parts[1] === 'admin' && parts[2] === 'newsletter') {
+    requireAdmin(req);
+
+    if (method === 'GET' && parts.length === 3) {
+      const status = (url.searchParams.get('status') || 'active').toLowerCase();
+      const estado = status === 'all' ? 'all' : status === 'cancelled' ? 'cancelado' : 'ativo';
+      const format = (url.searchParams.get('format') || 'json').toLowerCase();
+      const list = await listSubscribers(estado);
+      if (format === 'csv') {
+        const csv = subscribersCsv(list, req);
+        res.writeHead(200, {
+          ...cors,
+          'content-type': 'text/csv; charset=utf-8',
+          'content-disposition': `attachment; filename="inscritos-${estado}.csv"`,
+          'content-length': Buffer.byteLength(csv),
+          'cache-control': 'no-store',
+        });
+        res.end(res.headOnly ? undefined : csv);
+        return;
+      }
+      const counts = {
+        active: await countSubscribers('ativo'),
+        cancelled: await countSubscribers('cancelado'),
+      };
+      return sendJson(res, 200, {
+        subscribers: list.map(subscriberView),
+        total: list.length,
+        counts,
+      }, cors);
+    }
+
+    throw fail(405, 'Método não permitido.');
   }
 
   // ---------------------------------------------------- formulário de contacto

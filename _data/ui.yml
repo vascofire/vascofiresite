@@ -22,7 +22,11 @@ rss_topic: Assinar o RSS
 subscribe_title: Aviso por email
 subscribe_hint: Receba um email quando sair um artigo novo. Pode cancelar quando quiser.
 subscribe_cta: Assinar
-subscribe_note: O endereço fica na lista do serviço de email, não neste site. Cada aviso traz uma ligação para cancelar.
+subscribe_note: O endereço fica na lista deste site. Cada aviso traz uma ligação para cancelar.
+subscribe_ok: Inscrição confirmada. Obrigado!
+subscribe_error: Não foi possível assinar. Tente novamente.
+subscribe_limit: Já fez vários pedidos seguidos. Tente daqui a pouco.
+subscribe_offline: O serviço de assinatura está indisponível. Tente mais tarde.
 subscribe_off: A assinatura por email ainda não está ligada. Entretanto, pode seguir o site por RSS.
 share: Partilhar
 comments: Comentários

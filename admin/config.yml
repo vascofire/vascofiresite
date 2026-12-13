@@ -871,7 +871,7 @@ collections:
             name: "newsletter_url"
             widget: "string"
             required: false
-            hint: "URL de embed do serviço da lista (ex.: https://buttondown.email/api/emails/embed-subscribe/<utilizador>). Vazio, a página /assinar/ mostra só o RSS."
+            hint: "Deixe vazio: a caixa de assinatura usa automaticamente o serviço dos comentários (pasta comments-server/, tabela inscritos). Só preencha para usar um serviço externo; nesse caso o endereço tem de aceitar um POST com o campo email."
           - label: "Texto do rodapé"
             name: "footer_text"
             widget: "string"

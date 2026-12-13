@@ -1,21 +1,30 @@
 {%- assign s = site.data.settings -%}
 {%- assign ui = site.data.ui -%}
 {%- assign newsletter = s.newsletter_url | default: "" | strip -%}
+{%- assign c = site.data.comments -%}
+{%- assign api = newsletter -%}
+{%- if api == "" and c.enabled and c.host and c.host != "" -%}{%- assign api = c.host | append: "/api/newsletter/subscribe" -%}{%- endif -%}
 
 <section class="contact" id="assinar">
   <h2 class="contact__title">{{ ui.subscribe_title | default: "Aviso por email" }}</h2>
-  {%- if newsletter != "" -%}
+  {%- if api != "" -%}
   <p class="contact__hint">{{ ui.subscribe_hint | default: "Receba um email quando sair um artigo novo. Pode cancelar quando quiser." }}</p>
-  <form class="contact__form" action="{{ newsletter }}" method="post" target="_blank" rel="noopener">
+  <form class="contact__form" action="{{ api }}" method="post" data-form data-sending="{{ ui.form_sending | default: '…' | escape }}" data-ok="{{ ui.subscribe_ok | default: 'Inscrição confirmada. Obrigado!' | escape }}" data-error="{{ ui.subscribe_error | default: 'Não foi possível assinar. Tente novamente.' | escape }}" data-limit="{{ ui.subscribe_limit | default: 'Já fez vários pedidos seguidos. Tente daqui a pouco.' | escape }}" data-offline="{{ ui.subscribe_offline | default: 'O serviço de assinatura está indisponível. Tente mais tarde.' | escape }}">
     <div class="contact__field contact__field--full">
       <label for="newsletter-email">{{ ui.form_email | default: "Email" }} *</label>
       <input id="newsletter-email" name="email" type="email" required maxlength="160" autocomplete="email" placeholder="o.seu@email.pt">
     </div>
+    {%- comment -%}Campo armadilha: escondido dos leitores, só os bots o preenchem.{%- endcomment -%}
+    <div class="contact__trap" aria-hidden="true">
+      <label for="newsletter-website">Website</label>
+      <input id="newsletter-website" name="website" type="text" tabindex="-1" autocomplete="off">
+    </div>
     <button class="contact__submit" type="submit">{{ ui.subscribe_cta | default: "Assinar" }}</button>
+    <p class="contact__status" data-form-status role="status" aria-live="polite"></p>
   </form>
-  <p class="contact__hint">{{ ui.subscribe_note | default: "O endereço fica na lista do serviço de email, não neste site. Cada aviso traz uma ligação para cancelar." }}</p>
+  <p class="contact__hint">{{ ui.subscribe_note | default: "O endereço fica na lista deste site. Cada aviso traz uma ligação para cancelar." }}</p>
   {%- else -%}
   <p class="contact__hint">{{ ui.subscribe_off | default: "A assinatura por email ainda não está ligada. Entretanto, pode seguir o site por RSS:" }}</p>
   <p><a class="btn btn--ghost" href="{{ '/feed.xml' | relative_url }}">{{ ui.rss_topic | default: "Assinar o RSS" }}</a></p>
   {%- endif -%}
-</section>
+  <noscript><p class="contact__hint">Ative o JavaScript para assinar por esta caixa. O RSS continua disponível em <a href="{{ '/feed.xml' | relative_url }}">{{ ui.rss_topic | default: "Assinar o RSS" }}</a>.</p></noscript>
