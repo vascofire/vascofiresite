@@ -1,2 +1,4 @@
 # Gerada por tools/list-apps.mjs a cada push. Não edite à mão.
-items: []
+items:
+  - label: "teste-selector.txt"
+    value: "/documentos/teste-selector.txt"

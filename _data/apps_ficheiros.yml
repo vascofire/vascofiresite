@@ -2,3 +2,5 @@
 items:
   - label: "jogo-da-memoria/"
     value: "/apps/jogo-da-memoria/"
+  - label: "teste-selector/"
+    value: "/apps/teste-selector/"
