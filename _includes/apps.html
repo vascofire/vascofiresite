@@ -42,12 +42,14 @@
 
       <div class="grid grid--3">
         {%- for item in apps -%}
-          {%- if item.tipo == "download" -%}{%- assign is_download = true -%}{%- else -%}{%- assign is_download = false -%}{%- endif -%}
-          {%- if is_download -%}
-            {%- assign href = item.url -%}
+          {%- comment -%} O ficheiro escolhido na lista do repositório vem primeiro; o upload e a ligação antiga servem de reserva. {%- endcomment -%}
+          {%- assign link = item.ficheiro_repo | default: item.ficheiro | default: item.url -%}
+          {%- if link contains "://" -%}
+            {%- assign href = link -%}
           {%- else -%}
-            {%- assign href = item.url | relative_url -%}
+            {%- assign href = link | relative_url -%}
           {%- endif -%}
+          {%- if item.tipo == "download" or link contains "://" -%}{%- assign is_download = true -%}{%- else -%}{%- assign is_download = false -%}{%- endif -%}
         <article class="card card-style-{{ t.card_style | default: 'soft' }}" data-categoria-slug="{{ item.categoria | slugify }}" data-tipo="{{ item.tipo | default: 'web' }}">
           {%- if item.image_svg and item.image_svg != "" -%}
           <a class="card__media" href="{{ href }}"{% if is_download %} target="_blank" rel="noopener"{% endif %} tabindex="-1" aria-hidden="true">

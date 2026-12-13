@@ -208,59 +208,61 @@ passo a passo para a tornar a página inicial está na própria página, em
 ## Aplicações, jogos e documentos
 
 **Aplicações e jogos** (`_apps/`) e **Documentos** (`_docs/`) alimentam a
-galeria `/apps/`. O **tipo** decide o botão: *Jogável no browser* mostra
-“Iniciar” e aponta para `/apps/<endereço>/`; *Transferível* mostra
-“Transferir” e aponta para o ficheiro num Release do GitHub. Os documentos
-mostram “Abrir documento” e o ficheiro vive em `documentos/` ou num Release/R2.
-O ficheiro em si (HTML, `.exe`, `.apk` ou PDF) carrega-se no GitHub, não no
-gestor; aqui preenche-se o cartão.
+galeria `/apps/`. O ficheiro fica primeiro no GitHub, na pasta `apps/` ou
+`documentos/`. No cartão, o campo **Ficheiro no GitHub** mostra esses ficheiros
+numa lista: escolha um e o cartão passa a apontar para ele, sem escrever
+endereços à mão. A lista é refeita em cada push, por isso um ficheiro novo
+aparece alguns minutos depois de o carregar.
 
-O gestor só carrega imagens. Os ficheiros dos jogos e dos documentos vão sempre
-pelo GitHub.
-
-### Qual dos três casos
-
-| O que publica | Onde fica o ficheiro | Botão no cartão |
+| O que publica | No gestor | Botão no cartão |
 | --- | --- | --- |
-| Jogo ou app em HTML | `apps/<endereço>/index.html` | **Iniciar** |
-| `.exe` ou `.apk` | Release do GitHub | **Transferir** |
-| PDF, EPUB ou Markdown | `documentos/` até 25 MiB | **Abrir documento** |
+| Jogo ou app que corre no navegador | **Tipo** *Jogo ou app no browser* e o ficheiro da pasta `apps/` em **Ficheiro no GitHub** | **Iniciar** |
+| `.exe`, `.apk` ou ficheiro grande | **Ficheiro para transferir** e o link do Release em **Ligação externa** | **Transferir** |
+| PDF, EPUB ou Markdown | Em **Documentos**, o ficheiro da pasta `documentos/` em **Ficheiro no GitHub** | **Abrir documento** |
 
 ### 1. Jogo ou app que corre no navegador
 
-1. No GitHub, crie a pasta `apps/<endereço>/` e carregue `index.html`, com os
-   CSS, JS e imagens que precisar. Exemplo: `apps/jogo-da-memoria/index.html`.
-2. Em **Aplicações e jogos**, crie o cartão: **Título**, **Subtítulo**, **Data**,
+1. Em **Aplicações e jogos**, crie o cartão: **Título**, **Subtítulo**, **Data**,
    **Miniatura** (16:9, cerca de 1200×675 px, carregada em Multimédia) e
    **Descrição**.
-3. Escolha **Tipo** *Jogável no browser* e escreva **Ligação** `/apps/<endereço>/`,
-   com as duas barras.
+2. Escolha **Tipo** *Jogo ou app no browser*.
+3. Em **Ficheiro no GitHub**, escolha o `.html` do jogo. Um jogo simples é um só
+   ficheiro, com o CSS e o JavaScript dentro, em `apps/<nome>.html`. Se o ficheiro
+   ainda não estiver na lista, carregue-o primeiro no GitHub, em `apps/`, e
+   espere que o workflow corra. Sem ficheiro no repositório, o campo
+   **Ficheiro (upload)** carrega um `.html` pequeno para `apps/`.
 4. Preencha **Categoria**, **Temas**, **Ordem**, **Em destaque** e **Estado**.
-5. Publique. O cartão aparece em `/apps/` com o botão **Iniciar** e a página de
-   detalhe em `/apps/<endereço>/detalhes/`.
+5. Publique. O cartão aparece em `/apps/` com **Iniciar**, que abre o jogo, e a
+   página de detalhe em `/apps/<endereço>/detalhes/`.
 
-Nunca crie `apps/index.html`: esse endereço é a página da galeria.
+Se o jogo tiver vários ficheiros (imagens, sons), deixe a pasta
+`apps/<endereço>/` no GitHub com o `index.html` dentro e escolha-a em
+**Ficheiro no GitHub**: o cartão aponta para a pasta. Use ficheiros até cerca de
+20 MB; acima disso, um Release do GitHub.
 
 ### 2. App para transferir (`.exe`, `.apk`)
 
 1. No GitHub, abra **Releases → Draft a new release** e anexe o ficheiro.
-2. Crie o cartão como no caso 1, mas com **Tipo** *Transferível*.
-3. Em **Ligação**, cole o endereço do ficheiro do Release.
+2. Crie o cartão como no caso 1, mas com **Tipo** *Ficheiro para transferir*.
+3. Em **Ligação externa**, cole o endereço do ficheiro do Release:
+   `https://github.com/<utilizador>/<repo>/releases/latest/download/<ficheiro>`.
+   Este endereço continua certo quando sobe a versão.
 4. Preencha **Plataforma**, **Tamanho** e **Versão**: aparecem por baixo do
    botão **Transferir**.
 
-Não ponha `.exe` ou `.apk` no repositório. O Cloudflare Pages limita cada
-ficheiro a 25 MiB e os binários ficam no histórico Git para sempre.
+Não ponha `.exe` ou `.apk` no repositório: o Cloudflare Pages limita cada
+ficheiro a 25 MiB e os binários ficam no histórico Git para sempre. Um ficheiro
+pequeno (até cerca de 20 MB) pode ir em **Ficheiro**.
 
 ### 3. Documento
 
-1. No GitHub, carregue o PDF, EPUB ou Markdown para `documentos/`. A pasta é
-   criada com o primeiro ficheiro. Acima de 25 MiB, use um Release ou R2.
-2. Em **Documentos**, crie o cartão: **Título**, **Subtítulo**, **Data**, **Capa**,
+1. Em **Documentos**, crie o cartão: **Título**, **Subtítulo**, **Data**, **Capa**,
    **Categoria**, **Formato**, **Tamanho** e **Resumo**.
-3. Em **Ficheiro**, escreva `/documentos/<nome-do-ficheiro>.pdf` ou cole o
-   endereço do Release.
-4. Preencha **Ordem**, **Em destaque** e **Estado**, e publique. O cartão entra em
+2. Em **Ficheiro no GitHub**, escolha o PDF, EPUB ou Markdown da pasta
+   `documentos/`. Se ainda não estiver na lista, carregue-o primeiro no GitHub e
+   espere que o workflow corra. Acima de cerca de 20 MB, cole antes o link de um
+   Release ou do R2 no campo **Ficheiro (upload)**.
+3. Preencha **Ordem**, **Em destaque** e **Estado**, e publique. O cartão entra em
    `/apps/` com **Abrir documento** e a página de detalhe em
    `/documentos/<endereço>/`.
 
@@ -270,9 +272,10 @@ O texto de **Descrição** (apps) e **Resumo** (documentos) não fica no cartão
 aparece na página de detalhe de cada item, em `/apps/<endereço>/detalhes/` ou
 `/documentos/<endereço>/`, a que se chega pelo botão **Detalhes** do cartão.
 
-O endereço sai do **título**, não do nome do ficheiro do cartão: «Jogo da
-Memória» dá `jogo-da-memoria`. Use o mesmo nome na pasta do jogo. Os **Temas**
-vêm da lista em **Definições › Temas**.
+O endereço da página de detalhe sai do **título**: «Jogo da Memória» dá
+`jogo-da-memoria`. O jogo em si fica no endereço que escolheu em **Ficheiro no
+GitHub**, como `/apps/<nome-do-ficheiro>.html` ou a pasta `/apps/<nome>/`. Os **Temas** vêm da lista em
+**Definições › Temas**.
 
 O guia técnico, com os limites de tamanho e de ficheiros, está no `README.md`, em
 “Galeria de apps, jogos e documentos”.

@@ -264,21 +264,42 @@ item real:
 
 | O que publica | Onde fica o ficheiro | Botão no cartão |
 | --- | --- | --- |
-| Jogo ou app em HTML | `apps/<endereço>/` (um `index.html` e o que precisar) | **Iniciar** (abre no navegador) |
+| Jogo ou app em HTML | pasta `apps/` do GitHub, escolhida no campo **Ficheiro no GitHub** (ou upload, campo **Ficheiro**) | **Iniciar** (abre o jogo) |
 | `.exe`, `.apk` ou ficheiro grande | **GitHub Releases** do repositório (até 2 GiB por ficheiro) | **Transferir** (com plataforma e tamanho) |
-| Documento PDF, EPUB ou Markdown | `documentos/` se tiver menos de 25 MiB; maior em Releases ou R2 | **Abrir documento** |
+| Documento PDF, EPUB ou Markdown | pasta `documentos/` do GitHub, escolhida no campo **Ficheiro no GitHub**; maior que 25 MiB em Releases ou R2 | **Abrir documento** |
 
-O HTML não passa pelo build: `apps/<endereço>/` é copiado tal e qual, por isso
-um jogo pode ter os seus próprios CSS, JS, imagens e `.wasm`. Regras:
+O HTML e os documentos não passam pelo build: `apps/` e `documentos/` são
+copiados tal e qual, por isso um jogo pode ter os seus CSS, JS e `.wasm`.
 
-- O jogo vive em `apps/<endereço>/index.html`; **nunca** crie `apps/index.html`,
-  que colide com a página da galeria.
-- Os ficheiros são carregados no GitHub (**Add file → Upload files**), porque o
-  CMS só carrega imagens; depois preencha o cartão no CMS.
+Onde fica cada ficheiro:
+
+- App de um ficheiro: `apps/<nome>.html`.
+- App com vários ficheiros: `apps/<nome>/index.html`, com os restantes ficheiros
+  na mesma pasta. O cartão aponta para a pasta, que abre o `index.html`.
+- Documento: `documentos/<nome>.pdf` (ou `.epub`, `.md`).
+- `.exe`, `.apk`, `.zip`: nunca no repositório, só num Release.
+
+O ficheiro deve estar no GitHub antes de o cartão ser publicado. O campo
+**Ficheiro no GitHub** do CMS mostra uma lista do que já existe em `apps/` e
+`documentos/`; não é preciso escrever endereços. A lista vem de
+`_data/apps_ficheiros.yml` e `_data/documentos_ficheiros.yml`, que o workflow
+`.github/workflows/apps-list.yml` refaz a cada push com
+`node tools/list-apps.mjs`. Um ficheiro novo aparece no CMS depois de o workflow
+correr. O campo **Ficheiro (upload)** continua como reserva para HTML pequeno.
+
+Regras:
+
+- O jogo vive no ficheiro carregado em **Ficheiro** (por exemplo `apps/jogo.html`);
+  **nunca** crie `apps/index.html`, que é a página da galeria.
+- Os ficheiros carregam-se no gestor, no campo **Ficheiro** do cartão; um jogo
+  com vários ficheiros fica numa pasta de `apps/`, indicada em **Ligação externa**.
 - **Não** coloque `.exe`/`.apk` no repositório: o Cloudflare Pages limita cada
   ficheiro a 25 MiB e os binários ficam no histórico Git para sempre. Publique
   um Release (**Releases → Draft a new release**) e cole o link do ficheiro no
-  campo **Ligação**.
+  campo **Ligação externa**, no formato
+  `https://github.com/<utilizador>/<repo>/releases/latest/download/<ficheiro>`.
+  Este endereço continua certo quando sobe a versão; um link com
+  `releases/download/v1.2/...` parte na versão seguinte.
 - A miniatura do cartão é uma imagem em `uploads/`, 16:9 (cerca de
   1200×675 px).
 - O total de ficheiros do site é 20 000 (plano gratuito do Pages); um jogo

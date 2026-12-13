@@ -228,7 +228,7 @@ collections:
     label_singular: "Aplicação ou jogo"
     folder: "_apps/"
     create: true
-    description: "Os apps e jogos que aparecem na galeria /apps/. Cada cartão aponta para um jogo em HTML (jogável no navegador) ou para um ficheiro .exe/.apk publicado num Release do GitHub. O ficheiro do jogo carrega-se no GitHub, em apps/<endereço>/; aqui só se preenche o cartão."
+    description: "Os apps e jogos que aparecem na galeria /apps/. O app deve estar primeiro na pasta apps/ do GitHub: depois escolha-o no campo «Ficheiro no GitHub». Para um .exe ou .apk grande, cole o link do Release no campo «Ligação externa»."
     summary: "{{title}} — {{tipo}}"
     sortable_fields: ["date", "title"]
     fields:
@@ -250,11 +250,11 @@ collections:
         widget: "select"
         options:
           [
-            { label: "Jogável no browser (HTML)", value: "web" },
-            { label: "Transferível (.exe/.apk)", value: "download" },
+            { label: "Jogo ou app no browser (HTML)", value: "web" },
+            { label: "Ficheiro para transferir (.exe/.apk/.zip)", value: "download" },
           ]
         default: "web"
-        hint: "Jogável no browser mostra «Iniciar»; transferível mostra «Transferir» e abre o ficheiro num novo separador."
+        hint: "No browser mostra «Iniciar»; transferível mostra «Transferir» e abre o ficheiro num novo separador."
       - label: "Categoria"
         name: "categoria"
         widget: "select"
@@ -273,7 +273,29 @@ collections:
           value_field: "items.*.name",
           hint: "Etiquetas opcionais; vêm da mesma lista dos artigos, em Definições › Temas.",
         }
-      - { label: "Ligação", name: "url", widget: "string", hint: "Jogável: /apps/<endereço>/ (com barras). Transferível: link do ficheiro num Release do GitHub." }
+      - label: "Ficheiro no GitHub"
+        name: "ficheiro_repo"
+        widget: "relation"
+        collection: "settings"
+        file: "apps_ficheiros"
+        required: false
+        search_fields: ["items.*.label"]
+        display_fields: ["items.*.label"]
+        value_field: "items.*.value"
+        hint: "O app já está na pasta apps/ do repositório? Escolha-o nesta lista. A pasta apps/<nome>/ abre o index.html. A lista é refeita a cada push, por isso um ficheiro novo aparece alguns minutos depois de o carregar."
+      - label: "Ficheiro (upload)"
+        name: "ficheiro"
+        widget: "file"
+        required: false
+        media_folder: "apps"
+        public_folder: "/apps"
+        hint: "Reserva para um HTML pequeno: carrega o ficheiro para apps/. Se escolheu «Ficheiro no GitHub», deixe este vazio. Um jogo com vários ficheiros deve ficar numa pasta de apps/, com o index.html dentro."
+      - label: "Ligação externa"
+        name: "url"
+        widget: "string"
+        required: false
+        pattern: ['^(https://|/)[^\s]+$', 'Comece por https:// (ou por / para um caminho do site), sem espaços.']
+        hint: "Só para transferíveis e ficheiros grandes. Cole o link do ficheiro num Release do GitHub e prefira o formato https://github.com/<utilizador>/<repo>/releases/latest/download/<ficheiro>: continua certo quando sobe a versão. Deixe vazio quando escolheu um ficheiro acima."
       - label: "Plataforma"
         name: "plataforma"
         widget: "select"
@@ -307,7 +329,7 @@ collections:
     label_singular: "Documento"
     folder: "_docs/"
     create: true
-    description: "Documentos publicados na galeria, em /apps/#documentos. O ficheiro (PDF, EPUB ou Markdown) vive em documentos/ ou num Release/R2; aqui só se preenche o cartão."
+    description: "Documentos publicados na galeria, em /apps/#documentos. O documento deve estar primeiro na pasta documentos/ do GitHub: depois escolha-o no campo «Ficheiro no GitHub». Para ficheiros grandes, cole o link do Release no campo «Ficheiro (upload)»."
     summary: "{{title}} — {{formato}}"
     sortable_fields: ["date", "title"]
     fields:
@@ -328,7 +350,22 @@ collections:
         name: "categoria"
         widget: "select"
         options: [Guias, Apontamentos, Manuais, Relatórios]
-      - { label: "Ficheiro", name: "ficheiro", widget: "string", hint: "Caminho do ficheiro: /documentos/<nome>.pdf (até 25 MiB) ou link de um Release/R2." }
+      - label: "Ficheiro no GitHub"
+        name: "ficheiro_repo"
+        widget: "relation"
+        collection: "settings"
+        file: "documentos_ficheiros"
+        required: false
+        search_fields: ["items.*.label"]
+        display_fields: ["items.*.label"]
+        value_field: "items.*.value"
+        hint: "O documento já está na pasta documentos/ do repositório? Escolha-o nesta lista. A lista é refeita a cada push, por isso um ficheiro novo aparece alguns minutos depois de o carregar."
+      - label: "Ficheiro (upload)"
+        name: "ficheiro"
+        widget: "file"
+        media_folder: "documentos"
+        public_folder: "/documentos"
+        hint: "Reserva para um ficheiro pequeno: carrega-o para documentos/ (até cerca de 20 MB). Se escolheu «Ficheiro no GitHub», deixe este vazio. Se o ficheiro for maior, use um Release e cole o link completo neste campo."
       - label: "Formato"
         name: "formato"
         widget: "select"
@@ -946,6 +983,35 @@ collections:
             hint: "Os temas que pode escolher nos artigos e nas apps. Acrescente, edite ou apague itens; a lista aparece no campo «Temas» de cada artigo. Apagar um tema não altera os artigos que já o usam."
             fields:
               - { label: "Nome", name: "name", widget: "string", hint: "Nome do tema, como aparece no site (ex.: Fotografia)." }
+
+      # --------------------------------------------- Ficheiros das galerias
+      # Listas lidas pelo campo «Ficheiro no GitHub» dos cartões. São geradas
+      # por tools/list-apps.mjs a partir das pastas apps/ e documentos/.
+      - label: "Ficheiros dos apps e jogos"
+        name: "apps_ficheiros"
+        file: "_data/apps_ficheiros.yml"
+        fields:
+          - label: "Lista"
+            name: "items"
+            widget: "list"
+            required: false
+            hint: "Gerada a cada push pelo workflow .github/workflows/apps-list.yml. Editar aqui não muda a pasta apps/; a próxima execução repõe a lista."
+            fields:
+              - { label: "Nome", name: "label", widget: "string" }
+              - { label: "Endereço no site", name: "value", widget: "string" }
+
+      - label: "Ficheiros dos documentos"
+        name: "documentos_ficheiros"
+        file: "_data/documentos_ficheiros.yml"
+        fields:
+          - label: "Lista"
+            name: "items"
+            widget: "list"
+            required: false
+            hint: "Gerada a cada push pelo workflow .github/workflows/apps-list.yml. Editar aqui não muda a pasta documentos/; a próxima execução repõe a lista."
+            fields:
+              - { label: "Nome", name: "label", widget: "string" }
+              - { label: "Endereço no site", name: "value", widget: "string" }
 
       # ------------------------------------------------------------ Textos do site
       - label: "Textos do site"

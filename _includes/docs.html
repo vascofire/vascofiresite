@@ -12,11 +12,12 @@
 {%- if docs.size > 0 -%}
 <div class="grid grid--3">
   {%- for item in docs -%}
-    {%- if item.ficheiro contains "://" -%}
-      {%- assign href = item.ficheiro -%}
+    {%- assign link = item.ficheiro_repo | default: item.ficheiro -%}
+    {%- if link contains "://" -%}
+      {%- assign href = link -%}
       {%- assign is_external = true -%}
     {%- else -%}
-      {%- assign href = item.ficheiro | relative_url -%}
+      {%- assign href = link | relative_url -%}
       {%- assign is_external = false -%}
     {%- endif -%}
   <article class="card card-style-{{ t.card_style | default: 'soft' }}">

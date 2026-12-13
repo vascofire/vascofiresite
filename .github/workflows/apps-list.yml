@@ -1,0 +1,33 @@
+name: Lista de ficheiros para o CMS
+
+# Mantém as listas do campo «Ficheiro no GitHub» iguais às pastas apps/ e
+# documentos/. O workflow só toca em _data/, por isso não se repete.
+
+on:
+  push:
+    branches: ["main", "master"]
+    paths:
+      - "apps/**"
+      - "documentos/**"
+      - "tools/list-apps.mjs"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  list:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: node tools/list-apps.mjs
+      - name: Guardar a lista
+        run: |
+          if git diff --quiet -- _data/apps_ficheiros.yml _data/documentos_ficheiros.yml; then
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add _data/apps_ficheiros.yml _data/documentos_ficheiros.yml
+          git commit -m "Atualiza a lista de ficheiros do CMS"
+          git push
