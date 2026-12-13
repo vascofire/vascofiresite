@@ -173,7 +173,7 @@ test("/callback com o state certo troca o código e entrega o token à origem do
   assert.match(html, /, message\.origin\);/, "o token vai para a origem que respondeu, não para *");
 
   // A origem configurada é aceite; qualquer outra não.
-  assert.match(html, /return allowed\.indexOf\(origin\) !== -1;/);
+  assert.match(html, /allowed\.indexOf\(message\.origin\) === -1/);
   assert.match(html, /https:\/\/vascofiresite\.pages\.dev/);
 
   // O state já foi usado: o cookie é apagado.
@@ -223,6 +223,17 @@ test("/callback com o GitHub inacessível responde 502", async () => {
   );
 
   assert.equal(res.status, 502);
+});
+
+test("/status mostra as origens e se o id/secret existem, sem mostrar o secret", async () => {
+  const res = await worker.fetch(request("/status"), ENV);
+
+  assert.equal(res.status, 200);
+  const html = await res.text();
+  assert.match(html, /https:\/\/vascofiresite\.pages\.dev/);
+  assert.match(html, /definido \(cid\)/);
+  assert.match(html, /GITHUB_CLIENT_SECRET/);
+  assert.doesNotMatch(html, />segredo</, "o valor do secret nunca aparece");
 });
 
 test("caminho desconhecido responde 404", async () => {
