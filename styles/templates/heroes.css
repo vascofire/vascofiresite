@@ -24,19 +24,46 @@
   background: linear-gradient(180deg, var(--surface) 0%, var(--bg) 100%);
   border-bottom: 1px solid var(--border);
 }
-/* O fundo é um canto no lado direito. Um só gradiente radial apaga-o para
-   a esquerda e para baixo, antes da fila dos números, para não passar por
-   trás de «Artigos, Autores, Temas». */
+/* O fundo é um canto no lado direito, limitado em altura para acabar
+   antes da fila dos números («Artigos, Autores, Temas»): assim o desenho
+   vê-se inteiro e nunca fica por trás dos números. A máscara só apaga a
+   esquerda. */
 .hero--tpl .hero__bg {
   position: absolute;
   top: 0;
   right: 0;
   z-index: 0;
   width: min(62%, 820px);
-  height: 100%;
+  height: min(54%, 300px);
   pointer-events: none;
-  -webkit-mask-image: radial-gradient(70% 95% at 100% 0%, #000 0%, #000 40%, transparent 72%);
-  mask-image: radial-gradient(70% 95% at 100% 0%, #000 0%, #000 40%, transparent 72%);
+  -webkit-mask-image: linear-gradient(90deg, transparent 0%, #000 35%);
+  mask-image: linear-gradient(90deg, transparent 0%, #000 35%);
+}
+/* Split e Grid têm a caixa dos números com fundo próprio e mais alta:
+   o desenho fica um pouco mais baixo para não tocar nessa caixa. */
+.tpl-split .hero--tpl .hero__bg,
+.tpl-grid .hero--tpl .hero__bg { height: min(48%, 300px); }
+/* Ponto do gráfico: um anel parte do ponto e alarga-se, sem sair do sítio. */
+.hero__bg-pulse-ring {
+  transform-origin: 540px 100px;
+  animation: hero-pulse-ring 2.2s ease-out infinite;
+}
+.hero__bg-pulse-dot {
+  transform-origin: 540px 100px;
+  animation: hero-pulse-dot 2.2s ease-in-out infinite;
+}
+@keyframes hero-pulse-ring {
+  0% { transform: scale(1); opacity: 0.55; }
+  70% { opacity: 0.28; }
+  100% { transform: scale(3.2); opacity: 0; }
+}
+@keyframes hero-pulse-dot {
+  0%, 100% { transform: scale(1); }
+  50% { transform: scale(1.45); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .hero__bg-pulse-ring,
+  .hero__bg-pulse-dot { animation: none; }
 }
 .hero--tpl .hero__inner--tpl {
   position: relative;
@@ -204,11 +231,11 @@
   /* No telemóvel o fundo fica só à direita e apaga-se para a esquerda,
      para não passar por trás do título nem do subtítulo. */
   .hero--tpl .hero__bg {
-    width: min(58%, 520px);
-    opacity: 0.8;
-    -webkit-mask-image: linear-gradient(90deg, transparent 0%, #000 100%);
-    mask-image: linear-gradient(90deg, transparent 0%, #000 100%);
+    width: min(72%, 300px);
+    opacity: 0.85;
   }
+  .tpl-split .hero--tpl .hero__bg,
+  .tpl-grid .hero--tpl .hero__bg { width: min(72%, 300px); }
 }
 @media (max-width: 560px) {
   .hero--tpl .hero__inner--tpl { padding-block: clamp(2rem, 8vw, 2.75rem); }

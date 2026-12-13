@@ -1,118 +1,112 @@
 {%- comment -%}
-  Fundo SVG do cabeçalho de cada template, no género do fundo do Mosaico.
+  Fundo SVG do cabeçalho «Padrão do template» — o mesmo desenho em
+  todos os templates: gráfico de função, palanca negra gigante, coruja
+  da educação, livro aberto, computador portátil e o símbolo π.
 
-  Os desenhos usam só os tokens da paleta (--accent, --accent-2, --text,
-  --border), por isso mudam com a paleta e com o modo claro/escuro. O SVG
+  O desenho usa só os tokens da paleta (--accent, --accent-2, --text,
+  --border), por isso muda com a paleta e com o modo claro/escuro. O SVG
   fica por trás do texto e não apanha cliques.
 
   Uso: {% include hero-bg.html key=key %}
 {%- endcomment -%}
 {%- assign key = include.key | default: "aurora" -%}
-<svg class="hero__bg hero__bg--{{ key }}" viewBox="0 0 800 800" preserveAspectRatio="xMidYMid slice" aria-hidden="true" focusable="false">
-{%- case key -%}
+<svg class="hero__bg hero__bg--{{ key }}" viewBox="425 -5 375 425" preserveAspectRatio="xMaxYMin meet" aria-hidden="true" focusable="false">
+  <g fill="none" stroke-linecap="round" stroke-linejoin="round">
 
-{%- when "magazine" -%}
-  <line x1="596" y1="0" x2="596" y2="800" stroke="var(--text)" stroke-width="3" opacity="0.28"/>
-  <line x1="632" y1="0" x2="632" y2="800" stroke="var(--border)" stroke-width="2"/>
-  <line x1="668" y1="0" x2="668" y2="800" stroke="var(--border)" stroke-width="2"/>
-  <rect x="470" y="120" width="80" height="80" fill="var(--accent)" opacity="0.5"/>
-  <rect x="470" y="220" width="80" height="16" fill="var(--accent-2)" opacity="0.7"/>
-  <rect x="470" y="252" width="50" height="16" fill="var(--text)" opacity="0.3"/>
-  <circle cx="700" cy="560" r="70" fill="none" stroke="var(--accent)" stroke-width="6" opacity="0.4"/>
+    <g stroke-width="1.8">
+      <line x1="440" y1="40" x2="440" y2="300" stroke="var(--border)" opacity="0.20" stroke-dasharray="3 3"/>
+      <line x1="440" y1="270" x2="790" y2="270" stroke="var(--border)" opacity="0.25"/>
+      <line x1="570" y1="40" x2="570" y2="300" stroke="var(--border)" opacity="0.15" stroke-dasharray="3 6"/>
+      <line x1="700" y1="40" x2="700" y2="300" stroke="var(--border)" opacity="0.15" stroke-dasharray="3 6"/>
 
-{%- when "portfolio" -%}
-  <rect x="430" y="90" width="300" height="220" rx="8" fill="var(--accent)" opacity="0.14"/>
-  <rect x="520" y="230" width="300" height="220" rx="8" fill="var(--accent-2)" opacity="0.2"/>
-  <rect x="380" y="480" width="240" height="170" rx="8" fill="none" stroke="var(--text)" stroke-width="4" opacity="0.3"/>
-  <circle cx="470" cy="180" r="46" fill="var(--accent-2)" opacity="0.5"/>
-  <path d="M380 760 L620 560 L740 640" fill="none" stroke="var(--accent)" stroke-width="6" opacity="0.35"/>
+      <path d="M 435 255 C 470 250, 500 130, 540 100 C 585 65, 615 190, 675 160 C 725 130, 755 75, 790 40" stroke="var(--accent-2)" stroke-width="2.5" opacity="0.40"/>
+      <circle class="hero__bg-pulse-ring" cx="540" cy="100" r="5" fill="none" stroke="var(--accent-2)" stroke-width="1.5" opacity="0.55"/>
+      <circle class="hero__bg-pulse-dot" cx="540" cy="100" r="5" fill="var(--accent-2)" stroke="none" opacity="0.55"/>
+    </g>
 
-{%- when "studio" -%}
-  <line x1="180" y1="0" x2="180" y2="800" stroke="var(--border)" stroke-width="2"/>
-  <line x1="380" y1="0" x2="380" y2="800" stroke="var(--border)" stroke-width="2"/>
-  <line x1="580" y1="0" x2="580" y2="800" stroke="var(--border)" stroke-width="2"/>
-  <circle cx="620" cy="380" r="200" fill="none" stroke="var(--accent)" stroke-width="2" opacity="0.45"/>
-  <circle cx="620" cy="380" r="120" fill="var(--accent-2)" opacity="0.12"/>
-  <rect x="560" y="120" width="120" height="120" fill="none" stroke="var(--text)" stroke-width="3" opacity="0.25"/>
+    <text x="750" y="65" font-size="52" font-family="Georgia, serif" font-style="italic" fill="var(--accent)" stroke="none" opacity="0.60">π</text>
 
-{%- when "journal" -%}
-  <g stroke="var(--border)" stroke-width="2" opacity="0.75">
-    <line x1="0" y1="140" x2="800" y2="140"/>
-    <line x1="0" y1="230" x2="800" y2="230"/>
-    <line x1="0" y1="320" x2="800" y2="320"/>
-    <line x1="0" y1="410" x2="800" y2="410"/>
-    <line x1="0" y1="500" x2="800" y2="500"/>
-    <line x1="0" y1="590" x2="800" y2="590"/>
-    <line x1="0" y1="680" x2="800" y2="680"/>
+    <g stroke-width="2.5">
+      <path d="M 648 118 C 632 55, 668 12, 736 2 C 758 -1, 775 6, 786 15 C 772 10, 752 9, 735 15 C 674 36, 646 80, 656 120" stroke="var(--accent)" stroke-width="2" opacity="0.35"/>
+      <path d="M 636 126 C 618 55, 655 10, 728 0 C 752 -3, 774 4, 788 15 C 771 9, 750 9, 730 15 C 665 34, 638 82, 644 128" stroke="var(--accent)" opacity="0.60"/>
+      <path d="M 636 112 L 649 111 M 637 99 L 651 97 M 640 86 L 655 84 M 644 74 L 661 72 M 650 62 L 668 60 M 658 51 L 677 49 M 667 41 L 687 39 M 678 32 L 698 31 M 691 24 L 711 24 M 705 18 L 725 19 M 720 14 L 739 16 M 736 11 L 753 14 M 751 10 L 766 14 M 764 11 L 775 16" stroke="var(--accent)" stroke-width="1.8" opacity="0.50"/>
+
+      <path d="M 654 134 C 676 118, 694 120, 705 130 C 691 138, 674 144, 658 142" stroke="var(--text)" opacity="0.55"/>
+      <path d="M 663 133 C 677 125, 689 126, 697 131" stroke="var(--text)" stroke-width="1.5" opacity="0.38"/>
+
+      <path d="M 698 138 L 705 130 M 706 148 L 715 140 M 714 159 L 725 151 M 722 171 L 733 162 M 730 184 L 742 175 M 738 197 L 751 187 M 746 211 L 760 200 M 753 225 L 768 214 M 760 239 L 776 228 M 766 253 L 782 242 M 772 268 L 788 257" stroke="var(--text)" stroke-width="2" opacity="0.45"/>
+
+      <path d="M 636 126 C 622 134, 610 152, 594 176 C 586 188, 584 196, 592 201 C 602 206, 614 205, 626 195 L 638 184 C 642 204, 642 232, 638 266 L 634 290 L 780 290 C 768 234, 742 176, 706 136" stroke="var(--text)" opacity="0.60"/>
+      <path d="M 594 176 C 586 188, 584 196, 592 201 C 602 206, 614 205, 626 195 L 638 184 C 642 204, 642 232, 638 266 L 634 290 L 752 290 C 748 250, 736 200, 706 136" fill="var(--text)" fill-opacity="0.14" stroke="none" opacity="0.50"/>
+
+      <ellipse cx="632" cy="150" rx="4.5" ry="3" transform="rotate(-15 632 150)" fill="var(--text)" stroke="none" opacity="0.60"/>
+      <path d="M 624 146 Q 632 141 640 146" stroke="var(--text)" stroke-width="1.8" opacity="0.55"/>
+      <path d="M 632 156 L 636 159" stroke="var(--text)" stroke-width="1.6" opacity="0.50"/>
+
+      <path d="M 626 156 C 616 168, 604 182, 596 192" stroke="var(--accent-2)" stroke-width="2.5" opacity="0.52"/>
+      <path d="M 593 194 Q 596 191 598 196" stroke="var(--text)" stroke-width="1.8" opacity="0.55"/>
+      <path d="M 634 163 C 641 163, 646 167, 650 172" stroke="var(--accent-2)" stroke-width="1.8" opacity="0.45"/>
+    </g>
+
+    <g stroke-width="2.2">
+      <path d="M 500 250 C 486 266, 485 298, 502 316 L 536 316 C 553 298, 552 266, 538 250" stroke="var(--text)" opacity="0.58"/>
+
+      <path d="M 498 254 C 486 272, 488 296, 503 311 C 508 294, 506 274, 501 258" stroke="var(--accent-2)" opacity="0.50"/>
+      <path d="M 502 264 C 494 278, 495 296, 506 308" stroke="var(--accent-2)" stroke-width="1.6" opacity="0.45"/>
+      <path d="M 538 254 C 550 272, 548 296, 533 311 C 528 294, 530 274, 535 258" stroke="var(--accent-2)" opacity="0.50"/>
+      <path d="M 534 264 C 542 278, 541 296, 530 308" stroke="var(--accent-2)" stroke-width="1.6" opacity="0.45"/>
+
+      <path d="M 512 268 Q 519 272 526 268 M 508 278 Q 519 283 530 278 M 509 288 Q 519 293 529 288 M 512 298 Q 519 302 526 298" stroke="var(--border)" stroke-width="1.6" opacity="0.48"/>
+
+      <path d="M 498 226 L 492 210 L 506 216 Q 519 211 532 216 L 546 210 L 540 226 C 546 235, 544 248, 532 253 Q 519 256 506 253 C 494 248, 492 235, 498 226 Z" stroke="var(--text)" opacity="0.60"/>
+
+      <path d="M 500 229 C 505 222, 513 222, 517 230 C 521 222, 529 222, 534 229" stroke="var(--accent)" stroke-width="2" opacity="0.55"/>
+      <circle cx="510" cy="235" r="3.5" fill="var(--accent)" stroke="none" opacity="0.60"/>
+      <circle cx="528" cy="235" r="3.5" fill="var(--accent)" stroke="none" opacity="0.60"/>
+      <circle cx="511" cy="234" r="1.2" fill="var(--text)" stroke="none" opacity="0.60"/>
+      <circle cx="527" cy="234" r="1.2" fill="var(--text)" stroke="none" opacity="0.60"/>
+
+      <path d="M 515 238 Q 519 237 523 238 L 519 247 Z" fill="var(--accent)" stroke="none" opacity="0.58"/>
+
+      <path d="M 507 314 Q 506 319 504 321 M 512 314 Q 512 320 511 322 M 526 314 Q 526 320 527 322 M 531 314 Q 532 319 534 321" stroke="var(--accent)" stroke-width="2.2" opacity="0.60"/>
+    </g>
+
+    <g stroke-width="2.2">
+      <path d="M 436 334 L 436 405 C 466 397, 495 401, 518 413 C 541 401, 570 397, 600 405 L 600 334" stroke="var(--text)" stroke-width="1.8" opacity="0.45"/>
+
+      <path d="M 442 328 C 468 320, 496 324, 518 336 L 518 406 C 496 394, 468 390, 442 398 Z" stroke="var(--accent)" opacity="0.58"/>
+      <path d="M 594 328 C 568 320, 540 324, 518 336 L 518 406 C 540 394, 568 390, 594 398 Z" stroke="var(--accent)" opacity="0.58"/>
+
+      <path d="M 440 331 C 466 323, 494 327, 516 339" stroke="var(--accent)" stroke-width="1.2" opacity="0.35"/>
+      <path d="M 596 331 C 570 323, 542 327, 520 339" stroke="var(--accent)" stroke-width="1.2" opacity="0.35"/>
+
+      <path d="M 456 348 Q 482 344, 504 351" stroke="var(--border)" stroke-width="1.6" opacity="0.48"/>
+      <path d="M 456 362 Q 482 358, 504 365" stroke="var(--border)" stroke-width="1.6" opacity="0.48"/>
+      <path d="M 456 376 Q 482 372, 504 379" stroke="var(--border)" stroke-width="1.6" opacity="0.48"/>
+      <path d="M 456 390 Q 482 386, 498 393" stroke="var(--border)" stroke-width="1.6" opacity="0.48"/>
+      <path d="M 532 351 Q 554 344, 580 348" stroke="var(--border)" stroke-width="1.6" opacity="0.48"/>
+      <path d="M 532 365 Q 554 358, 580 362" stroke="var(--border)" stroke-width="1.6" opacity="0.48"/>
+      <path d="M 532 379 Q 554 372, 580 376" stroke="var(--border)" stroke-width="1.6" opacity="0.48"/>
+      <path d="M 532 393 Q 554 386, 574 390" stroke="var(--border)" stroke-width="1.6" opacity="0.48"/>
+
+      <path d="M 518 338 C 518 360, 521 385, 514 414 L 522 414 C 527 385, 520 360, 518 338" stroke="var(--accent)" stroke-width="1.5" opacity="0.45"/>
+    </g>
+
+    <g stroke-width="2.2">
+      <rect x="644" y="312" width="132" height="84" rx="7" stroke="var(--text)" opacity="0.58"/>
+
+      <rect x="651" y="319" width="118" height="69" rx="3" stroke="var(--accent-2)" stroke-width="1.6" opacity="0.45"/>
+      <circle cx="710" cy="315" r="1.5" fill="var(--text)" stroke="none" opacity="0.50"/>
+
+      <line x1="662" y1="332" x2="695" y2="332" stroke="var(--accent)" stroke-width="1.8" opacity="0.45"/>
+      <line x1="662" y1="344" x2="734" y2="344" stroke="var(--border)" stroke-width="1.5" opacity="0.40"/>
+      <line x1="662" y1="354" x2="720" y2="354" stroke="var(--border)" stroke-width="1.5" opacity="0.40"/>
+      <rect x="662" y="364" width="45" height="14" rx="2" stroke="var(--accent-2)" stroke-width="1.4" opacity="0.38"/>
+
+      <path d="M 628 400 L 792 400 L 785 411 C 783 414, 779 415, 773 415 L 647 415 C 641 415, 637 414, 635 411 Z" stroke="var(--text)" opacity="0.60"/>
+      <line x1="640" y1="403" x2="780" y2="403" stroke="var(--border)" stroke-width="1.2" opacity="0.35"/>
+      <path d="M 696 400 L 699 404 L 721 404 L 724 400" stroke="var(--text)" stroke-width="1.6" opacity="0.45"/>
+    </g>
+
   </g>
-  <line x1="486" y1="90" x2="486" y2="760" stroke="var(--accent)" stroke-width="2" opacity="0.55"/>
-  <circle cx="700" cy="320" r="60" fill="none" stroke="var(--accent-2)" stroke-width="4" opacity="0.4"/>
-
-{%- when "split" -%}
-  <path d="M800 0 L800 800 L420 800 Z" fill="var(--accent)" opacity="0.12"/>
-  <line x1="420" y1="800" x2="800" y2="0" stroke="var(--accent-2)" stroke-width="3" opacity="0.5"/>
-  <rect x="520" y="140" width="200" height="200" fill="var(--accent-2)" opacity="0.16"/>
-  <circle cx="640" cy="520" r="90" fill="none" stroke="var(--accent)" stroke-width="6" opacity="0.45"/>
-  <line x1="470" y1="680" x2="790" y2="680" stroke="var(--text)" stroke-width="3" opacity="0.25"/>
-
-{%- when "grid" -%}
-  <g fill="var(--border)" opacity="0.9">
-    <rect x="440" y="80" width="70" height="70"/>
-    <rect x="530" y="80" width="70" height="70"/>
-    <rect x="620" y="80" width="70" height="70"/>
-    <rect x="440" y="170" width="70" height="70"/>
-    <rect x="620" y="170" width="70" height="70"/>
-    <rect x="530" y="260" width="70" height="70"/>
-    <rect x="620" y="260" width="70" height="70"/>
-  </g>
-  <rect x="530" y="170" width="70" height="70" fill="var(--accent)" opacity="0.6"/>
-  <rect x="440" y="260" width="70" height="70" fill="var(--accent-2)" opacity="0.6"/>
-  <circle cx="600" cy="480" r="110" fill="none" stroke="var(--accent)" stroke-width="4" opacity="0.35"/>
-
-{%- when "gallery" -%}
-  <rect x="420" y="110" width="280" height="200" fill="var(--accent)" opacity="0.16"/>
-  <rect x="500" y="260" width="290" height="210" fill="none" stroke="var(--text)" stroke-width="3" opacity="0.28"/>
-  <rect x="440" y="520" width="200" height="150" fill="var(--accent-2)" opacity="0.2"/>
-  <circle cx="700" cy="600" r="80" fill="none" stroke="var(--accent)" stroke-width="5" opacity="0.4"/>
-
-{%- when "minimal" -%}
-  <circle cx="680" cy="260" r="150" fill="none" stroke="var(--accent)" stroke-width="2" opacity="0.3"/>
-  <line x1="560" y1="620" x2="760" y2="620" stroke="var(--border)" stroke-width="2"/>
-  <circle cx="560" cy="620" r="6" fill="var(--accent-2)" opacity="0.7"/>
-
-{%- when "timeline" -%}
-  <line x1="120" y1="380" x2="800" y2="380" stroke="var(--border)" stroke-width="2"/>
-  <g fill="var(--accent)" opacity="0.6">
-    <circle cx="300" cy="380" r="10"/>
-    <circle cx="500" cy="380" r="10"/>
-    <circle cx="700" cy="380" r="10"/>
-  </g>
-  <circle cx="600" cy="380" r="26" fill="none" stroke="var(--accent-2)" stroke-width="3"/>
-  <g stroke="var(--text)" stroke-width="2" opacity="0.22">
-    <line x1="300" y1="340" x2="300" y2="290"/>
-    <line x1="500" y1="420" x2="500" y2="470"/>
-    <line x1="700" y1="340" x2="700" y2="290"/>
-  </g>
-
-{%- when "atlas" -%}
-  <g fill="none" stroke="var(--accent)" stroke-width="2" opacity="0.3">
-    <path d="M400 240 Q 560 160 700 260 T 800 420"/>
-    <path d="M400 340 Q 560 260 700 360 T 800 520"/>
-    <path d="M400 440 Q 560 360 700 460 T 800 620"/>
-  </g>
-  <g fill="var(--accent-2)" opacity="0.45">
-    <circle cx="520" cy="180" r="6"/>
-    <circle cx="640" cy="300" r="6"/>
-    <circle cx="590" cy="470" r="6"/>
-  </g>
-  <rect x="470" y="520" width="200" height="160" fill="var(--text)" opacity="0.06"/>
-
-{%- else -%}
-  <circle cx="600" cy="200" r="230" fill="var(--accent)" opacity="0.16"/>
-  <circle cx="740" cy="520" r="170" fill="var(--accent-2)" opacity="0.18"/>
-  <path d="M420 640 Q 600 540 800 660" fill="none" stroke="var(--accent)" stroke-width="3" opacity="0.35"/>
-  <circle cx="500" cy="150" r="6" fill="var(--accent)" opacity="0.6"/>
-  <circle cx="700" cy="700" r="8" fill="var(--accent-2)" opacity="0.6"/>
-
-{%- endcase -%}
 </svg>
