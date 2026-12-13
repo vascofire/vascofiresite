@@ -598,10 +598,14 @@
     width: min(310px, 84%);
     margin-left: min(150px, 38%);
   }
+  /* Numa coluna só, o cabeçalho é alto e o desenho passaria por trás dos
+     números. O canto fica à direita e apaga-se antes deles. */
   .tpl-mosaico .mosaic-hero__bg {
     width: 100%;
     right: 0;
     opacity: 0.7;
+    -webkit-mask-image: radial-gradient(420px 340px at 100% 0%, #000 0%, #000 45%, transparent 100%);
+    mask-image: radial-gradient(420px 340px at 100% 0%, #000 0%, #000 45%, transparent 100%);
   }
 }
 

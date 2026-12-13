@@ -2,9 +2,8 @@
   Cabeçalho próprio de cada template («Padrão do template»).
 
   Usa os mesmos campos do CMS do cabeçalho comum: tagline, header_text,
-  header_sub, cta_label, cta_url e header_feature_image/svg. O que muda é a
-  estrutura: cada template recebe uma moldura, uma decoração e um bloco
-  lateral diferentes, todos desenhados com os tokens da paleta.
+  header_sub, cta_label e cta_url. Cada template recebe o seu próprio
+  fundo SVG (hero-bg.html) e os mesmos números: artigos, autores e temas.
 
   As opções image, split, centered, minimal, plain e none continuam a usar
   o _includes/hero.html comum.
@@ -14,53 +13,14 @@
 {%- assign s = site.data.settings -%}
 {%- assign ui = site.data.ui -%}
 {%- assign key = t.template | default: "aurora" -%}
-{%- assign posts = site.posts -%}
 {%- assign author_count = site.data.authors.authors.size | default: 0 -%}
 {%- assign post_tags = site.posts | map: "tags" | join: "," | split: "," -%}
-{%- assign area_tags = post_tags | where_exp: "tag", "tag != ''" | uniq | sort -%}
-{%- assign tag_count = area_tags | size -%}
+{%- assign tag_count = post_tags | where_exp: "tag", "tag != ''" | uniq | size -%}
 
-{%- assign has_svg = false -%}
-{%- if s.header_feature_svg and s.header_feature_svg != "" -%}{%- assign has_svg = true -%}{%- endif -%}
-{%- if s.header_feature_image and s.header_feature_image contains "<svg" -%}{%- assign has_svg = true -%}{%- endif -%}
-{%- assign has_image = false -%}
-{%- if s.header_feature_image and s.header_feature_image != "" -%}{%- assign has_image = true -%}{%- endif -%}
-{%- assign has_media = false -%}
-{%- if has_svg or has_image -%}{%- assign has_media = true -%}{%- endif -%}
+<section class="hero hero--tpl hero--plain" aria-labelledby="tpl-hero-title">
+  {%- include hero-bg.html key=key -%}
 
-{%- assign aside = "none" -%}
-{%- case key -%}
-  {%- when "magazine" -%}
-    {%- assign aside = "stats" -%}
-  {%- when "portfolio" -%}
-    {%- assign aside = "gallery" -%}
-  {%- when "studio" -%}
-    {%- assign aside = "index" -%}
-  {%- when "journal" -%}
-    {%- assign aside = "note" -%}
-  {%- when "split" -%}
-    {%- assign aside = "stats" -%}
-  {%- when "grid" -%}
-    {%- assign aside = "stats" -%}
-  {%- when "gallery" -%}
-    {%- assign aside = "gallery" -%}
-  {%- when "timeline" -%}
-    {%- assign aside = "years" -%}
-  {%- when "atlas" -%}
-    {%- assign aside = "areas" -%}
-  {%- else -%}
-    {%- assign aside = "none" -%}
-{%- endcase -%}
-
-<section class="hero hero--tpl hero--tpl-{{ key }} hero--plain{% if has_media %} hero--has-media{% endif %}" data-hero-template aria-labelledby="tpl-hero-title">
-  {%- if has_media -%}
-  <div class="hero__media" aria-hidden="true">
-    {%- include media.html svg=s.header_feature_svg src=s.header_feature_image class="hero__img" fetchpriority="high" decorative=true -%}
-  </div>
-  <span class="hero__scrim" aria-hidden="true"></span>
-  {%- endif -%}
-
-  <div class="wrap hero__inner hero__inner--tpl{% if aside == "none" %} hero__inner--solo{% endif %}">
+  <div class="wrap hero__inner hero__inner--tpl">
     <div class="hero__copy">
       <p class="hero__eyebrow">
         <span class="hero__rule" aria-hidden="true"></span>
@@ -77,12 +37,9 @@
 
       <p class="hero__actions">
         <a class="btn btn--solid" href="{{ s.cta_url | default: '#artigos' }}">{{ s.cta_label | default: ui.read_more }}</a>
-        <a class="btn btn--ghost" href="{{ '/tags/' | relative_url }}">{{ ui.tags }}</a>
       </p>
     </div>
 
-    {%- case aside -%}
-      {%- when "stats" -%}
     <div class="hero__aside hero__aside--stats">
       <div class="hero__stat">
         <span class="hero__stat-num">{{ site.posts.size }}</span>
@@ -97,89 +54,5 @@
         <span class="hero__stat-label">{{ ui.tags }}</span>
       </div>
     </div>
-
-      {%- when "areas" -%}
-    <div class="hero__aside hero__aside--areas">
-      <p class="hero__aside-label">{{ ui.areas }}</p>
-      {%- if area_tags.size > 0 -%}
-      <ul class="hero__areas">
-        {%- for tag in area_tags limit: 8 -%}
-          {%- assign tag_slug = tag | slugify -%}
-        <li><a href="{{ '/tags/' | append: tag_slug | append: '/' | relative_url }}">{{ tag }}</a></li>
-        {%- endfor -%}
-      </ul>
-      {%- endif -%}
-      <p class="hero__aside-foot">{{ ui.areas_hint }}</p>
-    </div>
-
-      {%- when "index" -%}
-    <div class="hero__aside hero__aside--index">
-      <p class="hero__aside-label">{{ ui.menu }}</p>
-      <ol class="hero__index">
-        {%- for item in s.items limit: 3 -%}
-        <li>
-          <span class="hero__index-num" aria-hidden="true">0{{ forloop.index }}</span>
-          <a href="{{ item.siteurl | relative_url }}">{{ item.name }}</a>
-        </li>
-        {%- endfor -%}
-        <li>
-          <span class="hero__index-num" aria-hidden="true">0{{ s.items.size | plus: 1 }}</span>
-          <a href="{{ '/tags/' | relative_url }}">{{ ui.tags }}</a>
-        </li>
-      </ol>
-    </div>
-
-      {%- when "years" -%}
-    <div class="hero__aside hero__aside--years">
-      <p class="hero__aside-label">{{ ui.archive }}</p>
-      {%- assign year_groups = site.posts | group_by_exp: "post", "post.date | date: '%Y'" -%}
-      <ul class="hero__years">
-        {%- for group in year_groups limit: 4 -%}
-        <li>
-          <span class="hero__year">{{ group.name }}</span>
-          <span class="hero__year-count">{{ group.items.size }} {{ ui.posts }}</span>
-        </li>
-        {%- endfor -%}
-      </ul>
-    </div>
-
-      {%- when "note" -%}
-    <div class="hero__aside hero__aside--note">
-      {%- if posts.size > 0 -%}
-      {%- assign latest = posts.first -%}
-      <p class="hero__aside-label">{{ ui.published }}</p>
-      <p class="hero__note-date">{{ latest.date | date: "%d.%m.%Y" }}</p>
-      <p class="hero__aside-foot">{{ ui.featured }} · {{ ui.posts }} {{ site.posts.size }}</p>
-      {%- endif -%}
-    </div>
-
-      {%- when "gallery" -%}
-    <div class="hero__aside hero__aside--gallery" aria-hidden="true">
-      <span class="hero__thumb hero__thumb--1 hero__thumb--svg">
-        <svg viewBox="0 0 640 480" role="presentation" focusable="false" aria-hidden="true">
-          <rect width="640" height="480" fill="var(--surface-2)"/>
-          <circle cx="320" cy="190" r="86" fill="none" stroke="var(--accent)" stroke-width="10"/>
-          <path d="M120 380 L260 240 L360 340 L440 260 L530 380" fill="none" stroke="var(--accent-2)" stroke-width="12" stroke-linecap="round" stroke-linejoin="round"/>
-          <line x1="110" y1="410" x2="530" y2="410" stroke="var(--accent)" stroke-width="8" stroke-linecap="round"/>
-        </svg>
-      </span>
-      <span class="hero__thumb hero__thumb--2 hero__thumb--svg">
-        <svg viewBox="0 0 640 480" role="presentation" focusable="false" aria-hidden="true">
-          <rect width="640" height="480" fill="var(--surface)"/>
-          <rect x="150" y="120" width="340" height="240" rx="18" fill="none" stroke="var(--accent-2)" stroke-width="10"/>
-          <circle cx="410" cy="185" r="30" fill="var(--accent)"/>
-          <path d="M150 330 L280 220 L370 300 L490 220" fill="none" stroke="var(--accent)" stroke-width="12" stroke-linecap="round" stroke-linejoin="round"/>
-        </svg>
-      </span>
-      <span class="hero__thumb hero__thumb--3 hero__thumb--svg">
-        <svg viewBox="0 0 640 480" role="presentation" focusable="false" aria-hidden="true">
-          <rect width="640" height="480" fill="var(--surface-2)"/>
-          <path d="M320 90 L470 360 L170 360 Z" fill="none" stroke="var(--accent)" stroke-width="12" stroke-linejoin="round"/>
-          <circle cx="320" cy="250" r="44" fill="none" stroke="var(--accent-2)" stroke-width="10"/>
-          <line x1="120" y1="410" x2="520" y2="410" stroke="var(--accent-2)" stroke-width="8" stroke-linecap="round"/>
-        </svg>
-      </span>
-    </div>
-    {%- endcase -%}
   </div>
 </section>

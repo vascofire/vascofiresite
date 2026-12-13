@@ -2,10 +2,11 @@
    CABEÇALHOS DO TEMPLATE — o «Padrão do template».
 
    O Markup vem de _includes/hero-template.html e usa os mesmos
-   campos do CMS do cabeçalho comum. Aqui ficam a moldura base e
-   o desenho próprio de cada template: aurora, magazine,
+   campos do CMS do cabeçalho comum. Aqui ficam a moldura base,
+   o fundo e o desenho próprio de cada template: aurora, magazine,
    portfolio, studio, journal, split, grid, gallery, minimal,
-   timeline e atlas. O Mosaico tem o seu próprio ficheiro.
+   timeline e atlas. O fundo SVG de cada todo vem de
+   _includes/hero-bg.html. O Mosaico tem o seu próprio ficheiro.
 
    Todas as cores vêm dos tokens da paleta (--accent, --accent-2,
    --text, --muted, --border, --surface, --bg), pelo que qualquer
@@ -14,6 +15,7 @@
 
 /* ---------- Base ---------- */
 .hero--tpl {
+  position: relative;
   display: block;
   align-items: stretch;
   min-height: 0;
@@ -22,17 +24,28 @@
   background: linear-gradient(180deg, var(--surface) 0%, var(--bg) 100%);
   border-bottom: 1px solid var(--border);
 }
-.hero--tpl .hero__media,
-.hero--tpl .hero__scrim { display: none; }
+/* O fundo é um canto no lado direito. Um só gradiente radial apaga-o para
+   a esquerda e para baixo, antes da fila dos números, para não passar por
+   trás de «Artigos, Autores, Temas». */
+.hero--tpl .hero__bg {
+  position: absolute;
+  top: 0;
+  right: 0;
+  z-index: 0;
+  width: min(62%, 820px);
+  height: 100%;
+  pointer-events: none;
+  -webkit-mask-image: radial-gradient(70% 95% at 100% 0%, #000 0%, #000 40%, transparent 72%);
+  mask-image: radial-gradient(70% 95% at 100% 0%, #000 0%, #000 40%, transparent 72%);
+}
 .hero--tpl .hero__inner--tpl {
+  position: relative;
+  z-index: 1;
   display: grid;
   grid-template-columns: minmax(0, 1fr) minmax(0, 0.86fr);
   gap: clamp(2rem, 5vw, 4.5rem);
   align-items: end;
   padding-block: clamp(2.5rem, 6vw, 4.75rem);
-}
-.hero--tpl .hero__inner--solo {
-  grid-template-columns: minmax(0, 1fr);
 }
 .hero--tpl .hero__copy { min-width: 0; }
 .hero--tpl .hero__eyebrow {
@@ -52,23 +65,9 @@
 }
 .hero--tpl .hero__title { max-width: 20ch; }
 .hero--tpl .hero__sub { opacity: 1; color: var(--muted); max-width: 46ch; }
-.hero--tpl .btn--ghost { background: transparent; border-color: var(--border); color: var(--text); }
-.hero--tpl .btn--ghost:hover { background: var(--surface-2); }
 
-/* Ao escolher outro cabeçalho no CMS, o bloco lateral desaparece. */
-.hero:not(.hero--tpl) .hero__aside { display: none; }
-.hero:not(.hero--tpl) .hero__inner--tpl { display: block; }
-
-/* ---------- Blocos laterais ---------- */
+/* ---------- Números do cabeçalho ---------- */
 .hero__aside { min-width: 0; }
-.hero__aside-label {
-  margin-bottom: 1rem;
-  color: var(--muted);
-  font-size: 0.75rem;
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
-}
-.hero__aside-foot { margin-top: 1rem; color: var(--muted); font-size: 0.86rem; max-width: 34ch; }
 
 .hero__aside--stats {
   display: flex;
@@ -86,63 +85,6 @@
   font-variant-numeric: tabular-nums;
 }
 .hero__stat-label { color: var(--muted); font-size: 0.82rem; }
-
-.hero__areas { display: flex; flex-wrap: wrap; gap: 0.5rem; margin: 0; padding: 0; list-style: none; }
-.hero__areas a {
-  display: inline-flex;
-  padding: 0.42rem 0.85rem;
-  border: 1px solid var(--border);
-  border-radius: 999px;
-  color: var(--text);
-  font-size: 0.82rem;
-  transition: color 0.2s var(--ease), border-color 0.2s var(--ease), background 0.2s var(--ease);
-}
-.hero__areas a:hover { color: var(--accent); border-color: var(--accent); background: color-mix(in srgb, var(--accent) 7%, transparent); }
-
-.hero__index { display: flex; flex-direction: column; margin: 0; padding: 0; list-style: none; }
-.hero__index li {
-  display: flex;
-  align-items: baseline;
-  gap: 1rem;
-  padding-block: 0.65rem;
-  border-bottom: 1px solid var(--border);
-}
-.hero__index li:first-child { border-top: 1px solid var(--border); }
-.hero__index-num { font-family: var(--font-head); font-size: 0.8rem; color: var(--accent); font-variant-numeric: tabular-nums; }
-.hero__index a { color: var(--text); font-weight: 500; }
-.hero__index a:hover { color: var(--accent); }
-
-.hero__years { display: flex; flex-direction: column; gap: 0.55rem; margin: 0; padding: 0; list-style: none; }
-.hero__years li { display: flex; justify-content: space-between; gap: 1rem; padding-bottom: 0.55rem; border-bottom: 1px solid var(--border); }
-.hero__year { font-family: var(--font-head); font-size: 1.25rem; font-weight: 600; color: var(--text); }
-.hero__year-count { align-self: center; color: var(--muted); font-size: 0.82rem; }
-
-.hero__note-date {
-  font-family: var(--font-head);
-  font-size: clamp(2rem, 1.6rem + 1.6vw, 3rem);
-  letter-spacing: -0.03em;
-  color: var(--text);
-}
-
-.hero__aside--gallery {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 0.9rem;
-  align-items: end;
-}
-.hero__thumb {
-  display: block;
-  overflow: hidden;
-  border: 1px solid var(--border);
-  border-radius: var(--radius-lg);
-  background: var(--surface-2);
-}
-.hero__thumb img,
-.hero__thumb .media-svg,
-.hero__thumb svg { display: block; width: 100%; height: 100%; object-fit: cover; aspect-ratio: 4 / 3; }
-.hero__thumb--1 { grid-column: 1 / -1; }
-.hero__thumb-blank { display: block; aspect-ratio: 4 / 3; background: linear-gradient(135deg, var(--surface-2), var(--surface)); }
-.hero__thumb--svg svg { display: block; width: 100%; height: 100%; aspect-ratio: 4 / 3; }
 
 /* ---------- Aurora ---------- */
 .tpl-aurora .hero--tpl {
@@ -175,8 +117,6 @@
 /* ---------- Portfolio ---------- */
 .tpl-portfolio .hero--tpl .hero__eyebrow { color: var(--accent-2); }
 .tpl-portfolio .hero--tpl .hero__title { font-size: clamp(2.6rem, 1.8rem + 3.6vw, 5rem); max-width: 16ch; }
-.tpl-portfolio .hero--tpl .hero__aside--gallery { gap: 0.75rem; }
-.tpl-portfolio .hero--tpl .hero__thumb { border-radius: var(--radius); }
 
 /* ---------- Studio ---------- */
 .tpl-studio .hero--tpl {
@@ -187,7 +127,7 @@
 }
 .tpl-studio .hero--tpl .hero__eyebrow { letter-spacing: 0.2em; }
 .tpl-studio .hero--tpl .hero__title { font-size: clamp(2.3rem, 1.6rem + 3vw, 4.2rem); max-width: 17ch; }
-.tpl-studio .hero--tpl .hero__inner--tpl { align-items: start; }
+.tpl-studio .hero--tpl .hero__inner--tpl { align-items: end; }
 
 /* ---------- Journal ---------- */
 .tpl-journal .hero--tpl {
@@ -195,12 +135,9 @@
   border-bottom: 1px solid var(--border);
 }
 .tpl-journal .hero--tpl .hero__inner--tpl {
-  grid-template-columns: minmax(0, 1fr) 12rem;
   padding-block: clamp(2.75rem, 6.5vw, 5rem);
 }
 .tpl-journal .hero--tpl .hero__title { max-width: 17ch; }
-.tpl-journal .hero--tpl .hero__aside--note { text-align: right; }
-.tpl-journal .hero--tpl .hero__note-date { font-size: clamp(1.6rem, 1.3rem + 1vw, 2.2rem); }
 
 /* ---------- Split ---------- */
 .tpl-split .hero--tpl .hero__title { font-size: clamp(2.4rem, 1.7rem + 3vw, 4.2rem); max-width: 16ch; }
@@ -232,8 +169,6 @@
 /* ---------- Gallery ---------- */
 .tpl-gallery .hero--tpl { background: var(--bg); border-bottom: 0; }
 .tpl-gallery .hero--tpl .hero__title { font-size: clamp(2.6rem, 1.7rem + 3.6vw, 4.8rem); max-width: 15ch; }
-.tpl-gallery .hero--tpl .hero__aside--gallery { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-.tpl-gallery .hero--tpl .hero__thumb { border-radius: 0; border-width: 2px; }
 
 /* ---------- Minimal ---------- */
 .tpl-minimal .hero--tpl { background: var(--bg); border-bottom: 1px solid var(--border); }
@@ -245,13 +180,11 @@
 
 /* ---------- Timeline ---------- */
 .tpl-timeline .hero--tpl .hero__title { font-size: clamp(2.3rem, 1.6rem + 2.8vw, 4rem); }
-.tpl-timeline .hero--tpl .hero__aside--years {
-  display: flex;
-  flex-direction: column;
+.tpl-timeline .hero--tpl .hero__aside--stats {
   border-left: 2px solid var(--accent);
   padding-left: clamp(1rem, 2.5vw, 1.75rem);
 }
-.tpl-timeline .hero--tpl .hero__year { color: var(--accent); }
+.tpl-timeline .hero--tpl .hero__stat-num { color: var(--accent); }
 
 /* ---------- Atlas ---------- */
 .tpl-atlas .hero--tpl {
@@ -261,7 +194,6 @@
 }
 .tpl-atlas .hero--tpl .hero__eyebrow { color: var(--accent-2); letter-spacing: 0.16em; font-weight: 650; }
 .tpl-atlas .hero--tpl .hero__title { font-size: clamp(2.4rem, 1.7rem + 3vw, 4.3rem); max-width: 18ch; }
-.tpl-atlas .hero--tpl .hero__aside--areas { padding-top: 0.25rem; }
 
 /* ---------- Ecrãs pequenos ---------- */
 @media (max-width: 900px) {
@@ -269,19 +201,18 @@
   .tpl-journal .hero--tpl .hero__inner--tpl { grid-template-columns: minmax(0, 1fr); gap: 2rem; }
   .hero--tpl .hero__aside--stats { justify-content: flex-start; }
   .tpl-magazine .hero--tpl .hero__aside--stats { border-left: 0; padding-left: 0; align-self: auto; }
-  .tpl-journal .hero--tpl .hero__aside--note { text-align: left; }
-  .hero--tpl .hero__aside--gallery { max-width: 34rem; }
+  /* No telemóvel o fundo fica só à direita e apaga-se para a esquerda,
+     para não passar por trás do título nem do subtítulo. */
+  .hero--tpl .hero__bg {
+    width: min(58%, 520px);
+    opacity: 0.8;
+    -webkit-mask-image: linear-gradient(90deg, transparent 0%, #000 100%);
+    mask-image: linear-gradient(90deg, transparent 0%, #000 100%);
+  }
 }
 @media (max-width: 560px) {
   .hero--tpl .hero__inner--tpl { padding-block: clamp(2rem, 8vw, 2.75rem); }
-  .hero--tpl .hero__aside--gallery { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.6rem; }
-  /* No telemóvel fica só a primeira imagem: o cabeçalho não come o ecrã. */
-  .hero__thumb--2,
-  .hero__thumb--3 { display: none; }
   .tpl-split .hero--tpl .hero__aside--stats { grid-template-columns: minmax(0, 1fr); }
   .tpl-split .hero--tpl .hero__stat { border-left: 0; border-top: 1px solid var(--border); }
   .tpl-split .hero--tpl .hero__stat:first-child { border-top: 0; }
-}
-@media (prefers-reduced-motion: reduce) {
-  .hero__areas a { transition: none; }
 }
