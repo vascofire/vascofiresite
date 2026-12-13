@@ -1,5 +1,5 @@
 <script src="{{ '/assets/js/site.js' | relative_url }}" defer></script>
-{%- if page.form -%}
+{%- if page.form or page.include == "subscribe.html" or page.url == "/" -%}
 <script src="{{ '/assets/js/form.js' | relative_url }}" defer></script>
 {%- endif -%}
 {%- if page.url == '/apps/' -%}

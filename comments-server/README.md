@@ -68,7 +68,10 @@ sem proxy): `TRUST_PROXY=off`.
 O `schema.sql` pode ser executado outra vez numa base já existente: as colunas
 `parent_id`, `token_hash` e `edited_at`, a tabela `telegram_outbox`
 (fila dos avisos) e as suas colunas `attempts`, `first_failed_at`, `last_error`
-e `dropped_at` só são criados se faltarem.
+e `dropped_at` só são criados se faltarem. A tabela `inscritos` da newsletter
+também é repetível: a restrição única `inscritos_email_key` sobre `email` é
+criada num bloco `DO … EXCEPTION WHEN duplicate_object`, pelo que correr o
+ficheiro outra vez não falha nem cria duplicados.
 
 A `service_role` ignora as políticas de RLS e nunca pode ir para o browser: só
 existe nas variáveis de ambiente da função. A tabela tem RLS ligado e nenhuma
@@ -92,15 +95,17 @@ o entregar.
 | `SUPABASE_SERVICE_ROLE_KEY` | sim, em produção | chave secreta que escreve na tabela |
 | `APP_ID` | sim, em produção | identificador público do serviço; o site envia-o em `data-app-id` e o serviço rejeita pedidos com outro valor. Vazio = aceita qualquer app_id |
 | `ADMIN_TOKEN` | sim | segredo da API de administração. Vazio = moderação indisponível (503) |
-| `ALLOWED_ORIGINS` | sim | origens que podem publicar comentários e mensagens, separadas por vírgula e sem barra final. Sem nenhuma, os envios recebem 403 — não há `*` por omissão. O `SITE_URL` entra sempre na lista. `*` explícito aceita todas (só para testes) |
+| `ALLOWED_ORIGINS` | sim | origens que podem publicar comentários e mensagens, separadas por vírgula e sem barra final. Sem nenhuma, os envios recebem 403 — não há `*` por omissão. O `SITE_URL` entra sempre na lista, com e sem `www.`; `ALLOWED_ORIGINS` só serve para origens extra. `*` explícito aceita todas (só para testes) |
 | `MODERATION` | não | `on` (por omissão): comentários novos ficam pendentes; `off`: aparecem imediatamente |
 | `RATE_LIMIT` | não | comentários por IP em 10 minutos (por omissão 6) |
 | `FORM_RATE_LIMIT` | não | mensagens do formulário por IP em 10 minutos (por omissão 3; um valor inválido também usa 3) |
 | `FORM_MAILER_URL` | não | endereço do Worker `form-mailer` (pasta `../form-mailer`), sem barra no fim. Vazio = sem aviso por email, só o painel |
 | `FORM_MAILER_SECRET` | não | segredo do Worker (`wrangler secret put FORM_SHARED_SECRET`); sem ele também não há aviso |
 | `IP_HASH_SECRET` | sim, na prática | sal do hash dos IPs (limite por IP e do formulário). Só cai para o `ADMIN_TOKEN`; sem nenhum dos dois os envios recebem 503, em vez de um sal previsível. Mudá-lo reinicia as contagens |
+| `NEWSLETTER_TOKEN_SECRET` | recomendada | segredo das ligações de cancelamento da newsletter. Sem ele, cai para o `ADMIN_TOKEN`. Se não houver nenhum dos dois, inscrição e cancelamento respondem 503 |
+| `NEWSLETTER_RATE_LIMIT` | não | inscrições novas por IP em 10 minutos (por omissão 3) |
 | `TRUST_PROXY` | não | `on` (por omissão): lê o IP de `x-forwarded-for`. `off` usa só o socket |
-| `SITE_URL` | não | base dos links nos avisos do Telegram; por omissão `https://vascofiresite.pages.dev` |
+| `SITE_URL` | não | endereço público do site, sem barra no fim. Por omissão `https://vascofire.eu.org`. Entra sempre em `ALLOWED_ORIGINS` com e sem `www.`; também é a base dos links dos avisos do Telegram e do botão «Voltar» da página de cancelamento |
 | `TELEGRAM_BOT_TOKEN` | não | token do bot (BotFather) que envia o aviso de cada comentário |
 | `TELEGRAM_CHAT_ID` | não | chat ou grupo que recebe os avisos; vários separados por vírgula. Em grupos o id é negativo |
 | `TELEGRAM_WEBHOOK_SECRET` | não | segredo combinado no `setWebhook`; sem ele não há botões de aprovar/reprovar (o webhook responde 503) |
@@ -142,7 +147,14 @@ Para testar com a base de dados real, acrescente `SUPABASE_URL` e
    `/health` encaminhado para a função.
 4. **Environment Variables** (Production e Preview): `SUPABASE_URL`,
    `SUPABASE_SERVICE_ROLE_KEY`, `APP_ID`, `ADMIN_TOKEN`, `MODERATION=on`,
-   `ALLOWED_ORIGINS=https://vascofiresite.pages.dev`. Opcional, para os avisos
+   `SITE_URL=https://vascofire.eu.org`. Não é preciso pôr
+   `https://vascofire.eu.org` nem `https://www.vascofire.eu.org` em
+   `ALLOWED_ORIGINS`: o código acrescenta sempre as duas variantes do
+   `SITE_URL`. Só meta em `ALLOWED_ORIGINS` origens extra (por exemplo, um
+   endereço de desenvolvimento local).
+   Para a newsletter, defina `NEWSLETTER_TOKEN_SECRET` (recomendado; gera-se
+   com `npm run --silent token`). Sem ele, o código usa o `ADMIN_TOKEN`; sem
+   os dois, a inscrição responde 503. Opcional, para os avisos
    no Telegram: `TELEGRAM_BOT_TOKEN`, `TELEGRAM_CHAT_ID`,
    `TELEGRAM_WEBHOOK_SECRET` e `CRON_SECRET` (o cron de `vercel.json` esvazia a
    fila de avisos uma vez por dia; o `CRON_SECRET` tem de ser o mesmo da Vercel).
@@ -361,6 +373,71 @@ curl -s -H "Authorization: Bearer $TOKEN" \
 
 O envio continua **manual** nesta fase: exportar, colar em Cco no Gmail e
 enviar a partir de um só remetente bem configurado (SPF/DKIM/DMARC alinhados).
+
+### Ativação exata no Supabase e na Vercel
+
+Faça estes passos por esta ordem. Depois do passo 3, o formulário de
+`/assinar/` passa a gravar na tabela `public.inscritos`.
+
+1. **Supabase → SQL Editor.** Abra a base de dados do site e crie uma
+   `New query`.
+2. Cole o conteúdo completo de
+   [`supabase/schema.sql`](supabase/schema.sql) e clique em **Run**.
+   O ficheiro é repetível: pode corrê-lo outra vez sem erro. Cria ou atualiza
+   `comments`, `telegram_outbox`, `form_messages` e `inscritos`; a newsletter
+   ganha a restrição `inscritos_email_key` (`unique (email)`), que o código usa
+   para não duplicar inscrições.
+3. **Vercel → projeto `comments-server` → Settings → Environment Variables.**
+   Confirme ou defina, em **Production** (e em **Preview** se testar lá):
+
+   | Variável | Valor |
+   | --- | --- |
+   | `SUPABASE_URL` | Project URL do Supabase |
+   | `SUPABASE_SERVICE_ROLE_KEY` | chave `service_role` do Supabase |
+   | `APP_ID` | o mesmo `app_id` do site |
+   | `ADMIN_TOKEN` | segredo de administração já em uso |
+   | `SITE_URL` | `https://vascofire.eu.org` (sem barra no fim) |
+   | `NEWSLETTER_TOKEN_SECRET` | segredo novo e longo; recomendado. Sem ele, vale o `ADMIN_TOKEN` |
+   | `ALLOWED_ORIGINS` | só origens extra. Não precisa de pôr a origem sem `www` nem a com `www`: o código acrescenta sempre as duas a partir de `SITE_URL` |
+
+   Opcional: `NEWSLETTER_RATE_LIMIT=3` (valor por omissão).
+
+4. **Vercel → Deployments → … → Redeploy** do `comments-server` (ou faça
+   push; a Vercel volta a publicar sozinha se a integração Git estiver ativa).
+   Sem este deploy, o código novo — incluindo a aceitação da origem `www` —
+   não entra.
+5. **Teste.** Abra `https://vascofire.eu.org/assinar/` e inscreva um email de
+   teste. Repita em `https://www.vascofire.eu.org/assinar/` se o site responder
+   nesse endereço.
+
+   - `201` com `unsubscribeUrl`: inscrição gravada.
+   - `403` «Origem não autorizada»: a origem exata não está em
+     `ALLOWED_ORIGINS` nem é uma variante do `SITE_URL`. Corrija
+     `SITE_URL`/`ALLOWED_ORIGINS` e volte a fazer deploy.
+   - `503`: falta um segredo. Verifique `IP_HASH_SECRET` ou `ADMIN_TOKEN` e
+     `NEWSLETTER_TOKEN_SECRET` ou `ADMIN_TOKEN`.
+   - `400` do Supabase com `42P10` («no unique or exclusion constraint
+     matching the ON CONFLICT specification»): o SQL do passo 2 ainda não
+     correu nesta base. Corra `supabase/schema.sql` outra vez.
+6. **Confirme a lista.** Com o seu `ADMIN_TOKEN`:
+
+   ```bash
+   HOST=https://vascofiresite.vercel.app
+   TOKEN=...   # o ADMIN_TOKEN
+
+   curl -s -H "Authorization: Bearer $TOKEN" \
+     "$HOST/api/admin/newsletter?status=active"
+   ```
+
+   O email de teste tem de aparecer em `subscribers`, com `estado` `ativo`.
+   Sem o cabeçalho `Authorization: Bearer …`, a resposta é `401`.
+7. **Teste o cancelamento.** Abra a `unsubscribeUrl` do passo 5 (ou exporte o
+   CSV com `?status=active&format=csv` e abra a ligação da segunda coluna).
+   Deve ver «Inscrição cancelada». Depois, confirme que o email saiu dos
+   ativos com o passo 6.
+
+Se voltar a correr o SQL mais tarde, não precisa de apagar nada: o ficheiro é
+repetível e mantém as linhas existentes.
 
 ## Avisos e moderação pelo Telegram
 

@@ -151,6 +151,20 @@ test('a origem com www do SITE_URL também é autorizada', async () => {
   assert.equal(active.subscribers.some((s) => s.email === 'www@exemplo.pt'), true);
 });
 
+test('o envio normal de formulário HTML também inscreve', async () => {
+  const body = new URLSearchParams({ email: 'formulario@exemplo.pt', pageUrl: `${SITE}/assinar/` });
+  const res = await fetch(`${base}/api/newsletter/subscribe`, {
+    method: 'POST',
+    headers: { origin: SITE, 'content-type': 'application/x-www-form-urlencoded', 'x-forwarded-for': '198.51.100.88' },
+    body: body.toString(),
+  });
+  assert.equal(res.status, 201);
+  assert.equal((await res.json()).ok, true);
+
+  const active = await adminList('active');
+  assert.equal(active.subscribers.some((s) => s.email === 'formulario@exemplo.pt'), true);
+});
+
 test('origem errada, armadilha e email inválido são recusados sem guardar', async () => {
   const outro = await send('/api/newsletter/subscribe', {
     origin: 'http://outro.test',

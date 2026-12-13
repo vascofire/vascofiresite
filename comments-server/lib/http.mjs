@@ -42,6 +42,11 @@ export function originAllowed(req) {
   return ALLOWED_ORIGINS.includes(origin);
 }
 
+// Lê o corpo como objeto. Aceita JSON (widget e fetch) e, quando o corpo não
+// é JSON, o formato normal de um formulário HTML
+// (application/x-www-form-urlencoded). Este segundo caso acontece quando o
+// JavaScript não carregou e o browser envia o formulário diretamente —
+// sem ele, uma simples caixa de email devolvia «JSON inválido».
 export function readJson(req) {
   return new Promise((resolve, reject) => {
     let size = 0;
@@ -61,6 +66,14 @@ export function readJson(req) {
       try {
         const value = JSON.parse(raw);
         resolve(value && typeof value === 'object' && !Array.isArray(value) ? value : {});
+        return;
+      } catch {
+        // Não é JSON: tenta o formato de formulário mais abaixo.
+      }
+      try {
+        const value = {};
+        for (const [key, entry] of new URLSearchParams(raw).entries()) value[key] = entry;
+        resolve(value);
       } catch {
         reject(fail(400, 'JSON inválido.'));
       }
