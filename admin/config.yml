@@ -363,6 +363,7 @@ collections:
       - label: "Ficheiro (upload)"
         name: "ficheiro"
         widget: "file"
+        required: false
         media_folder: "documentos"
         public_folder: "/documentos"
         hint: "Reserva para um ficheiro pequeno: carrega-o para documentos/ (até cerca de 20 MB). Se escolheu «Ficheiro no GitHub», deixe este vazio. Se o ficheiro for maior, use um Release e cole o link completo neste campo."
