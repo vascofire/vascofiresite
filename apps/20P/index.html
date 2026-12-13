@@ -1,0 +1,301 @@
+<!DOCTYPE html>
+<html lang="pt-PT">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#070b18">
+<title>20P: Leitor de mentes</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cpath d='M32 6C18 6 11 17 11 30v20c0 3 3 4 5 2l4-4 4 6c1 2 4 2 5 0l3-5 3 5c1 2 4 2 5 0l4-6 4 4c2 2 5 1 5-2V30C53 17 46 6 32 6z' fill='%238ff7e2'/%3E%3Ccircle cx='25' cy='29' r='4' fill='%23081220'/%3E%3Ccircle cx='40' cy='29' r='4' fill='%23081220'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="css/estilo.css">
+</head>
+<body>
+<div class="estrelas" aria-hidden="true"></div>
+<div class="bruma" aria-hidden="true"></div>
+
+<main class="palco">
+  <header class="topo">
+    <a class="marca" href="#" id="marca" aria-label="20P: Leitor de mentes">
+      <span class="marca-num">20<span class="marca-p">P</span></span>
+      <span class="marca-sub">leitor de mentes</span>
+    </a>
+
+    <div class="progresso" id="progresso" hidden>
+      <span class="progresso-txt" id="contador">Pergunta 1 de 20</span>
+      <div class="barra" role="progressbar" aria-valuemin="0" aria-valuemax="20" aria-valuenow="1" id="barra-caixa">
+        <i id="barra"></i>
+      </div>
+    </div>
+
+    <button class="ligacao" id="pausa" type="button" hidden>Pausa</button>
+  </header>
+
+  <section class="conteudo">
+    <div class="zona-fantasma">
+      <div class="halo" aria-hidden="true"></div>
+
+      <svg class="fantasma" id="fantasma" viewBox="0 0 320 400" role="img" aria-label="Um fantasma que lê mentes. Os olhos seguem-te e o rosto reage às tuas respostas.">
+        <defs>
+          <radialGradient id="gradAura" cx="50%" cy="48%" r="50%">
+            <stop offset="0%" stop-color="#8ff7e2" stop-opacity=".55"/>
+            <stop offset="55%" stop-color="#6fd8ff" stop-opacity=".18"/>
+            <stop offset="100%" stop-color="#6fd8ff" stop-opacity="0"/>
+          </radialGradient>
+          <linearGradient id="gradCorpo" x1="0" y1="46" x2="0" y2="362" gradientUnits="userSpaceOnUse">
+            <stop offset="0" stop-color="#fbffff"/>
+            <stop offset=".3" stop-color="#e2fcf6"/>
+            <stop offset=".65" stop-color="#b4f1ee" stop-opacity=".94"/>
+            <stop offset="1" stop-color="#7fd9ea" stop-opacity=".5"/>
+          </linearGradient>
+          <linearGradient id="gradLado" gradientUnits="userSpaceOnUse" x1="60" y1="0" x2="260" y2="0">
+            <stop offset="0" stop-color="#2e80b0" stop-opacity="0"/>
+            <stop offset=".58" stop-color="#2e80b0" stop-opacity="0"/>
+            <stop offset="1" stop-color="#2e80b0" stop-opacity=".34"/>
+          </linearGradient>
+          <linearGradient id="gradFundo" gradientUnits="userSpaceOnUse" x1="0" y1="215" x2="0" y2="362">
+            <stop offset="0" stop-color="#3c96c8" stop-opacity="0"/>
+            <stop offset="1" stop-color="#3c96c8" stop-opacity=".38"/>
+          </linearGradient>
+          <linearGradient id="gradRim" gradientUnits="userSpaceOnUse" x1="70" y1="50" x2="250" y2="350">
+            <stop offset="0" stop-color="#ffffff" stop-opacity=".95"/>
+            <stop offset=".5" stop-color="#c9fff4" stop-opacity=".3"/>
+            <stop offset="1" stop-color="#b9a9ff" stop-opacity=".85"/>
+          </linearGradient>
+          <linearGradient id="gradPalpebra" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0" stop-color="#1b4a66" stop-opacity=".38"/>
+            <stop offset=".5" stop-color="#1b4a66" stop-opacity="0"/>
+          </linearGradient>
+          <radialGradient id="gradRubor">
+            <stop offset="0" stop-color="#ff8fbc" stop-opacity=".5"/>
+            <stop offset="1" stop-color="#ff8fbc" stop-opacity="0"/>
+          </radialGradient>
+          <radialGradient id="gradChao">
+            <stop offset="0" stop-color="#6fd8ff" stop-opacity=".42"/>
+            <stop offset="1" stop-color="#6fd8ff" stop-opacity="0"/>
+          </radialGradient>
+          <clipPath id="recorteCorpo"><path data-silhueta=""/></clipPath>
+          <radialGradient id="gradIris" cx="38%" cy="32%" r="75%">
+            <stop offset="0%" stop-color="#4fe3d0"/>
+            <stop offset="55%" stop-color="#1e8fa8"/>
+            <stop offset="100%" stop-color="#0b3348"/>
+          </radialGradient>
+          <radialGradient id="gradOlho" cx="45%" cy="35%" r="70%">
+            <stop offset="0%" stop-color="#ffffff"/>
+            <stop offset="70%" stop-color="#eef9ff"/>
+            <stop offset="100%" stop-color="#b8def2"/>
+          </radialGradient>
+          <filter id="suave" x="-40%" y="-40%" width="180%" height="180%">
+            <feGaussianBlur stdDeviation="10"/>
+          </filter>
+          <mask id="mascaraOlhoEsq">
+            <rect x="82" y="132" width="76" height="90" fill="#fff"/>
+            <rect class="palpebra" x="82" y="140" width="76" height="84" fill="#000" transform="translate(0,-86)"/>
+          </mask>
+          <mask id="mascaraOlhoDir">
+            <rect x="162" y="132" width="76" height="90" fill="#fff"/>
+            <rect class="palpebra" x="162" y="140" width="76" height="84" fill="#000" transform="translate(0,-86)"/>
+          </mask>
+        </defs>
+
+        <ellipse class="sombra-chao" cx="160" cy="386" rx="78" ry="8" fill="url(#gradChao)"/>
+        <ellipse id="aura" cx="160" cy="210" rx="132" ry="150" fill="url(#gradAura)"/>
+
+        <g aria-hidden="true">
+          <circle class="mota" cx="34" cy="330" r="2.6" style="--d:-1s;--dur:7.5s;--dx:8px"/>
+          <circle class="mota" cx="290" cy="300" r="2" style="--d:-4s;--dur:8.5s;--dx:-10px"/>
+          <circle class="mota" cx="46" cy="250" r="1.7" style="--d:-6s;--dur:9s;--dx:6px"/>
+          <circle class="mota" cx="278" cy="360" r="3" style="--d:-2.5s;--dur:7s;--dx:-6px"/>
+          <circle class="mota" cx="22" cy="190" r="1.5" style="--d:-5s;--dur:10s;--dx:10px"/>
+          <circle class="mota" cx="302" cy="220" r="1.8" style="--d:-7.5s;--dur:9.5s;--dx:-8px"/>
+        </g>
+
+        <g id="flutuar">
+          <g id="corpo">
+            <path id="silhueta" data-silhueta="" fill="url(#gradCorpo)" d="M160 46C96 46 62 98 62 160v140c0 13 9 19 18 13 9-7 15 4 20 13 5 10 14 12 22 3 8-10 16 0 21 9 5 10 14 12 22 3 8-10 16 0 21 9 5 10 14 12 22 3 8-10 16 0 21-9 5-9 11-20 20-13 9 6 18 0 18-13V160c0-62-34-114-98-114z"/>
+            <g clip-path="url(#recorteCorpo)">
+              <rect width="320" height="400" fill="url(#gradLado)"/>
+              <rect width="320" height="400" fill="url(#gradFundo)"/>
+              <path data-silhueta="" fill="none" stroke="url(#gradRim)" stroke-width="18" opacity=".28"/>
+              <path data-silhueta="" fill="none" stroke="url(#gradRim)" stroke-width="7" opacity=".7"/>
+            </g>
+            <ellipse cx="118" cy="96" rx="52" ry="40" fill="#ffffff" opacity=".35" filter="url(#suave)"/>
+            <path d="M96 92C104 74 122 62 144 59" fill="none" stroke="#ffffff" stroke-width="5" stroke-linecap="round" opacity=".55"/>
+
+            <g id="rosto">
+              <path class="sobrancelha" id="sobrancelha-esq" d="M94 130c10-8 26-10 40-4" fill="none" stroke="#2b5a72" stroke-width="4.5" stroke-linecap="round" opacity=".75"/>
+              <path class="sobrancelha" id="sobrancelha-dir" d="M186 126c14-6 30-4 40 4" fill="none" stroke="#2b5a72" stroke-width="4.5" stroke-linecap="round" opacity=".75"/>
+
+              <g mask="url(#mascaraOlhoEsq)">
+                <ellipse cx="120" cy="176" rx="28" ry="33" fill="url(#gradOlho)"/>
+                <g class="pupila" data-olho="esq">
+                  <circle class="iris" cx="120" cy="176" r="15.5" fill="url(#gradIris)" stroke="#08283a" stroke-width="1.6" stroke-opacity=".5"/>
+                  <circle class="nucleo" cx="120" cy="176" r="7" fill="#061420"/>
+                  <circle class="brilho" cx="114" cy="169" r="3.6" fill="#ffffff" opacity=".92"/>
+                  <circle class="brilho" cx="125" cy="182" r="1.7" fill="#ffffff" opacity=".5"/>
+                </g>
+                <ellipse cx="120" cy="176" rx="28" ry="33" fill="url(#gradPalpebra)"/>
+                <ellipse cx="120" cy="176" rx="28" ry="33" fill="none" stroke="#2b5a72" stroke-width="1.4" opacity=".25"/>
+              </g>
+
+              <g mask="url(#mascaraOlhoDir)">
+                <ellipse cx="200" cy="176" rx="28" ry="33" fill="url(#gradOlho)"/>
+                <g class="pupila" data-olho="dir">
+                  <circle class="iris" cx="200" cy="176" r="15.5" fill="url(#gradIris)" stroke="#08283a" stroke-width="1.6" stroke-opacity=".5"/>
+                  <circle class="nucleo" cx="200" cy="176" r="7" fill="#061420"/>
+                  <circle class="brilho" cx="194" cy="169" r="3.6" fill="#ffffff" opacity=".92"/>
+                  <circle class="brilho" cx="205" cy="182" r="1.7" fill="#ffffff" opacity=".5"/>
+                </g>
+                <ellipse cx="200" cy="176" rx="28" ry="33" fill="url(#gradPalpebra)"/>
+                <ellipse cx="200" cy="176" rx="28" ry="33" fill="none" stroke="#2b5a72" stroke-width="1.4" opacity=".25"/>
+              </g>
+
+              <ellipse cx="96" cy="220" rx="19" ry="12" fill="url(#gradRubor)"/>
+              <ellipse cx="224" cy="220" rx="19" ry="12" fill="url(#gradRubor)"/>
+
+              <path id="boca" d="M143 254Q160 258 177 254" fill="none" stroke="#1b3a4f" stroke-width="4.2" stroke-linecap="round"/>
+            </g>
+          </g>
+        </g>
+      </svg>
+
+    </div>
+
+    <div class="zona-painel">
+      <section class="ecra ativo" id="ecra-inicio" aria-labelledby="titulo-inicio">
+        <p class="olho-alto">20<span class="nome-p">P</span> · leitor de mentes</p>
+        <h1 id="titulo-inicio">Classic 20<span class="nome-p">P</span></h1>
+        <p class="texto">Pensa numa palavra (evita substantivos próprios) e responde às perguntas.</p>
+        <button class="botao principal" id="comecar" type="button">Começar</button>
+        <details class="ajuda">
+          <summary>Jogo com amigos</summary>
+          <!-- regras do jogo "secreto" do original (texto 71) -->
+          <p>1. Escolhe um jogador para ser o árbitro. O árbitro pensa numa palavra e começa um jogo de Classic 20P, lendo as perguntas em voz alta.</p>
+          <p>2. Enquanto o árbitro responde às perguntas, os outros jogadores podem tentar adivinhar a palavra a qualquer altura. Respostas erradas não são penalizadas, por isso, grita à vontade!</p>
+          <p>3. O primeiro jogador a adivinhar a palavra antes do 20P recebe 1 ponto. O primeiro jogador a obter 5 pontos, ganha!</p>
+        </details>
+        <p class="texto" id="dica-som" style="opacity:.7;font-size:.9em" hidden>Clica ou carrega numa tecla para ativar o som.</p>
+        <div class="dados" id="dados" hidden>
+          <p class="texto" id="estatisticas-txt"></p>
+          <button class="ligacao" id="repor" type="button">Repor estatísticas</button>
+        </div>
+      </section>
+
+      <section class="ecra" id="ecra-categoria" aria-live="polite">
+        <p class="olho-alto">Classic 20<span class="nome-p">P</span></p>
+        <p class="fala" id="fala-categoria">A iniciar um jogo Classic 20Q. Por favor, pensa numa palavra e responde às minhas perguntas.</p>
+        <div class="cartao-pergunta">
+          <h2 id="pergunta-categoria">Q1. É Animal, Vegetal, Mineral, Outro ou Desconhecido?</h2>
+        </div>
+        <div class="categorias" id="categorias">
+          <button class="botao cat" data-categoria="animal" type="button">Animal</button>
+          <button class="botao cat" data-categoria="vegetal" type="button">Vegetal</button>
+          <button class="botao cat" data-categoria="mineral" type="button">Mineral</button>
+          <button class="botao cat" data-categoria="outro" type="button">Outro</button>
+          <button class="botao cat" data-categoria="desconhecido" type="button">Desconhecido</button>
+        </div>
+        <details class="ajuda">
+          <summary>O que é cada categoria?</summary>
+          <!-- definições do texto 53 do jogo original -->
+          <dl>
+            <div><dt>Animal:</dt> <dd>qualquer ser vivo que seja capaz de se mover.</dd></div>
+            <div><dt>Vegetal:</dt> <dd>qualquer ser vivo que seja incapaz de se mover.</dd></div>
+            <div><dt>Mineral:</dt> <dd>qualquer coisa não-viva e que seja incapaz de se mover.</dd></div>
+            <div><dt>Outro:</dt> <dd>qualquer outra coisa.</dd></div>
+            <div><dt>Desconhecido:</dt> <dd>nenhum dos acima mencionados.</dd></div>
+          </dl>
+        </details>
+      </section>
+
+      <section class="ecra" id="ecra-jogo" aria-live="polite">
+        <p class="fala" id="fala"></p>
+        <div class="cartao-pergunta">
+          <h2 id="pergunta-texto">É um ser vivo?</h2>
+        </div>
+        <div class="respostas" id="respostas">
+          <button class="botao resp" data-resposta="sim" type="button"><span class="tecla">1</span>Sim</button>
+          <button class="botao resp" data-resposta="nao" type="button"><span class="tecla">2</span>Não</button>
+          <button class="botao resp" data-resposta="provavelmente" type="button" title="Provavelmente sim"><span class="tecla">3</span>Acho que sim</button>
+          <button class="botao resp" data-resposta="pouco_provavel" type="button" title="Provavelmente não"><span class="tecla">4</span>Acho que não</button>
+          <button class="botao resp" data-resposta="irrelevante" type="button" title="Irrelevante"><span class="tecla">5</span>Não importa</button>
+          <button class="botao resp" data-resposta="desconhecido" type="button" title="Desconhecido"><span class="tecla">6</span>Não sei</button>
+        </div>
+      </section>
+
+      <section class="ecra" id="ecra-aviso" aria-live="polite">
+        <p class="olho-alto">Classic 20<span class="nome-p">P</span></p>
+        <p class="fala aviso" id="fala-aviso"></p>
+      </section>
+
+      <section class="ecra" id="ecra-palpite" aria-live="polite">
+        <p class="fala" id="fala-palpite"></p>
+        <div class="cartao-palpite">
+          <h2 id="palpite-texto">Eu acho que é um cão?</h2>
+        </div>
+        <div class="palpite-accoes">
+          <button class="botao principal" id="acertei" type="button">Sim</button>
+          <button class="botao secundario" id="falhou" type="button">Não</button>
+          <button class="botao secundario" id="perto" type="button">Perto</button>
+        </div>
+      </section>
+
+      <section class="ecra" id="ecra-fim" aria-live="polite">
+        <p class="texto" id="fim-texto"></p>
+        <button class="botao principal" id="outra-vez" type="button">Reiniciar</button>
+        <button class="botao secundario" id="menu-fim" type="button">Menu</button>
+      </section>
+
+    </div>
+  </section>
+
+  <footer class="base">
+    <span>20<span class="nome-p">P</span> · leitor de mentes</span>
+    <span class="base-ponto">•</span>
+    <span>Classic 20<span class="nome-p">P</span></span>
+  </footer>
+
+  <div class="pausa" id="pausa-caixa" hidden>
+    <div class="pausa-painel" role="dialog" aria-modal="true" aria-labelledby="pausa-titulo">
+      <h2 id="pausa-titulo">Pausa</h2>
+      <button class="botao principal" id="continuar" type="button">Continua</button>
+
+      <div class="volume-caixa">
+        <span class="volume-titulo">Volume</span>
+        <div class="volume" id="volume" role="slider" aria-label="Volume" aria-valuemin="0" aria-valuemax="10" aria-valuenow="7" tabindex="0">
+          <i data-n="1"></i><i data-n="2"></i><i data-n="3"></i><i data-n="4"></i><i data-n="5"></i><i data-n="6"></i><i data-n="7"></i><i data-n="8"></i><i data-n="9"></i><i data-n="10"></i>
+        </div>
+        <div class="som-caixa">
+          <span class="volume-titulo">Som</span>
+          <button class="ligacao" id="som-botao" type="button">Sim</button>
+        </div>
+      </div>
+
+      <button class="botao secundario" id="reiniciar" type="button">Reiniciar</button>
+      <div class="confirmar" id="confirmar" hidden>
+        <p>Tens a certeza de que queres recomeçar este jogo?</p>
+        <div class="palpite-accoes">
+          <button class="botao principal" id="reiniciar-sim" type="button">Sim</button>
+          <button class="botao secundario" id="reiniciar-nao" type="button">Não</button>
+        </div>
+      </div>
+      <button class="ligacao" id="sair" type="button">Sair</button>
+      <div class="confirmar" id="confirmar-sair" hidden>
+        <p>Tens a certeza de que queres sair do jogo e voltar ao menu principal?</p>
+        <div class="palpite-accoes">
+          <button class="botao principal" id="sair-sim" type="button">Sim</button>
+          <button class="botao secundario" id="sair-nao" type="button">Não</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+</main>
+
+<script src="js/conhecimento.js"></script>
+<script src="js/textos.js"></script>
+<script src="js/sons.js"></script>
+<script src="js/midi.js"></script>
+<script src="js/som.js"></script>
+<script src="js/motor.js"></script>
+<script src="js/fantasma.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>
