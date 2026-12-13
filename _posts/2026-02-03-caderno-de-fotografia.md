@@ -17,7 +17,7 @@ acaba. Quem chega tarde fica com as sobras.
 Neste dia choveu de manhã, o que é sempre uma promessa: pedra molhada reflete
 tudo e transforma uma rua banal num espelho.
 
-![Detalhe de calçada](/uploads/867FAB82-62D7-4C53-8EDC-5114095CF8AA.jpeg)
+![Detalhe de calçada](/uploads/foto-de-rua.jpeg)
 
 ## O que trouxe na mochila
 
