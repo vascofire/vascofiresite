@@ -3,7 +3,7 @@ layout: post
 title: Design simples é design honesto
 subtitle: Menos ornamentos, mais clareza.
 date: 2026-01-12 09:00
-image: /uploads/placeholder2.jpg
+image: /uploads/design-honesto.jpeg
 caption: Um espaço em branco também é conteúdo.
 tags:
   - Design
