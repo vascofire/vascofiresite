@@ -17,13 +17,13 @@ acaba. Quem chega tarde fica com as sobras.
 Neste dia choveu de manhã, o que é sempre uma promessa: pedra molhada reflete
 tudo e transforma uma rua banal num espelho.
 
-![Detalhe de calçada](../uploads/pages.jpg)
+![Detalhe de calçada](/uploads/caderno-de-rua.jpeg)
 
 ## O que trouxe na mochila
 
-- Uma máquina com uma objetiva de 35 mm
-- Um cartão de 64 GB que nunca enche
-- Nada mais
+* Uma máquina com uma objetiva de 35 mm
+* Um cartão de 64 GB que nunca enche
+* Nada mais
 
 A regra é simples: se não cabe no bolso do casaco, não vai.
 
