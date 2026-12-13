@@ -28,13 +28,13 @@ e um único acento de cor. Tudo o que pode ser configurado está num ficheiro �
 
 ## O que isto significa na prática
 
-Se está a começar, escolha o template *Aurora*, mantenha a paleta *Oceano* e
+Se está a começar, escolha o template *Aurora*, mantenha a paleta *Tech / SaaS* e
 publique. Só depois de ter dez artigos vale a pena pensar em ajustes finos.
 
 ```yaml
 # _data/theme.yml
 template: aurora
-palette: oceano
+palette: tech-saas
 mode: auto
 ```
 

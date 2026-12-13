@@ -470,28 +470,25 @@ collections:
             widget: "select"
             options:
               [
-                { label: "🟦 Oceano — fundo azul-claro", value: "oceano" },
-                { label: "🟩 Floresta — fundo verde-claro", value: "floresta" },
-                { label: "🟧 Âmbar — fundo creme quente", value: "ambar" },
-                { label: "🟪 Violeta — fundo lilás", value: "violeta" },
-                { label: "⬛ Grafite — fundo neutro", value: "grafite" },
-                { label: "🩷 Rosa — fundo rosa-pálido", value: "rosa" },
-                { label: "🩵 Petróleo — fundo verde-água", value: "petroleo" },
-                { label: "🔷 Índigo — fundo azul-lavanda", value: "indigo" },
-                { label: "🔵 Naval — fundo azul-gelo", value: "naval" },
-                { label: "🍷 Vinho — fundo rosado", value: "vinho" },
-                { label: "🫒 Oliva — fundo verde-azeitona", value: "oliva" },
+                { label: "🟦 Tech / SaaS (Padrão) — fundo claro, azul principal", value: "tech-saas" },
+                { label: "🌙 Dark Criativo — fundo escuro, roxo e âmbar", value: "dark-creative" },
+                { label: "📚 Educação / Cultura — papel quente, azul-marinho e âmbar", value: "education-culture" },
+                { label: "🩺 Saúde / Bem-Estar — fundo verde-água, teal principal", value: "health-wellness" },
+                { label: "💼 Finanças / Corporativo — cinza claro, preto e verde", value: "finance-corporate" },
+                { label: "🛍️ E-Commerce Minimal — branco, preto e laranja queimado", value: "ecommerce-minimal" },
+                { label: "☕ Gastronomia / Café — creme, castanho e verde", value: "gastronomy-cafe" },
+                { label: "🌿 Sustentabilidade — fundo verde-claro, verde principal", value: "sustainability" },
+                { label: "🏗️ Arquitetura / Engenharia — cinza, grafite e âmbar", value: "architecture-engineering" },
+                { label: "🎮 Gaming / Esports — preto, rosa e ciano", value: "gaming-esports" },
+                { label: "⚖️ Jurídico / Consultoria — marfim, azul-marinho e latão", value: "legal-consulting" },
+                { label: "🏠 Imobiliária / Interiores — fundo claro, teal e âmbar", value: "real-estate" },
+                { label: "🏋️ Fitness / Desporto — preto, vermelho e amarelo", value: "fitness-sports" },
+                { label: "🧸 Infantil / Educativo — creme, azul-céu e laranja", value: "kids-learning" },
+                { label: "🧱 Brutalismo Digital — cinza, preto e laranja vivo", value: "digital-brutalism" },
                 { label: "🧱 Ardósia e Terracota Suave — fundo areia, destaque terracota", value: "ardosia" },
-                { label: "⬜ Branco — fundo branco-puro, destaques pretos", value: "branco" },
-                { label: "◼️ Preto — fundo preto-puro, destaques brancos", value: "preto" },
-                { label: "🗺️ Cartografia — papel quente, tinta índigo e siena", value: "cartografia" },
-                { label: "🪴 Herbário — papel verde, musgo e ameixa", value: "herbario" },
-                { label: "🔭 Observatório — cinza-frio, azul-meia-noite e cobre", value: "observatorio" },
-                { label: "📰 Gazeta — papel jornal, carmim e azul-ardósia", value: "gazeta" },
-                { label: "🧭 Meridiano — verde-tinta e latão", value: "meridiano" },
                 { label: "🎨 Personalizar — fundo, texto e destaques à escolha", value: "personalizar" },
               ]
-            default: "oceano"
+            default: "tech-saas"
             hint: "Cada paleta define o fundo principal e os destaques que combinam com ele, em modo claro e escuro. O quadrado colorido é a amostra. Personalizar usa as cores escolhidas abaixo; os campos do modo escuro, se preenchidos, substituem a escala derivada."
           # Personalizar: só aparece quando a paleta "Personalizar" está
           # escolhida; o admin/preview.js esconde estas opções nas outras

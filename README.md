@@ -7,7 +7,7 @@ sem servidor de aplicação e sem mensalidades obrigatórias:
 - **Decap CMS** permite escrever e configurar tudo pelo navegador, com login
   pelo GitHub.
 - **Cloudflare Pages** constrói e publica o site a cada `git push`.
-- **12 templates modernos**, **14 paletas de cor** e uma paleta **Personalizar** escolhidos no CMS.
+- **12 templates modernos**, **16 paletas de cor** (15 temas por setor, mais Ardósia e Terracota Suave) e uma paleta **Personalizar** escolhidos no CMS.
 - **Comentários próprios** (Cusdis auto-hospedado): os dados ficam consigo.
 - **Configuração guiada** com um único comando.
 
@@ -177,7 +177,7 @@ no sitemap. A caixa só aparece quando a série tem dois ou mais artigos.
 | Opção | Valores | Efeito |
 | --- | --- | --- |
 | `template` | `aurora`, `magazine`, `portfolio`, `studio`, `journal`, `split`, `grid`, `gallery`, `minimal`, `timeline`, `atlas`, `mosaico` | Estrutura das páginas |
-| `palette` | `oceano`, `floresta`, `ambar`, `violeta`, `grafite`, `rosa`, `petroleo`, `indigo`, `naval`, `vinho`, `oliva`, `ardosia`, `branco`, `preto`, `cartografia`, `herbario`, `observatorio`, `gazeta`, `meridiano`, `personalizar` | Fundo principal e destaques que combinam com ele (claro e escuro) |
+| `palette` | `tech-saas` (padrão), `dark-creative`, `education-culture`, `health-wellness`, `finance-corporate`, `ecommerce-minimal`, `gastronomy-cafe`, `sustainability`, `architecture-engineering`, `gaming-esports`, `legal-consulting`, `real-estate`, `fitness-sports`, `kids-learning`, `digital-brutalism`, `ardosia`, `personalizar` | Fundo principal e destaques que combinam com ele (claro e escuro) |
 | `accent` | qualquer hex, ex. `#ff5c35` | Substitui a cor da paleta |
 | `mode` | `auto`, `light`, `dark` | Modo de cor inicial (o visitante pode alternar) |
 | `radius` | `sharp`, `soft`, `round` ou qualquer valor CSS | Cantos dos cartões e imagens |
