@@ -131,7 +131,20 @@ create table if not exists public.inscritos (
 );
 
 -- Um email, uma linha: inscrever quem já existe atualiza a mesma linha
--- (reativa quem cancelou) em vez de criar duplicado.
+-- (reativa quem cancelou) em vez de criar duplicado. A unicidade é uma
+-- restrição simples no email: o upsert do serviço usa on_conflict=email, e o
+-- ON CONFLICT do PostgREST exige uma restrição (não um índice de expressão
+-- sobre lower(email), que devolve erro 42P10).
+-- Repetível: se a restrição já existir, o bloco não faz nada. Correr o
+-- ficheiro outra vez não dá erro.
+do $$
+begin
+  alter table public.inscritos
+    add constraint inscritos_email_key unique (email);
+exception
+  when duplicate_object then null;
+end $$;
+
 create unique index if not exists inscritos_email_idx
   on public.inscritos (lower(email));
 

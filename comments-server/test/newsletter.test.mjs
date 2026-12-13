@@ -52,6 +52,7 @@ before(async () => {
   process.env.ADMIN_TOKEN = ADMIN;
   process.env.IP_HASH_SECRET = 'sal-de-teste';
   process.env.ALLOWED_ORIGINS = SITE;
+  process.env.SITE_URL = SITE;
   process.env.NEWSLETTER_TOKEN_SECRET = SECRET;
   process.env.NEWSLETTER_RATE_LIMIT = '3';
   delete process.env.SUPABASE_URL;
@@ -134,6 +135,20 @@ test('a exportação CSV traz só os ativos, com email e ligação', async () =>
 
   const semToken = await send('/api/admin/newsletter?format=csv', { method: 'GET', token: null });
   assert.equal(semToken.status, 401);
+});
+
+test('a origem com www do SITE_URL também é autorizada', async () => {
+  const res = await send('/api/newsletter/subscribe', {
+    origin: 'http://www.site.test',
+    body: { email: 'www@exemplo.pt', pageUrl: 'http://www.site.test/assinar/' },
+    headers: { 'x-forwarded-for': '198.51.100.77' },
+  });
+  assert.equal(res.status, 201);
+  const data = await res.json();
+  assert.equal(data.ok, true);
+
+  const active = await adminList('active');
+  assert.equal(active.subscribers.some((s) => s.email === 'www@exemplo.pt'), true);
 });
 
 test('origem errada, armadilha e email inválido são recusados sem guardar', async () => {

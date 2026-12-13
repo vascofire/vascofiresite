@@ -35,18 +35,27 @@ const SITE_URL_NORMALIZED = (process.env.SITE_URL || 'https://vascofire.eu.org')
   .trim()
   .replace(/\/+$/, '');
 
-// Sem origem configurada a lista fica vazia e os envios são recusados (403):
-// um `*` por omissão deixava qualquer site publicar comentários e mensagens
-// em nome do serviço. Um `*` explícito continua a ser respeitado.
+// O SITE_URL entra sempre na lista; a variante com «www.» também, porque o
+// mesmo site costuma responder nos dois endereços e o browser manda a
+// origem exata da página (quem abre pela variante tem de poder inscrever-se
+// e comentar na mesma).
 export const ALLOWED_ORIGINS = (() => {
   const list = (process.env.ALLOWED_ORIGINS || '')
     .split(',')
     .map((s) => s.trim().replace(/\/+$/, ''))
     .filter(Boolean);
-  // Garante que a origem do próprio site (SITE_URL) está sempre autorizada,
-  // mesmo que ALLOWED_ORIGINS tenha sido definido sem ela.
-  if (!list.includes('*') && SITE_URL_NORMALIZED && !list.includes(SITE_URL_NORMALIZED)) {
-    list.push(SITE_URL_NORMALIZED);
+  const add = (origin) => {
+    if (origin && !list.includes('*') && !list.includes(origin)) list.push(origin);
+  };
+  add(SITE_URL_NORMALIZED);
+  try {
+    const url = new URL(SITE_URL_NORMALIZED);
+    if (url.protocol === 'https:' || url.protocol === 'http:') {
+      add(`${url.protocol}//www.${url.hostname.replace(/^www\./, '')}`);
+      add(`${url.protocol}//${url.hostname.replace(/^www\./, '')}`);
+    }
+  } catch {
+    // SITE_URL sem forma de URL: fica só a lista configurada + a origem exata.
   }
   return list;
 })();
