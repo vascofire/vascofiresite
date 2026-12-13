@@ -14,7 +14,10 @@
 # (Tech/SaaS é o padrão). Cada tema define, no seu modo próprio, bg, fundo
 # alternativo (surface_2), superfície, destaque principal e dois destaques
 # secundários. O outro modo deriva-se dessas cores para continuar legível.
-# A paleta "ardosia" (Ardósia e Terracota Suave) mantém-se como estava.
+# A paleta "ardosia" (Ardósia e Terracota Suave) mantém-se como estava,
+# exceto três ajustes mínimos para passar no contraste: no claro a terracota
+# passa de #D96B43 para #C8623E e o texto sobre ela de branco para #1A120C;
+# no escuro o texto sobre o destaque 2 passa de #F2ECE6 para #FFFFFF.
 
 tech-saas:
   label: "Tech / SaaS (Padrão)"
@@ -507,9 +510,9 @@ ardosia:
     muted: "#525860"
     border: "#E2DCD5"
     code_bg: "#F0ECE6"
-    accent: "#D96B43"
+    accent: "#C8623E"
     accent_strong: "#B85432"
-    accent_on: "#FFFFFF"
+    accent_on: "#1A120C"
     accent_2: "#3D5A58"
     accent_2_strong: "#2F4745"
     accent_2_on: "#FFFFFF"
@@ -526,7 +529,7 @@ ardosia:
     accent_on: "#1A120C"
     accent_2: "#5A7A78"
     accent_2_strong: "#7A9A98"
-    accent_2_on: "#F2ECE6"
+    accent_2_on: "#FFFFFF"
 
 # Branco e Preto são as duas paletas monocromáticas: o fundo não troca de
 # claro para escuro com o modo, para que continuem a ser reconhecidamente

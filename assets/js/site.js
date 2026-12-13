@@ -52,6 +52,39 @@
     update();
   }
 
+  /* ---------- voltar ao topo (perto do fim da página) ---------- */
+  var backTop = document.querySelector('[data-back-to-top]');
+  if (backTop) {
+    var THRESHOLD = 0.85; // 85% da altura rolável
+    var nearEnd = false;
+    var ticking = false;
+    function updateBackTop() {
+      var el = document.documentElement;
+      var max = el.scrollHeight - el.clientHeight;
+      var pct = max > 0 ? el.scrollTop / max : 0;
+      var show = pct >= THRESHOLD;
+      if (show) backTop.hidden = false;
+      if (show === nearEnd) return;
+      nearEnd = show;
+      backTop.classList.toggle('is-visible', show);
+      if (!show) {
+        window.setTimeout(function () { if (!nearEnd) backTop.hidden = true; }, 260);
+      }
+    }
+    function onScrollBackTop() {
+      if (ticking) return;
+      ticking = true;
+      window.requestAnimationFrame(function () { updateBackTop(); ticking = false; });
+    }
+    window.addEventListener('scroll', onScrollBackTop, { passive: true });
+    window.addEventListener('resize', onScrollBackTop);
+    backTop.addEventListener('click', function () {
+      var reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      window.scrollTo({ top: 0, behavior: reduce ? 'auto' : 'smooth' });
+    });
+    updateBackTop();
+  }
+
   /* ---------- copiar ligação ---------- */
   document.querySelectorAll('[data-copy-link]').forEach(function (btn) {
     btn.addEventListener('click', function () {

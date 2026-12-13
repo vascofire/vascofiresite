@@ -1,5 +1,6 @@
 // Gera _data/palettes.yml a partir dos temas dados pelo utilizador.
-// Mantém "ardosia" e "personalizar" tal como estão no ficheiro atual.
+// Mantém "personalizar" como está; "ardosia" é copiada do ficheiro atual
+// com 3 ajustes mínimos de contraste (ver a nota no bloco ardosia abaixo).
 // Temas escuros (dark-creative, gaming-esports, fitness-sports): os valores
 // dados vão para o modo escuro; o modo claro é derivado (fundo claro com o
 // mesmo primary). Os outros temas claros: modo escuro derivado (fundo escuro
@@ -12,15 +13,17 @@ import { fileURLToPath } from 'node:url';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const FILE = path.join(ROOT, '_data', 'palettes.yml');
-const current = fs.readFileSync(FILE, 'utf8');
+const current = fs.readFileSync(FILE, 'utf8').replace(/\r\n/g, '\n');
 
 function block(key) {
   const start = current.indexOf(`\n${key}:\n`);
   if (start < 0) throw new Error(`bloco ${key} não encontrado`);
   const rest = current.slice(start + 1);
   const lines = rest.split('\n');
+  // acc conta a primeira linha também: sem isto o bloco perde os últimos
+  // caracteres ao ser cortado (lines[0] não entrava na soma).
   let end = rest.length;
-  let acc = 0;
+  let acc = lines[0].length + 1;
   for (let i = 1; i < lines.length; i++) {
     if (/^[a-z][a-z0-9_-]*:$/.test(lines[i])) { end = acc; break; }
     acc += lines[i].length + 1;
@@ -191,7 +194,10 @@ const header = `# Catálogo de paletas de cor.
 # (Tech/SaaS é o padrão). Cada tema define, no seu modo próprio, bg, fundo
 # alternativo (surface_2), superfície, destaque principal e dois destaques
 # secundários. O outro modo deriva-se dessas cores para continuar legível.
-# A paleta "ardosia" (Ardósia e Terracota Suave) mantém-se como estava.
+# A paleta "ardosia" (Ardósia e Terracota Suave) mantém-se como estava,
+# exceto três ajustes mínimos para passar no contraste: no claro a terracota
+# passa de #D96B43 para #C8623E e o texto sobre ela de branco para #1A120C;
+# no escuro o texto sobre o destaque 2 passa de #F2ECE6 para #FFFFFF.
 
 tech-saas:
   label: "Tech / SaaS (Padrão)"
@@ -228,8 +234,12 @@ tech-saas:
 
 const rest = THEMES.slice(1).map((e) => yamlBlock(e.key, e)).join('\n\n');
 
-// ardosia e personalizar mantêm-se do ficheiro atual
-const ardosia = block('ardosia');
+// ardosia: copia o bloco atual e aplica só os 3 ajustes de contraste;
+// personalizar mantém-se igual.
+const ardosia = block('ardosia')
+  .replace(/accent: "#D96B43"/, 'accent: "#C8623E"')
+  .replace(/accent_on: "#FFFFFF"/, 'accent_on: "#1A120C"')
+  .replace(/accent_2_on: "#F2ECE6"/, 'accent_2_on: "#FFFFFF"');
 const personalizar = block('personalizar');
 
 const out = header + '\n' + rest + '\n\n' + ardosia + '\n\n' + personalizar + '\n';

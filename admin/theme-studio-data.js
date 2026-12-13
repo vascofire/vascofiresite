@@ -298,7 +298,7 @@
     { value: 'fitness-sports', label: 'Fitness / Desporto', colors: { bg: '#111214', surface: '#22252c', accent: '#ef4444', text: '#ffffff' } },
     { value: 'kids-learning', label: 'Infantil / Educativo', colors: { bg: '#fffdf7', surface: '#ffffff', accent: '#0284c7', text: '#1e293b' } },
     { value: 'digital-brutalism', label: 'Brutalismo Digital', colors: { bg: '#e5e5e5', surface: '#ffffff', accent: '#000000', text: '#000000' } },
-    { value: 'ardosia', label: 'Ardósia e Terracota Suave', colors: { bg: '#faf8f5', surface: '#f0ece6', accent: '#d96b43', text: '#1e2022' } },
+    { value: 'ardosia', label: 'Ardósia e Terracota Suave', colors: { bg: '#faf8f5', surface: '#f0ece6', accent: '#c8623e', text: '#1e2022' } },
     { value: 'personalizar', label: 'Personalizar', colors: { bg: '#f7f7f9', surface: '#f1f1f5', accent: '#334155', text: '#14161c' }, colorsExtra: { surface_2: '#e8e8ef', muted: '#5c6472', border: '#e0e0e8', accent_on: '#ffffff', accent_2: '#334155', accent_strong: '#1e293b' }, colorsDark: { bg: '#0b0d10', surface: '#12151a', surface_2: '#1a1e25', text: '#e8ecf2', muted: '#98a1ad', border: '#242931', accent: '#a3c0f2', accent_on: '#0b0d10', accent_2: '#a3c0f2', accent_strong: '#c7d8fa' } }
   ];
 

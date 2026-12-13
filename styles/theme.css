@@ -172,6 +172,32 @@ main { display: block; }
   transition: width .1s linear;
 }
 
+/* ---------- Voltar ao topo ----------
+   Aparece só perto do fim da página (ver assets/js/site.js). */
+.back-to-top {
+  position: fixed;
+  right: max(1rem, env(safe-area-inset-right, 0px));
+  bottom: max(1rem, env(safe-area-inset-bottom, 0px));
+  z-index: 55;
+  width: 44px; height: 44px;
+  display: grid; place-items: center;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  background: var(--accent);
+  color: var(--accent-on);
+  box-shadow: var(--shadow);
+  cursor: pointer;
+  opacity: 0; visibility: hidden; pointer-events: none;
+  transform: translateY(8px);
+  transition: opacity .25s var(--ease), visibility .25s var(--ease), transform .25s var(--ease), background .2s var(--ease);
+}
+.back-to-top:hover { background: var(--accent-strong); }
+.back-to-top.is-visible {
+  opacity: 1; visibility: visible; pointer-events: auto;
+  transform: translateY(0);
+}
+.back-to-top[hidden] { display: none; }
+
 /* ---------- Navegação ---------- */
 .nav {
   position: relative;
@@ -1661,7 +1687,7 @@ footer.footer .is-highlight { color: var(--accent); font-weight: 600; }
 }
 
 @media print {
-  .nav, .footer, .share, .comments, .post-nav, .related, .progress { display: none !important; }
+  .nav, .footer, .share, .comments, .post-nav, .related, .progress, .back-to-top { display: none !important; }
   body { color: #000; background: #fff; }
 }
 
