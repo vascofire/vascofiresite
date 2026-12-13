@@ -4,6 +4,8 @@
 {%- assign author_count = site.data.authors.authors.size | default: 0 -%}
 {%- assign post_tags = site.posts | map: "tags" | join: "," | split: "," -%}
 {%- assign tag_count = post_tags | where_exp: "tag", "tag != ''" | uniq | size -%}
+{%- assign apps_count = site.apps.size | default: 0 -%}
+{%- assign docs_count = site.docs.size | default: 0 -%}
 
 {%- comment -%}
   Cabeçalho do template Mosaico. Todos os desenhos — manchas, linhas e
@@ -63,6 +65,14 @@
         <div class="mosaic-stat">
           <span class="mosaic-stat__num">{{ tag_count }}</span>
           <span class="mosaic-stat__label">{{ ui.tags }}</span>
+        </div>
+        <div class="mosaic-stat">
+          <span class="mosaic-stat__num">{{ apps_count }}</span>
+          <span class="mosaic-stat__label">{{ ui.apps | default: "Apps e jogos" }}</span>
+        </div>
+        <div class="mosaic-stat">
+          <span class="mosaic-stat__num">{{ docs_count }}</span>
+          <span class="mosaic-stat__label">{{ ui.docs | default: "Documentos" }}</span>
         </div>
       </div>
     </div>

@@ -16,6 +16,8 @@
 {%- assign author_count = site.data.authors.authors.size | default: 0 -%}
 {%- assign post_tags = site.posts | map: "tags" | join: "," | split: "," -%}
 {%- assign tag_count = post_tags | where_exp: "tag", "tag != ''" | uniq | size -%}
+{%- assign apps_count = site.apps.size | default: 0 -%}
+{%- assign docs_count = site.docs.size | default: 0 -%}
 
 <section class="hero hero--tpl hero--plain" aria-labelledby="tpl-hero-title">
   {%- include hero-bg.html key=key -%}
@@ -52,6 +54,14 @@
       <div class="hero__stat">
         <span class="hero__stat-num">{{ tag_count }}</span>
         <span class="hero__stat-label">{{ ui.tags }}</span>
+      </div>
+      <div class="hero__stat">
+        <span class="hero__stat-num">{{ apps_count }}</span>
+        <span class="hero__stat-label">{{ ui.apps | default: "Apps e jogos" }}</span>
+      </div>
+      <div class="hero__stat">
+        <span class="hero__stat-num">{{ docs_count }}</span>
+        <span class="hero__stat-label">{{ ui.docs | default: "Documentos" }}</span>
       </div>
     </div>
   </div>

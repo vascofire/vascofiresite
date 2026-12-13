@@ -321,6 +321,14 @@ collections:
           ]
         default: "publicado"
         hint: "«Em construção» mostra um selo no cartão."
+      - {
+          label: "Comentários",
+          name: "comments",
+          widget: "boolean",
+          default: true,
+          required: false,
+          hint: "Desligue para fechar os comentários na página de detalhes deste app ou jogo.",
+        }
       - { label: "Descrição", name: "body", widget: "markdown", required: false, hint: "Texto do cartão e da página do item." }
 
   # ---------------------------------------------------------------- Documentos
@@ -380,6 +388,14 @@ collections:
         value_type: "int"
         required: false
         hint: "Menor aparece primeiro. Vazio usa a data."
+      - {
+          label: "Comentários",
+          name: "comments",
+          widget: "boolean",
+          default: true,
+          required: false,
+          hint: "Desligue para fechar os comentários na página de detalhes deste documento.",
+        }
       - { label: "Resumo", name: "body", widget: "markdown", required: false, hint: "Texto mostrado no cartão." }
 
   # ---------------------------------------------------------------- Blocos da página inicial

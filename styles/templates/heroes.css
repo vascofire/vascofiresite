@@ -170,7 +170,7 @@
 .tpl-split .hero--tpl .hero__title { font-size: clamp(2.4rem, 1.7rem + 3vw, 4.2rem); max-width: 16ch; }
 .tpl-split .hero--tpl .hero__aside--stats {
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-template-columns: repeat(5, minmax(0, 1fr));
   gap: 0;
   border: 1px solid var(--border);
   border-radius: var(--radius-lg);
@@ -184,7 +184,7 @@
 .tpl-grid .hero--tpl .hero__title { font-size: clamp(2.2rem, 1.6rem + 2.6vw, 3.6rem); }
 .tpl-grid .hero--tpl .hero__aside--stats {
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-template-columns: repeat(5, minmax(0, 1fr));
   gap: 1px;
   background: var(--border);
   border: 1px solid var(--border);
@@ -192,6 +192,9 @@
   overflow: hidden;
 }
 .tpl-grid .hero--tpl .hero__stat { padding: 1.1rem; background: var(--surface); }
+/* Sem isto, «Documentos» e «Apps e jogos» não quebram e transbordam a célula. */
+.tpl-grid .hero--tpl .hero__stat-label,
+.tpl-split .hero--tpl .hero__stat-label { overflow-wrap: anywhere; }
 
 /* ---------- Gallery ---------- */
 .tpl-gallery .hero--tpl { background: var(--bg); border-bottom: 0; }

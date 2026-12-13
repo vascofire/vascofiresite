@@ -94,3 +94,8 @@ layout: default
   </div>
   {%- endif -%}
 </article>
+
+{%- comment -%} Comentários do visitante na página do app/documento, pelo mesmo serviço dos artigos (`_includes/comments.html`). {%- endcomment -%}
+<div class="wrap">
+  {%- include comments.html -%}
+</div>
