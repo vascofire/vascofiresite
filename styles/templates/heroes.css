@@ -24,17 +24,17 @@
   background: linear-gradient(180deg, var(--surface) 0%, var(--bg) 100%);
   border-bottom: 1px solid var(--border);
 }
-/* O fundo é um canto no lado direito, limitado em altura para acabar
-   antes da fila dos números («Artigos, Autores, Temas»): assim o desenho
-   vê-se inteiro e nunca fica por trás dos números. A máscara só apaga a
-   esquerda. */
+/* O fundo ocupa o lado direito e desce até à faixa dos números, que
+   fica na parte de baixo do desenho. A máscara só apaga a esquerda,
+   para o desenho não passar por cima do título. */
 .hero--tpl .hero__bg {
   position: absolute;
   top: 0;
   right: 0;
   z-index: 0;
-  width: min(62%, 820px);
-  height: min(54%, 300px);
+  width: min(70%, 920px);
+  height: calc(100% - 190px);
+  max-height: 575px;
   pointer-events: none;
   -webkit-mask-image: linear-gradient(90deg, transparent 0%, #000 35%);
   mask-image: linear-gradient(90deg, transparent 0%, #000 35%);
@@ -42,7 +42,7 @@
 /* Split e Grid têm a caixa dos números com fundo próprio e mais alta:
    o desenho fica um pouco mais baixo para não tocar nessa caixa. */
 .tpl-split .hero--tpl .hero__bg,
-.tpl-grid .hero--tpl .hero__bg { height: min(48%, 300px); }
+.tpl-grid .hero--tpl .hero__bg { height: calc(100% - 225px); max-height: 560px; }
 /* Ponto do gráfico: um anel parte do ponto e alarga-se, sem sair do sítio. */
 .hero__bg-pulse-ring {
   transform-origin: 540px 100px;
@@ -70,11 +70,13 @@
   z-index: 1;
   display: grid;
   grid-template-columns: minmax(0, 1fr) minmax(0, 0.86fr);
+  grid-template-rows: 1fr auto;
+  min-height: clamp(500px, 72vh, 640px);
   gap: clamp(2rem, 5vw, 4.5rem);
   align-items: end;
   padding-block: clamp(2.5rem, 6vw, 4.75rem);
 }
-.hero--tpl .hero__copy { min-width: 0; }
+.hero--tpl .hero__copy { min-width: 0; align-self: center; }
 .hero--tpl .hero__eyebrow {
   display: flex;
   align-items: center;
@@ -96,17 +98,29 @@
 /* ---------- Números do cabeçalho ---------- */
 .hero__aside { min-width: 0; }
 
+/* Os contadores ficam numa faixa de largura total na parte de baixo
+   do cabeçalho, por baixo do desenho. */
 .hero__aside--stats {
+  grid-column: 1 / -1;
   display: flex;
   flex-wrap: wrap;
   gap: clamp(1.5rem, 4vw, 3rem);
   align-items: flex-end;
-  justify-content: flex-end;
+  justify-content: space-between;
+  padding-top: 1.25rem;
+  border-top: 1px solid var(--border);
+}
+/* Split e Grid: a caixa dos números é uma grelha própria. Continua na
+   faixa de baixo, mas sem espaço entre colunas para a cor de fundo
+   mostrar a grelha (responsivo abaixo). */
+.tpl-split .hero--tpl .hero__aside--stats,
+.tpl-grid .hero--tpl .hero__aside--stats {
+  gap: 0;
 }
 .hero__stat { display: flex; flex-direction: column; gap: 0.15rem; }
 .hero__stat-num {
   font-family: var(--font-head);
-  font-size: clamp(1.8rem, 1.4rem + 1.4vw, 2.6rem);
+  font-size: clamp(1.45rem, 1.2rem + 1vw, 2rem);
   font-weight: 700;
   letter-spacing: -0.03em;
   font-variant-numeric: tabular-nums;
@@ -135,10 +149,7 @@
 .tpl-magazine .hero--tpl .hero__eyebrow { letter-spacing: 0.18em; }
 .tpl-magazine .hero--tpl .hero__title { font-size: clamp(2.2rem, 1.6rem + 2.6vw, 3.6rem); max-width: 22ch; }
 .tpl-magazine .hero--tpl .hero__aside--stats {
-  padding-left: clamp(1rem, 3vw, 2rem);
-  border-left: 1px solid var(--border);
-  align-self: stretch;
-  align-items: flex-end;
+  border-top: 2px solid var(--text);
 }
 
 /* ---------- Portfolio ---------- */
@@ -211,8 +222,8 @@
 /* ---------- Timeline ---------- */
 .tpl-timeline .hero--tpl .hero__title { font-size: clamp(2.3rem, 1.6rem + 2.8vw, 4rem); }
 .tpl-timeline .hero--tpl .hero__aside--stats {
-  border-left: 2px solid var(--accent);
-  padding-left: clamp(1rem, 2.5vw, 1.75rem);
+  border-top: 2px solid var(--accent);
+  padding-left: 0;
 }
 .tpl-timeline .hero--tpl .hero__stat-num { color: var(--accent); }
 
@@ -228,17 +239,21 @@
 /* ---------- Ecrãs pequenos ---------- */
 @media (max-width: 900px) {
   .hero--tpl .hero__inner--tpl,
-  .tpl-journal .hero--tpl .hero__inner--tpl { grid-template-columns: minmax(0, 1fr); gap: 2rem; }
-  .hero--tpl .hero__aside--stats { justify-content: flex-start; }
-  .tpl-magazine .hero--tpl .hero__aside--stats { border-left: 0; padding-left: 0; align-self: auto; }
+  .tpl-journal .hero--tpl .hero__inner--tpl { grid-template-columns: minmax(0, 1fr); gap: 2rem; min-height: 0; }
+  .hero--tpl .hero__aside--stats { justify-content: center; }
+  /* Em ecrãs pequenos os números ficam centrados, cada par número+rótulo
+     também centrado. */
+  .hero--tpl .hero__stat { align-items: center; text-align: center; }
+  .tpl-magazine .hero--tpl .hero__aside--stats { align-self: auto; }
   /* No telemóvel o fundo fica só à direita e apaga-se para a esquerda,
      para não passar por trás do título nem do subtítulo. */
   .hero--tpl .hero__bg {
     width: min(72%, 300px);
+    height: 260px;
     opacity: 0.85;
   }
   .tpl-split .hero--tpl .hero__bg,
-  .tpl-grid .hero--tpl .hero__bg { width: min(72%, 300px); }
+  .tpl-grid .hero--tpl .hero__bg { width: min(72%, 300px); height: 260px; }
 }
 @media (max-width: 560px) {
   .hero--tpl .hero__inner--tpl { padding-block: clamp(2rem, 8vw, 2.75rem); }
