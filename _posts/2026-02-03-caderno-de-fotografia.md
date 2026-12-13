@@ -3,7 +3,7 @@ layout: post
 title: Caderno de fotografia de rua
 subtitle: Notas soltas de um sábado em Lisboa.
 date: 2026-02-03 18:30
-image: /uploads/867FAB82-62D7-4C53-8EDC-5114095CF8AA.jpeg
+image: /uploads/caderno-de-rua.jpeg
 caption: Calçada molhada, fim de tarde.
 tags:
   - Fotografia
@@ -17,7 +17,7 @@ acaba. Quem chega tarde fica com as sobras.
 Neste dia choveu de manhã, o que é sempre uma promessa: pedra molhada reflete
 tudo e transforma uma rua banal num espelho.
 
-![Detalhe de calçada](/uploads/caderno-de-rua.jpeg)
+![Detalhe de calçada](/uploads/foto-de-rua.jpeg)
 
 ## O que trouxe na mochila
 
