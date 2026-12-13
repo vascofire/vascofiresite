@@ -16,6 +16,6 @@ compatibility_date = "2025-01-01"
 
 [vars]
 # Client ID da GitHub OAuth App (público).
-GITHUB_CLIENT_ID = "COLOQUE_AQUI_O_CLIENT_ID"
-# Origem que recebe o token. Se o site tiver domínio próprio, troque-o aqui.
+GITHUB_CLIENT_ID = "Ov23lil0kifxY15RLDdR"
+# Origens que recebem o token (o site principal e o endereço do Pages).
 ALLOWED_ORIGINS = "https://vascofire.eu.org,https://vascofiresite.pages.dev"

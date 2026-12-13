@@ -294,7 +294,7 @@ collections:
         name: "url"
         widget: "string"
         required: false
-        pattern: ['^(https://|/)[^\s]+$', 'Comece por https:// (ou por / para um caminho do site), sem espaços.']
+        pattern: ['^(https://|/)[^ ]+$', 'Comece por https:// (ou por / para um caminho do site), sem espaços.']
         hint: "Só para transferíveis e ficheiros grandes. Cole o link do ficheiro num Release do GitHub e prefira o formato https://github.com/<utilizador>/<repo>/releases/latest/download/<ficheiro>: continua certo quando sobe a versão. Deixe vazio quando escolheu um ficheiro acima."
       - label: "Plataforma"
         name: "plataforma"
