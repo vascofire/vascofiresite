@@ -1,232 +1,2026 @@
-<!doctype html>
-<html lang="pt-PT">
+<!DOCTYPE html>
+<html lang="pt-BR">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Jogo da Memória — Vascofire</title>
-<meta name="description" content="Um jogo de memória de demonstração da galeria de apps e jogos do Vascofire.">
-<meta name="theme-color" content="#c2410c">
-<link rel="canonical" href="https://vascofire.eu.org/apps/jogo-da-memoria/">
-<style>
-  :root {
-    color-scheme: light dark;
-    --bg: #f6f3ec;
-    --surface: #fffdf8;
-    --text: #221d16;
-    --muted: #6f6557;
-    --accent: #c2410c;
-    --accent-on: #ffffff;
-    --line: rgba(34, 29, 22, .12);
-    --radius: 18px;
-  }
-  @media (prefers-color-scheme: dark) {
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Memória Astral &mdash; Jogo da Memória</title>
+  <style>
+    /* ==========================================================================
+       1. VARIÁVEIS DE DESIGN E PALETA (MIDNIGHT / SLATE + ACENTOS VIBRANTES)
+       ========================================================================== */
     :root {
-      --bg: #0b0d10;
-      --surface: #12151a;
-      --text: #e8ecf2;
-      --muted: #98a1ad;
-      --accent: #f97316;
-      --accent-on: #1a1206;
-      --line: rgba(255, 255, 255, .12);
+      --bg-base: #070b14;
+      --bg-surface: rgba(15, 23, 42, 0.72);
+      --bg-surface-strong: rgba(22, 33, 58, 0.88);
+      --border-glass: rgba(148, 163, 184, 0.16);
+      --border-highlight: rgba(56, 189, 248, 0.45);
+
+      --text-primary: #f8fafc;
+      --text-secondary: #94a3b8;
+      --text-muted: #64748b;
+
+      --accent-indigo: #6366f1;
+      --accent-cyan: #06b6d4;
+      --accent-emerald: #10b981;
+      --accent-gold: #f59e0b;
+      --accent-gold-light: #fcd34d;
+      --accent-rose: #f43f5e;
+
+      --gradient-primary: linear-gradient(135deg, #6366f1 0%, #06b6d4 100%);
+      --gradient-gold: linear-gradient(135deg, #f59e0b 0%, #fde047 100%);
+      --gradient-card-back: linear-gradient(145deg, #1e1b4b 0%, #0f172a 55%, #083344 100%);
+      --gradient-card-front: linear-gradient(145deg, #1e293b 0%, #0f172a 100%);
+
+      --shadow-glass: 0 12px 32px -12px rgba(0, 0, 0, 0.75);
+      --shadow-card: 0 8px 20px -6px rgba(0, 0, 0, 0.65), 0 0 0 1px rgba(255, 255, 255, 0.06);
+
+      --radius-lg: 16px;
+      --radius-md: 12px;
+      --radius-sm: 9px;
+      --transition-flip: cubic-bezier(0.34, 1.4, 0.64, 1);
     }
-  }
-  * { box-sizing: border-box; }
-  body {
-    margin: 0;
-    min-height: 100vh;
-    display: grid;
-    place-items: center;
-    padding: 1.25rem;
-    background: var(--bg);
-    color: var(--text);
-    font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
-  }
-  main { width: min(44rem, 100%); }
-  .top {
-    display: flex;
-    justify-content: space-between;
-    align-items: baseline;
-    gap: 1rem;
-    flex-wrap: wrap;
-    margin-bottom: 1rem;
-  }
-  h1 { font-size: clamp(1.35rem, 1rem + 1.6vw, 1.9rem); margin: 0; letter-spacing: -.02em; }
-  .back { color: var(--muted); font-size: .85rem; text-decoration: none; }
-  .back:hover { color: var(--accent); }
-  .hud {
-    display: flex;
-    gap: 1.25rem;
-    font-size: .85rem;
-    color: var(--muted);
-    margin-bottom: .9rem;
-  }
-  .hud strong { color: var(--text); font-variant-numeric: tabular-nums; }
-  .board {
-    display: grid;
-    grid-template-columns: repeat(4, minmax(0, 1fr));
-    gap: clamp(.4rem, 1.5vw, .75rem);
-    perspective: 900px;
-  }
-  .card {
-    position: relative;
-    aspect-ratio: 1;
-    padding: 0;
-    border: 1px solid var(--line);
-    border-radius: var(--radius);
-    background: transparent;
-    cursor: pointer;
-    transform-style: preserve-3d;
-    transition: transform .35s ease;
-  }
-  .card:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
-  .card.is-open, .card.is-done { transform: rotateY(180deg); }
-  .card.is-done { cursor: default; }
-  .face {
-    position: absolute;
-    inset: 0;
-    display: grid;
-    place-items: center;
-    border-radius: var(--radius);
-    backface-visibility: hidden;
-    font-size: clamp(1.6rem, 1.1rem + 2.4vw, 2.6rem);
-  }
-  .face--front {
-    background: var(--surface);
-    border: 1px solid var(--line);
-    color: var(--accent);
-    font-size: clamp(1rem, .8rem + 1vw, 1.35rem);
-  }
-  .face--back {
-    background: var(--surface);
-    border: 1px solid var(--line);
-    transform: rotateY(180deg);
-  }
-  .card.is-done .face--back {
-    border-color: var(--accent);
-    background: color-mix(in srgb, var(--accent) 8%, var(--surface));
-  }
-  .actions { display: flex; gap: .75rem; flex-wrap: wrap; align-items: center; margin-top: 1.25rem; }
-  button.again {
-    border: 0;
-    border-radius: 999px;
-    padding: .7rem 1.2rem;
-    background: var(--accent);
-    color: var(--accent-on);
-    font: inherit;
-    font-size: .9rem;
-    font-weight: 600;
-    cursor: pointer;
-  }
-  button.again:hover { filter: brightness(1.06); }
-  .result { font-size: .9rem; color: var(--muted); min-height: 1.2em; }
-  .result strong { color: var(--text); }
-</style>
+
+    /* ==========================================================================
+       2. RESET E ESTRUTURA BASE (100DVH SEM ROLAGEM)
+       ========================================================================== */
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      height: 100%;
+      height: 100dvh;
+      width: 100%;
+      background-color: var(--bg-base);
+      color: var(--text-primary);
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      overflow: hidden;
+      line-height: 1.3;
+    }
+
+    /* Fundo atmosférico multicamadas */
+    body::before {
+      content: "";
+      position: fixed;
+      inset: 0;
+      z-index: -2;
+      background:
+        radial-gradient(circle at 15% 15%, rgba(99, 102, 241, 0.22) 0%, transparent 45%),
+        radial-gradient(circle at 85% 20%, rgba(6, 182, 212, 0.18) 0%, transparent 45%),
+        radial-gradient(circle at 50% 90%, rgba(245, 158, 11, 0.1) 0%, transparent 50%),
+        linear-gradient(180deg, #050811 0%, #0b1120 100%);
+    }
+
+    /* Grade sutil decorativa no plano de fundo */
+    body::after {
+      content: "";
+      position: fixed;
+      inset: 0;
+      z-index: -1;
+      background-image:
+        linear-gradient(rgba(148, 163, 184, 0.03) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(148, 163, 184, 0.03) 1px, transparent 1px);
+      background-size: 40px 40px;
+      pointer-events: none;
+    }
+
+    /* Canvas de partículas/confetes */
+    #confetti-canvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 100;
+    }
+
+    /* Contêiner Principal travado na altura útil da viewport */
+    .app-container {
+      max-width: 1120px;
+      height: 100%;
+      height: 100dvh;
+      margin: 0 auto;
+      padding: clamp(8px, 1.5vh, 16px) clamp(10px, 2vw, 18px);
+      display: flex;
+      flex-direction: column;
+      gap: clamp(8px, 1.2vh, 14px);
+      overflow: hidden;
+    }
+
+    /* ==========================================================================
+       3. CABEÇALHO E CONTROLES DE CONFIGURAÇÃO COMPACTOS
+       ========================================================================== */
+    .top-bar {
+      flex-shrink: 0;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      background: var(--bg-surface);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border: 1px solid var(--border-glass);
+      border-radius: var(--radius-lg);
+      padding: clamp(8px, 1.2vh, 12px) clamp(12px, 1.8vw, 18px);
+      box-shadow: var(--shadow-glass);
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .brand-icon {
+      width: 36px;
+      height: 36px;
+      border-radius: 10px;
+      background: var(--gradient-primary);
+      display: grid;
+      place-items: center;
+      box-shadow: 0 6px 16px rgba(99, 102, 241, 0.4);
+      flex-shrink: 0;
+    }
+
+    .brand-title {
+      font-size: clamp(1.05rem, 2vw, 1.22rem);
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      background: linear-gradient(90deg, #ffffff 0%, #bae6fd 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .brand-subtitle {
+      font-size: 0.74rem;
+      color: var(--text-secondary);
+      font-weight: 500;
+    }
+
+    .controls-group {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+
+    /* Seletores estilizados (Dificuldade & Tema) */
+    .select-wrapper {
+      position: relative;
+      display: flex;
+      align-items: center;
+    }
+
+    .select-wrapper select {
+      appearance: none;
+      background: rgba(15, 23, 42, 0.85);
+      color: var(--text-primary);
+      border: 1px solid var(--border-glass);
+      border-radius: var(--radius-sm);
+      padding: 7px 30px 7px 10px;
+      font-size: 0.8rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: border-color 0.2s, box-shadow 0.2s, background 0.2s;
+    }
+
+    .select-wrapper select:hover,
+    .select-wrapper select:focus {
+      outline: none;
+      border-color: var(--accent-cyan);
+      box-shadow: 0 0 0 3px rgba(6, 182, 212, 0.18);
+    }
+
+    .select-wrapper::after {
+      content: "";
+      position: absolute;
+      right: 10px;
+      width: 7px;
+      height: 7px;
+      border-right: 2px solid var(--text-secondary);
+      border-bottom: 2px solid var(--text-secondary);
+      transform: rotate(45deg) translateY(-2px);
+      pointer-events: none;
+    }
+
+    /* Botões de Ação */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      border: 1px solid var(--border-glass);
+      background: rgba(30, 41, 59, 0.75);
+      color: var(--text-primary);
+      padding: 7px 12px;
+      border-radius: var(--radius-sm);
+      font-size: 0.8rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: transform 0.18s ease, background 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+      user-select: none;
+    }
+
+    .btn:hover:not(:disabled) {
+      transform: translateY(-1px);
+      border-color: rgba(148, 163, 184, 0.4);
+      background: rgba(51, 65, 85, 0.85);
+    }
+
+    .btn:active:not(:disabled) {
+      transform: translateY(0) scale(0.97);
+    }
+
+    .btn:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+
+    .btn-primary {
+      background: var(--gradient-primary);
+      border: none;
+      color: #ffffff;
+      box-shadow: 0 6px 16px rgba(99, 102, 241, 0.35);
+    }
+
+    .btn-primary:hover:not(:disabled) {
+      filter: brightness(1.08);
+      box-shadow: 0 8px 20px rgba(6, 182, 212, 0.45);
+    }
+
+    .btn-peek {
+      border-color: rgba(245, 158, 11, 0.35);
+      background: rgba(245, 158, 11, 0.12);
+      color: var(--accent-gold-light);
+    }
+
+    .btn-peek:hover:not(:disabled) {
+      background: rgba(245, 158, 11, 0.22);
+      border-color: var(--accent-gold);
+    }
+
+    .btn-icon-only {
+      padding: 7px 9px;
+    }
+
+    /* ==========================================================================
+       4. PAINEL DE ESTATÍSTICAS (HUD) COMPACTO
+       ========================================================================== */
+    .hud-grid {
+      flex-shrink: 0;
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 8px;
+    }
+
+    .hud-card {
+      background: var(--bg-surface);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border: 1px solid var(--border-glass);
+      border-radius: var(--radius-md);
+      padding: clamp(6px, 1vh, 9px) 12px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .hud-label {
+      font-size: 0.65rem;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--text-secondary);
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      white-space: nowrap;
+    }
+
+    .hud-value {
+      font-size: clamp(0.95rem, 1.8vw, 1.15rem);
+      font-weight: 800;
+      color: var(--text-primary);
+      font-variant-numeric: tabular-nums;
+      margin-top: 1px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .hud-card.combo-active {
+      border-color: rgba(245, 158, 11, 0.55);
+      background: linear-gradient(135deg, rgba(245, 158, 11, 0.14), rgba(15, 23, 42, 0.8));
+    }
+
+    .combo-badge {
+      font-size: 0.7rem;
+      font-weight: 800;
+      padding: 1px 6px;
+      border-radius: 999px;
+      background: var(--gradient-gold);
+      color: #0f172a;
+      animation: popIn 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+
+    /* ==========================================================================
+       5. TABULEIRO ADAPTATIVO (100% VISÍVEL NA VIEWPORT) E CARTAS 3D LIMPAS
+       ========================================================================== */
+    .board-wrapper {
+      flex: 1 1 auto;
+      min-height: 0;
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+      position: relative;
+    }
+
+    .board {
+      display: grid;
+      perspective: 1200px;
+      margin: auto;
+      /* Dimensões calculadas dinamicamente via JS para caber 100% na viewport */
+      width: var(--board-w, 100%);
+      height: var(--board-h, 100%);
+      grid-template-columns: repeat(var(--cols, 4), 1fr);
+      grid-template-rows: repeat(var(--rows, 4), 1fr);
+      gap: var(--board-gap, 10px);
+    }
+
+    /* Estrutura 3D da Carta (Reset total de estilos nativos de botão/foco branco) */
+    .card {
+      appearance: none;
+      -webkit-appearance: none;
+      background: transparent;
+      border: none;
+      outline: none;
+      padding: 0;
+      margin: 0;
+      width: 100%;
+      height: 100%;
+      min-width: 0;
+      min-height: 0;
+      position: relative;
+      cursor: pointer;
+      user-select: none;
+      transform-style: preserve-3d;
+      animation: cardEnter 0.45s cubic-bezier(0.22, 1, 0.36, 1) backwards;
+    }
+
+    .card:focus,
+    .card:focus-visible {
+      outline: none;
+    }
+
+    .card:focus-visible .card-face {
+      box-shadow: 0 0 0 2px var(--accent-cyan), var(--shadow-card);
+    }
+
+    .card-inner {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      transform-style: preserve-3d;
+      transition: transform 0.6s var(--transition-flip);
+      border-radius: var(--radius-md);
+      background: transparent;
+    }
+
+    /* Estado virado ou combinado */
+    .card.flipped .card-inner,
+    .card.matched .card-inner,
+    .card.peeking .card-inner {
+      transform: rotateY(180deg);
+    }
+
+    /* Faces da carta */
+    .card-face {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      backface-visibility: hidden;
+      -webkit-backface-visibility: hidden;
+      border-radius: var(--radius-md);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+      box-shadow: var(--shadow-card);
+      transition: box-shadow 0.3s ease, border-color 0.3s ease;
+    }
+
+    /* Verso da carta (fechada) - Estética Midnight limpa sem qualquer caixa branca */
+    .card-back {
+      background: var(--gradient-card-back);
+      border: 1px solid rgba(99, 102, 241, 0.34);
+    }
+
+    .card:not(.flipped):not(.matched):hover .card-back {
+      border-color: var(--accent-cyan);
+      box-shadow: 0 10px 24px -6px rgba(6, 182, 212, 0.38), 0 0 0 1px rgba(56, 189, 248, 0.5);
+    }
+
+    .card:not(.flipped):not(.matched):hover .card-inner {
+      transform: translateY(-2px) rotateY(4deg);
+    }
+
+    /* Reflexo diagonal sutil e translúcido no verso */
+    .card-back::before {
+      content: "";
+      position: absolute;
+      inset: -50%;
+      background: linear-gradient(
+        115deg,
+        transparent 42%,
+        rgba(56, 189, 248, 0.09) 50%,
+        transparent 58%
+      );
+      transform: translateX(-100%);
+      transition: transform 0.65s ease;
+      pointer-events: none;
+    }
+
+    .card:not(.flipped):not(.matched):hover .card-back::before {
+      transform: translateX(100%);
+    }
+
+    .card-back-pattern {
+      width: 100%;
+      height: 100%;
+      opacity: 0.85;
+      display: block;
+    }
+
+    /* Frente da carta (revelada) */
+    .card-front {
+      background: var(--gradient-card-front);
+      border: 1px solid rgba(56, 189, 248, 0.35);
+      transform: rotateY(180deg);
+      padding: clamp(4px, 1vh, 10px);
+      gap: clamp(2px, 0.6vh, 6px);
+    }
+
+    .card-front::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: radial-gradient(circle at 50% 38%, var(--card-glow, rgba(99, 102, 241, 0.22)), transparent 72%);
+      pointer-events: none;
+    }
+
+    .card-icon {
+      width: 54%;
+      height: 54%;
+      max-width: 72px;
+      max-height: 72px;
+      z-index: 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      filter: drop-shadow(0 5px 10px rgba(0, 0, 0, 0.45));
+      transition: transform 0.35s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+
+    .card-icon svg {
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+
+    .card-label {
+      font-size: clamp(0.58rem, 1.35vh, 0.76rem);
+      font-weight: 700;
+      letter-spacing: 0.02em;
+      color: var(--text-primary);
+      text-align: center;
+      z-index: 1;
+      opacity: 0.92;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      max-width: 96%;
+      line-height: 1.15;
+    }
+
+    /* Estado de Par Encontrado (Brilho Dourado Pulsante) */
+    .card.matched {
+      cursor: default;
+    }
+
+    .card.matched .card-front {
+      border-color: var(--accent-gold);
+      background: linear-gradient(145deg, rgba(245, 158, 11, 0.16) 0%, #0f172a 100%);
+      animation: matchPulse 2.4s infinite ease-in-out;
+    }
+
+    .card.matched .card-icon {
+      transform: scale(1.06);
+    }
+
+    .card.matched .card-label {
+      color: var(--accent-gold-light);
+    }
+
+    /* Animação de Erro (Shake suave) */
+    .card.mismatch .card-inner {
+      animation: cardShake 0.42s ease;
+    }
+
+    .card.mismatch .card-front {
+      border-color: var(--accent-rose);
+      box-shadow: 0 0 20px rgba(244, 63, 94, 0.4);
+    }
+
+    /* ==========================================================================
+       6. MODAL DE VITÓRIA E TOAST DE FEEDBACK
+       ========================================================================== */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(3, 7, 18, 0.78);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 90;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.35s ease;
+    }
+
+    .modal-backdrop.active {
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    .modal-card {
+      width: 100%;
+      max-width: 440px;
+      background: linear-gradient(160deg, rgba(30, 41, 59, 0.96) 0%, rgba(15, 23, 42, 0.98) 100%);
+      border: 1px solid rgba(252, 211, 77, 0.35);
+      border-radius: 24px;
+      padding: 26px 22px;
+      text-align: center;
+      box-shadow: 0 25px 60px rgba(0, 0, 0, 0.85), 0 0 40px rgba(99, 102, 241, 0.25);
+      transform: translateY(20px) scale(0.95);
+      transition: transform 0.4s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+
+    .modal-backdrop.active .modal-card {
+      transform: translateY(0) scale(1);
+    }
+
+    .stars-row {
+      display: flex;
+      justify-content: center;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
+    .star-svg {
+      width: 40px;
+      height: 40px;
+      color: #334155;
+      transition: transform 0.4s cubic-bezier(0.34, 1.56, 0.64, 1), color 0.3s ease;
+    }
+
+    .star-svg.earned {
+      color: var(--accent-gold);
+      filter: drop-shadow(0 0 12px rgba(245, 158, 11, 0.65));
+      transform: scale(1.1);
+    }
+
+    .modal-title {
+      font-size: 1.55rem;
+      font-weight: 800;
+      background: var(--gradient-gold);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      margin-bottom: 6px;
+    }
+
+    .modal-subtitle {
+      font-size: 0.88rem;
+      color: var(--text-secondary);
+      margin-bottom: 18px;
+    }
+
+    .record-pill {
+      display: inline-block;
+      background: rgba(16, 185, 129, 0.16);
+      border: 1px solid rgba(16, 185, 129, 0.45);
+      color: #6ee7b7;
+      font-size: 0.78rem;
+      font-weight: 700;
+      padding: 4px 12px;
+      border-radius: 999px;
+      margin-bottom: 16px;
+    }
+
+    .stats-summary {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+      background: rgba(15, 23, 42, 0.7);
+      border: 1px solid var(--border-glass);
+      border-radius: var(--radius-md);
+      padding: 12px 10px;
+      margin-bottom: 20px;
+    }
+
+    .summary-item span {
+      display: block;
+      font-size: 0.7rem;
+      color: var(--text-secondary);
+      text-transform: uppercase;
+      font-weight: 700;
+    }
+
+    .summary-item strong {
+      display: block;
+      font-size: 1.15rem;
+      color: var(--text-primary);
+      margin-top: 3px;
+    }
+
+    .modal-actions {
+      display: flex;
+      gap: 10px;
+      justify-content: center;
+    }
+
+    .modal-actions .btn {
+      flex: 1;
+      padding: 11px 14px;
+      font-size: 0.9rem;
+    }
+
+    /* Mensagem Flutuante (Toast não intrusivo) */
+    .toast {
+      position: fixed;
+      bottom: 16px;
+      left: 50%;
+      transform: translateX(-50%) translateY(20px);
+      background: rgba(15, 23, 42, 0.94);
+      border: 1px solid var(--border-highlight);
+      color: var(--text-primary);
+      padding: 8px 16px;
+      border-radius: 999px;
+      font-size: 0.82rem;
+      font-weight: 600;
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.65);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.25s ease, transform 0.25s ease;
+      z-index: 95;
+      white-space: nowrap;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    /* ==========================================================================
+       7. KEYFRAMES DE ANIMAÇÃO
+       ========================================================================== */
+    @keyframes cardEnter {
+      from {
+        opacity: 0;
+        transform: scale(0.86);
+      }
+      to {
+        opacity: 1;
+        transform: scale(1);
+      }
+    }
+
+    @keyframes matchPulse {
+      0%, 100% {
+        box-shadow: 0 0 14px rgba(245, 158, 11, 0.35), 0 0 0 1.5px rgba(252, 211, 77, 0.65);
+      }
+      50% {
+        box-shadow: 0 0 24px rgba(245, 158, 11, 0.65), 0 0 0 2px rgba(252, 211, 77, 0.95);
+      }
+    }
+
+    @keyframes cardShake {
+      0%, 100% { transform: rotateY(180deg) translateX(0); }
+      25% { transform: rotateY(180deg) translateX(-5px); }
+      50% { transform: rotateY(180deg) translateX(5px); }
+      75% { transform: rotateY(180deg) translateX(-3px); }
+    }
+
+    @keyframes popIn {
+      from { transform: scale(0.5); opacity: 0; }
+      to { transform: scale(1); opacity: 1; }
+    }
+
+    /* ==========================================================================
+       8. RESPONSIVIDADE (MOBILE RETRATO, PAISAGEM E TELAS BAIXAS)
+       ========================================================================== */
+    @media (max-width: 640px) {
+      .brand-subtitle {
+        display: none;
+      }
+      .top-bar {
+        padding: 8px 10px;
+        gap: 6px;
+      }
+      .brand-icon {
+        width: 30px;
+        height: 30px;
+      }
+      .controls-group {
+        width: 100%;
+        justify-content: space-between;
+        gap: 6px;
+      }
+      .select-wrapper {
+        flex: 1 1 auto;
+        min-width: 0;
+      }
+      .select-wrapper select {
+        width: 100%;
+        padding: 6px 24px 6px 8px;
+        font-size: 0.75rem;
+      }
+      .btn {
+        padding: 6px 9px;
+        font-size: 0.75rem;
+      }
+      .hud-grid {
+        grid-template-columns: repeat(5, 1fr);
+        gap: 5px;
+      }
+      .hud-card {
+        padding: 5px 6px;
+        align-items: center;
+        text-align: center;
+      }
+      .hud-label {
+        font-size: 0.56rem;
+        letter-spacing: 0.03em;
+      }
+      .hud-value {
+        font-size: 0.85rem;
+      }
+      .card-label {
+        display: none;
+      }
+      .card-icon {
+        width: 68%;
+        height: 68%;
+      }
+    }
+
+    /* Modo Paisagem em telas baixas (ex: smartphone horizontal) */
+    @media (max-height: 520px) {
+      .app-container {
+        padding: 6px 10px;
+        gap: 6px;
+      }
+      .brand-subtitle {
+        display: none;
+      }
+      .top-bar {
+        padding: 6px 10px;
+      }
+      .hud-card {
+        padding: 4px 8px;
+        flex-direction: row;
+        align-items: center;
+        justify-content: space-between;
+      }
+      .card-label {
+        display: none;
+      }
+      .card-icon {
+        width: 68%;
+        height: 68%;
+      }
+    }
+  </style>
 </head>
 <body>
-<main>
-  <div class="top">
-    <h1>Jogo da Memória</h1>
-    <a class="back" href="/apps/">← Galeria de apps e jogos</a>
+
+  <!-- Canvas de Partículas / Confetes para a Vitória -->
+  <canvas id="confetti-canvas"></canvas>
+
+  <main class="app-container">
+    <!-- Barra Superior: Identidade & Controles -->
+    <header class="top-bar">
+      <div class="brand">
+        <div class="brand-icon" aria-hidden="true">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none">
+            <path d="M12 2L14.8 8.5L22 9.3L16.5 14L18.2 21L12 17.3L5.8 21L7.5 14L2 9.3L9.2 8.5L12 2Z" fill="#fff" fill-opacity="0.95"/>
+          </svg>
+        </div>
+        <div>
+          <h1 class="brand-title">Memória Astral</h1>
+          <p class="brand-subtitle">Encontre todos os pares com precisão e velocidade</p>
+        </div>
+      </div>
+
+      <div class="controls-group">
+        <!-- Seletor de Tema -->
+        <div class="select-wrapper">
+          <select id="theme-select" aria-label="Selecionar tema das cartas">
+            <option value="space">Tema: Espaço</option>
+            <option value="nature">Tema: Natureza</option>
+            <option value="tech">Tema: Tecnologia</option>
+          </select>
+        </div>
+
+        <!-- Seletor de Dificuldade -->
+        <div class="select-wrapper">
+          <select id="difficulty-select" aria-label="Selecionar dificuldade">
+            <option value="easy">Fácil (4×3)</option>
+            <option value="medium" selected>Médio (4×4)</option>
+            <option value="hard">Difícil (6×4)</option>
+          </select>
+        </div>
+
+        <!-- Botão Espiar (Peek) -->
+        <button id="btn-peek" class="btn btn-peek" type="button" aria-label="Revelar todas as cartas por 2 segundos">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7Z"/>
+            <circle cx="12" cy="12" r="3"/>
+          </svg>
+          <span>Espiar (<span id="peek-count">2</span>)</span>
+        </button>
+
+        <!-- Botão Som -->
+        <button id="btn-sound" class="btn btn-icon-only" type="button" aria-label="Alternar som">
+          <svg id="icon-sound-on" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/>
+            <path d="M15.54 8.46a5 5 0 0 1 0 7.07"/>
+            <path d="M19.07 4.93a10 10 0 0 1 0 14.14"/>
+          </svg>
+          <svg id="icon-sound-off" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" style="display:none;">
+            <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/>
+            <line x1="23" y1="9" x2="17" y2="15"/>
+            <line x1="17" y1="9" x2="23" y2="15"/>
+          </svg>
+        </button>
+
+        <!-- Botão Reiniciar -->
+        <button id="btn-restart" class="btn btn-primary" type="button">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/>
+            <path d="M3 3v5h5"/>
+          </svg>
+          <span>Novo Jogo</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- Painel HUD de Estatísticas -->
+    <section class="hud-grid" aria-label="Estatísticas da partida">
+      <div class="hud-card">
+        <span class="hud-label">Tempo</span>
+        <div class="hud-value" id="hud-time">00:00</div>
+      </div>
+
+      <div class="hud-card">
+        <span class="hud-label">Jogadas</span>
+        <div class="hud-value" id="hud-moves">0</div>
+      </div>
+
+      <div class="hud-card" id="hud-combo-card">
+        <span class="hud-label">Combo</span>
+        <div class="hud-value">
+          <span id="hud-combo">0</span>
+          <span class="combo-badge" id="hud-multiplier" style="display:none;">2x</span>
+        </div>
+      </div>
+
+      <div class="hud-card">
+        <span class="hud-label">Pontos</span>
+        <div class="hud-value" id="hud-score">0</div>
+      </div>
+
+      <div class="hud-card">
+        <span class="hud-label">Recorde (<span id="hud-record-mode">Médio</span>)</span>
+        <div class="hud-value" id="hud-record">&mdash;</div>
+      </div>
+    </section>
+
+    <!-- Tabuleiro de Cartas -->
+    <section class="board-wrapper" id="board-wrapper">
+      <div id="game-board" class="board" role="grid" aria-label="Tabuleiro do jogo da memória"></div>
+    </section>
+  </main>
+
+  <!-- Toast Informativo -->
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <!-- Modal de Vitória -->
+  <div id="victory-modal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+    <div class="modal-card">
+      <div class="stars-row" id="modal-stars" aria-label="Classificação em estrelas">
+        <svg class="star-svg" viewBox="0 0 24 24" fill="currentColor">
+          <path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/>
+        </svg>
+        <svg class="star-svg" viewBox="0 0 24 24" fill="currentColor">
+          <path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/>
+        </svg>
+        <svg class="star-svg" viewBox="0 0 24 24" fill="currentColor">
+          <path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/>
+        </svg>
+      </div>
+
+      <h2 id="modal-title" class="modal-title">Tabuleiro Concluído!</h2>
+      <p class="modal-subtitle" id="modal-subtitle">Excelente memória e concentração.</p>
+      <div id="modal-new-record" class="record-pill" style="display:none;">Novo Recorde Pessoal!</div>
+
+      <div class="stats-summary">
+        <div class="summary-item">
+          <span>Pontos</span>
+          <strong id="final-score">0</strong>
+        </div>
+        <div class="summary-item">
+          <span>Tempo</span>
+          <strong id="final-time">00:00</strong>
+        </div>
+        <div class="summary-item">
+          <span>Jogadas</span>
+          <strong id="final-moves">0</strong>
+        </div>
+      </div>
+
+      <div class="modal-actions">
+        <button id="btn-modal-close" class="btn" type="button">Ver Tabuleiro</button>
+        <button id="btn-modal-again" class="btn btn-primary" type="button">Jogar Novamente</button>
+      </div>
+    </div>
   </div>
 
-  <div class="hud">
-    <span>Jogadas <strong id="moves">0</strong></span>
-    <span>Pares <strong id="pairs">0</strong>/8</span>
-  </div>
+  <script>
+    (() => {
+      "use strict";
 
-  <div class="board" id="board" aria-label="Tabuleiro do jogo da memória"></div>
+      /* ========================================================================
+         1. SINTETIZADOR DE ÁUDIO OFFLINE (WEB AUDIO API)
+         ======================================================================== */
+      class SoundEngine {
+        constructor() {
+          this.enabled = true;
+          this.ctx = null;
+        }
 
-  <div class="actions">
-    <button class="again" id="again" type="button">Baralhar outra vez</button>
-    <p class="result" id="result" role="status" aria-live="polite"></p>
-  </div>
-</main>
+        ensureContext() {
+          if (!this.enabled) return null;
+          if (!this.ctx) {
+            const AudioCtx = window.AudioContext || window.webkitAudioContext;
+            if (AudioCtx) {
+              this.ctx = new AudioCtx();
+            }
+          }
+          if (this.ctx && this.ctx.state === "suspended") {
+            this.ctx.resume().catch(() => {});
+          }
+          return this.ctx;
+        }
 
-<script>
-  const ICONS = ["🍓", "🍋", "🍇", "🍉", "🥝", "🍒", "🥑", "🍍"];
-  const board = document.getElementById("board");
-  const movesEl = document.getElementById("moves");
-  const pairsEl = document.getElementById("pairs");
-  const resultEl = document.getElementById("result");
-  let first = null;
-  let locked = false;
-  let moves = 0;
-  let found = 0;
+        playFlip() {
+          const ctx = this.ensureContext();
+          if (!ctx) return;
+          const now = ctx.currentTime;
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
 
-  function shuffle(list) {
-    const copy = list.slice();
-    for (let i = copy.length - 1; i > 0; i--) {
-      const j = Math.floor(Math.random() * (i + 1));
-      const swap = copy[i];
-      copy[i] = copy[j];
-      copy[j] = swap;
-    }
-    return copy;
-  }
+          osc.type = "sine";
+          osc.frequency.setValueAtTime(320, now);
+          osc.frequency.exponentialRampToValueAtTime(620, now + 0.08);
 
-  function start() {
-    first = null;
-    locked = false;
-    moves = 0;
-    found = 0;
-    movesEl.textContent = "0";
-    pairsEl.textContent = "0";
-    resultEl.textContent = "";
-    board.innerHTML = "";
+          gain.gain.setValueAtTime(0.08, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.09);
 
-    shuffle(ICONS.concat(ICONS)).forEach((icon) => {
-      const card = document.createElement("button");
-      card.type = "button";
-      card.className = "card";
-      card.setAttribute("aria-label", "Carta tapada");
-      card.dataset.icon = icon;
-      card.innerHTML =
-        '<span class="face face--front" aria-hidden="true">?</span>' +
-        '<span class="face face--back" aria-hidden="true">' + icon + "</span>";
-      card.addEventListener("click", () => turn(card));
-      board.appendChild(card);
-    });
-  }
+          osc.connect(gain);
+          gain.connect(ctx.destination);
+          osc.start(now);
+          osc.stop(now + 0.09);
+        }
 
-  function turn(card) {
-    if (locked || card.classList.contains("is-open") || card.classList.contains("is-done")) return;
-    card.classList.add("is-open");
-    card.setAttribute("aria-label", "Carta virada: " + card.dataset.icon);
+        playMatch(combo = 1) {
+          const ctx = this.ensureContext();
+          if (!ctx) return;
+          const now = ctx.currentTime;
+          const baseFreq = 523.25 * Math.min(1.5, 1 + (combo - 1) * 0.08);
+          const notes = [baseFreq, baseFreq * 1.25, baseFreq * 1.5];
 
-    if (!first) {
-      first = card;
-      return;
-    }
+          notes.forEach((freq, idx) => {
+            const osc = ctx.createOscillator();
+            const gain = ctx.createGain();
+            osc.type = "triangle";
+            const start = now + idx * 0.065;
+            osc.frequency.setValueAtTime(freq, start);
 
-    moves += 1;
-    movesEl.textContent = String(moves);
+            gain.gain.setValueAtTime(0.001, start);
+            gain.gain.linearRampToValueAtTime(0.12, start + 0.02);
+            gain.gain.exponentialRampToValueAtTime(0.001, start + 0.34);
 
-    if (first.dataset.icon === card.dataset.icon) {
-      first.classList.add("is-done");
-      card.classList.add("is-done");
-      first = null;
-      found += 1;
-      pairsEl.textContent = String(found);
-      if (found === ICONS.length) {
-        resultEl.innerHTML = "Encontrou todos os pares em <strong>" + moves + "</strong> jogadas. Parabéns!";
+            osc.connect(gain);
+            gain.connect(ctx.destination);
+            osc.start(start);
+            osc.stop(start + 0.35);
+          });
+        }
+
+        playMismatch() {
+          const ctx = this.ensureContext();
+          if (!ctx) return;
+          const now = ctx.currentTime;
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+
+          osc.type = "sine";
+          osc.frequency.setValueAtTime(240, now);
+          osc.frequency.linearRampToValueAtTime(165, now + 0.22);
+
+          gain.gain.setValueAtTime(0.08, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.24);
+
+          osc.connect(gain);
+          gain.connect(ctx.destination);
+          osc.start(now);
+          osc.stop(now + 0.25);
+        }
+
+        playPeek() {
+          const ctx = this.ensureContext();
+          if (!ctx) return;
+          const now = ctx.currentTime;
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+
+          osc.type = "sine";
+          osc.frequency.setValueAtTime(440, now);
+          osc.frequency.exponentialRampToValueAtTime(880, now + 0.25);
+
+          gain.gain.setValueAtTime(0.09, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.28);
+
+          osc.connect(gain);
+          gain.connect(ctx.destination);
+          osc.start(now);
+          osc.stop(now + 0.29);
+        }
+
+        playVictory() {
+          const ctx = this.ensureContext();
+          if (!ctx) return;
+          const now = ctx.currentTime;
+          const fanfare = [523.25, 659.25, 783.99, 1046.5, 1318.5];
+
+          fanfare.forEach((freq, i) => {
+            const osc = ctx.createOscillator();
+            const gain = ctx.createGain();
+            osc.type = i === fanfare.length - 1 ? "triangle" : "sine";
+            const t = now + i * 0.09;
+            osc.frequency.setValueAtTime(freq, t);
+
+            gain.gain.setValueAtTime(0.001, t);
+            gain.gain.linearRampToValueAtTime(0.14, t + 0.03);
+            gain.gain.exponentialRampToValueAtTime(0.001, t + 0.55);
+
+            osc.connect(gain);
+            gain.connect(ctx.destination);
+            osc.start(t);
+            osc.stop(t + 0.56);
+          });
+        }
       }
-      return;
-    }
 
-    locked = true;
-    const wrong = [first, card];
-    first = null;
-    window.setTimeout(() => {
-      wrong.forEach((item) => {
-        item.classList.remove("is-open");
-        item.setAttribute("aria-label", "Carta tapada");
+      /* ========================================================================
+         2. BIBLIOTECA DE ÍCONES VETORIAIS SVG INLINE (12 PARES POR TEMA)
+         ======================================================================== */
+      const THEMES = {
+        space: [
+          {
+            id: "rocket",
+            label: "Foguete",
+            glow: "rgba(244, 63, 94, 0.32)",
+            svg: `<svg viewBox="0 0 64 64" fill="none">
+              <path d="M32 6C22 16 19 30 21 44h22c2-14-1-28-11-38Z" fill="#f8fafc"/>
+              <path d="M32 6c-4 4-7 9-9 14h18c-2-5-5-10-9-14Z" fill="#f43f5e"/>
+              <circle cx="32" cy="29" r="6" fill="#0ea5e9" stroke="#1e293b" stroke-width="2.5"/>
+              <path d="M21 36l-9 10 9 2v-12Zm22 0l9 10-9 2v-12Z" fill="#fb7185"/>
+              <path d="M27 46c0 6 5 12 5 12s5-6 5-12H27Z" fill="#f59e0b"/>
+            </svg>`
+          },
+          {
+            id: "saturn",
+            label: "Saturno",
+            glow: "rgba(245, 158, 11, 0.32)",
+            svg: `<svg viewBox="0 0 64 64" fill="none">
+              <circle cx="32" cy="32" r="15" fill="#f59e0b"/>
+              <path d="M18 28c4-3 24-3 28 0" stroke="#fde68a" stroke-width="3" stroke-linecap="round"/>
+              <ellipse cx="32" cy="32" rx="27" ry="8" transform="rotate(-22 32 32)" stroke="#38bdf8" stroke-width="4"/>
+            </svg>`
+          },
+          {
+            id: "moon",
+            label: "Lua Crescente",
+            glow: "rgba(250, 204, 21, 0.32)",
+            svg: `<svg viewBox="0 0 64 64" fill="none">
+              <path d="M44 43A18 18 0 0 1 23 14a18 18 0 1 0 25 27c-1.3.7-2.6 1.4-4 2Z" fill="#fde047"/>
+              <circle cx="45" cy="18" r="2.5" fill="#fef08a"/>
+              <circle cx="51" cy="27" r="1.8" fill="#fef08a"/>
+            </svg>`
+          },
+          {
+            id: "ufo",
+            label: "Disco Voador",
+            glow: "rgba(16, 185, 129, 0.32)",
+            svg: `<svg viewBox="0 0 64 64" fill="none">
+              <path d="M22 26a10 10 0 0 1 20 0" fill="#67e8f9" fill-opacity="0.85"/>
+              <ellipse cx="32" cy="30" rx="24" ry="8" fill="#94a3b8"/>
+              <ellipse cx="32" cy="29" rx="20" ry="5" fill="#cbd5e1"/>
+              <circle cx="20" cy="31" r="2.2" fill="#10b981"/>
+              <circle cx="32" cy="33" r="2.2" fill="#f59e0b"/>
+              <circle cx="44" cy="31" r="2.2" fill="#10b981"/>
+              <path d="M25 38l-6 14h26l-6-14" fill="#34d399" fill-opacity="0.28"/>
+            </svg>`
+          },
+          {
+            id: "astronaut",
+            label: "Astronauta",
+            glow: "rgba(56, 189, 248, 0.32)",
+            svg: `<svg viewBox="0 0 64 64" fill="none">
+              <rect x="16" y="14" width="32" height="34" rx="16" fill="#f8fafc"/>
+              <rect x="21" y="20" width="22" height="16" rx="8" fill="#0f172a"/>
+              <path d="M25 24c3-2 8-2 11 0" stroke="#38bdf8" stroke-width="2.5" stroke-linecap="round"/>
+              <rect x="20" y="44" width="24" height="10" rx="5" fill="#cbd5e1"/>
+              <circle cx="32" cy="49" r="2.5" fill="#f43f5e"/>
+            </svg>`
+          },
+          {
+            id: "comet",
+            label: "Cometa",
+            glow: "rgba(99, 102, 241, 0.35)",
+            svg: `<svg viewBox="0 0 64 64" fill="none">
+              <path d="M16 48L50 14M24 52L54 22M12 40L42 10" stroke="#818cf8" stroke-width="3.5" stroke-linecap="round"/>
+              <circle cx="20" cy="44" r="10" fill="#38bdf8"/>
+              <circle cx="18" cy="42" r="4" fill="#e0f2fe"/>
+            </svg>`
+          },
+          {
+            id: "telescope",
+            label: "Telescópio",
+            glow: "rgba(168, 85, 247, 0.32)",
+            svg: `<svg viewBox="0 0 64 64" fill="none">
+              <path d="M14 28l34-12 4 11-34 10-4-9Z" fill="#a855f7"/>
+              <rect x="46" y="14" width="6" height="14" rx="2" transform="rotate(-18 46 14)" fill="#38bdf8"/>
+              <path d="M32 33L20 54M32 33l12 21M32 33v21" stroke="#cbd5e1" stroke-width="3" stroke-linecap="round"/>
+            </svg>`
+          },
+          {
+            id: "blackhole",
+            label: "Buraco Negro",
+            glow: "rgba(249, 115, 22, 0.35)",
+            svg: `<svg viewBox="0 0 64 64" fill="none">
+              <ellipse cx="32" cy="32" rx="26" ry="10" transform="rotate(-15 32 32)" stroke="#fb923c" stroke-width="4"/>
+              <circle cx="32" cy="32" r="12" fill="#020617" stroke="#f97316" stroke-width="3"/>
+              <path d="M14 36c6 4 30 4 36-4" stroke="#fde047" stroke-width="2.2" stroke-linecap="round"/>
+            </svg>`
+          },
+          {
+            id: "satellite",
+            label: "Satélite",
+            glow: "rgba(14, 165, 233, 0.32)",
+            svg: `<svg viewBox="0 0 64 64" fill="none">
+              <rect x="26" y="24" width="12" height="16" rx="3" transform="rotate(-45 26 24)" fill="#e2e8f0"/>
+              <rect x="10" y="24" width="14" height="10" rx="2" transform="rotate(-45 10 24)" fill="#0284c7" stroke="#7dd3fc" stroke-width="1.5"/>
+              <rect x="38" y="34" width="14" height="10" rx="2" transform="rotate(-45 38 34)" fill="#0284c7" stroke="#7dd3fc" stroke-width="1.5"/>
+              <path d="M40 40l8 8" stroke="#f59e0b" stroke-width="3" stroke-linecap="round"/>
+            </svg>`
+          },
+          {
+            id: "star",
+            label: "Supernova",
+            glow: "rgba(250, 204, 21, 0.38)",
+            svg: `<svg viewBox="0 0 64 64" fill="none">
+              <path d="M32 8l6.5 16.5L55 31l-16.5 6.5L32 54l-6.5-16.5L9 31l16.5-6.5L32 8Z" fill="#facc15"/>
+              <circle cx="32" cy="31" r="6" fill="#fffbeb"/>
+            </svg>`
+          },
+          {
+            id: "earth",
+            label: "Planeta Terra",
+            glow: "rgba(52, 211, 153, 0.32)",
+            svg: `<svg viewBox="0 0 64 64" fill="none">
+              <circle cx="32" cy="32" r="20" fill="#0284c7"/>
+              <path d="M22 18c4 2 8 1 10 5s-3 8 1 11 9 2 11 7c-3 5-8 9-14 10-4-3-3-9-7-12s-8-4-7-10c1-5 3-8 6-11Z" fill="#10b981"/>
+              <circle cx="32" cy="32" r="20" stroke="#7dd3fc" stroke-width="2" stroke-opacity="0.5"/>
+            </svg>`
+          },
+          {
+            id: "galaxy",
+            label: "Galáxia",
+            glow: "rgba(192, 132, 252, 0.35)",
+            svg: `<svg viewBox="0 0 64 64" fill="none">
+              <path d="M32 32c0-7 7-12 14-10 9 2 12 13 6 21-7 10-22 11-31 3-11-9-11-26 0-35" stroke="#c084fc" stroke-width="4" stroke-linecap="round"/>
+              <path d="M32 32c0 7-7 12-14 10-9-2-12-13-6-21 7-10 22-11 31-3" stroke="#38bdf8" stroke-width="3.5" stroke-linecap="round"/>
+              <circle cx="32" cy="32" r="5" fill="#fef08a"/>
+            </svg>`
+          }
+        ],
+
+        nature: [
+          {
+            id: "fox",
+            label: "Raposa",
+            glow: "rgba(249, 115, 22, 0.32)",
+            svg: `<svg viewBox="0 0 64 64" fill="none">
+              <path d="M14 14l8 16h20l8-16-4 26-14 12-14-12-4-26Z" fill="#f97316"/>
+              <path d="M18 34l14 18 14-18-8 2-6-4-6 4-8-2Z" fill="#fff7ed"/>
+              <circle cx="25" cy="32" r="2.2" fill="#0f172a"/>
+              <circle cx="39" cy="32" r="2.2" fill="#0f172a"/>
+              <circle cx="32" cy="40" r="2.8" fill="#0f172a"/>
+            </svg>`
+          },
+          {
+            id: "owl",
+            label: "Coruja",
+            glow: "rgba(168, 85, 247, 0.3)",
+            svg: `<svg viewBox="0 0 64 64" fill="none">
+              <rect x="16" y="14" width="32" height="38" rx="16" fill="#7c3aed"/>
+              <circle cx="25" cy="28" r="6.5" fill="#fef08a"/>
+              <circle cx="39" cy="28" r="6.5" fill="#fef08a"/>
+              <circle cx="25" cy="28" r="2.8" fill="#0f172a"/>
+              <circle cx="39" cy="28" r="2.8" fill="#0f172a"/>
+              <path d="M29 34l3 5 3-5h-6Z" fill="#f59e0b"/>
+            </svg>`
+          },
+          {
+            id: "whale",
+            label: "Baleia",
+            glow: "rgba(14, 165, 233, 0.32)",
+            svg: `<svg viewBox="0 0 64 64" fill="none">
+              <path d="M10 34c0-10 10-16 24-16 10 0 18 5 18 14 0 8-7 14-18 14H20c-6 0-10-5-10-12Z" fill="#0284c7"/>
+              <path d="M50 30l8-7v16l-8-7" fill="#0284c7"/>
+              <path d="M12 37c8 3 22 3 32 0v5c-6 3-22 3-30 0l-2-5Z" fill="#bae6fd"/>
+              <circle cx="20" cy="31" r="2.2" fill="#0f172a"/>
+            </svg>`
+          },
+          {
+            id: "butterfly",
+            label: "Borboleta",
+            glow: "rgba(236, 72, 153, 0.32)",
+            svg: `<svg viewBox="0 0 64 64" fill="none">
+              <path d="M30 30C20 14 8 16 10 29c1 7 10 9 20 5Z" fill="#ec4899"/>
+              <path d="M34 30c10-16 22-14 20-1-1 7-10 9-20 5Z" fill="#ec4899"/>
+              <path d="M30 35c-9 2-16 10-11 16 4 4 10 0 11-16Z" fill="#f472b6"/>
+              <path d="M34 35c9 2 16 10 11 16-4 4-10 0-11-16Z" fill="#f472b6"/>
+              <rect x="30.5" y="20" width="3" height="26" rx="1.5" fill="#fef08a"/>
+            </svg>`
+          },
+          {
+            id: "turtle",
+            label: "Tartaruga",
+            glow: "rgba(16, 185, 129, 0.32)",
+            svg: `<svg viewBox="0 0 64 64" fill="none">
+              <path d="M16 36c0-10 7-16 16-16s16 6 16 16H16Z" fill="#10b981"/>
+              <path d="M24 23l8 6 8-6M20 31h24" stroke="#065f46" stroke-width="2.2"/>
+              <circle cx="52" cy="34" r="5" fill="#6ee7b7"/>
+              <rect x="18" y="36" width="6" height="8" rx="3" fill="#6ee7b7"/>
+              <rect x="40" y="36" width="6" height="8" rx="3" fill="#6ee7b7"/>
+            </svg>`
+          },
+          {
+            id: "leaf",
+            label: "Folha",
+            glow: "rgba(52, 211, 153, 0.32)",
+            svg: `<svg viewBox="0 0 64 64" fill="none">
+              <path d="M48 14C26 14 14 26 14 46c20 0 34-12 34-32Z" fill="#34d399"/>
+              <path d="M14 50L42 22" stroke="#064e3b" stroke-width="3" stroke-linecap="round"/>
+            </svg>`
+          },
+          {
+            id: "sunflower",
+            label: "Girassol",
+            glow: "rgba(250, 204, 21, 0.35)",
+            svg: `<svg viewBox="0 0 64 64" fill="none">
+              <circle cx="32" cy="32" r="18" fill="#facc15"/>
+              <circle cx="32" cy="32" r="10" fill="#78350f"/>
+              <circle cx="29" cy="29" r="1.5" fill="#fef08a"/>
+              <circle cx="35" cy="34" r="1.5" fill="#fef08a"/>
+            </svg>`
+          },
+          {
+            id: "mountain",
+            label: "Montanha",
+            glow: "rgba(56, 189, 248, 0.3)",
+            svg: `<svg viewBox="0 0 64 64" fill="none">
+              <path d="M8 48L26 18l12 18 8-10 10 22H8Z" fill="#64748b"/>
+              <path d="M26 18l-6 10 6 3 6-3-6-10Z" fill="#f8fafc"/>
+              <circle cx="48" cy="16" r="5" fill="#fde047"/>
+            </svg>`
+          },
+          {
+            id: "mushroom",
+            label: "Cogumelo",
+            glow: "rgba(244, 63, 94, 0.32)",
+            svg: `<svg viewBox="0 0 64 64" fill="none">
+              <path d="M14 34c0-11 8-18 18-18s18 7 18 18H14Z" fill="#f43f5e"/>
+              <rect x="26" y="34" width="12" height="16" rx="4" fill="#fef3c7"/>
+              <circle cx="24" cy="26" r="3" fill="#fff"/>
+              <circle cx="34" cy="23" r="2.5" fill="#fff"/>
+              <circle cx="41" cy="28" r="2.5" fill="#fff"/>
+            </svg>`
+          },
+          {
+            id: "bee",
+            label: "Abelha",
+            glow: "rgba(245, 158, 11, 0.35)",
+            svg: `<svg viewBox="0 0 64 64" fill="none">
+              <ellipse cx="26" cy="20" rx="7" ry="10" fill="#bae6fd" fill-opacity="0.8"/>
+              <ellipse cx="38" cy="20" rx="7" ry="10" fill="#bae6fd" fill-opacity="0.8"/>
+              <ellipse cx="32" cy="36" rx="16" ry="11" fill="#facc15"/>
+              <path d="M25 26v20M32 25v22M39 26v20" stroke="#0f172a" stroke-width="3.5"/>
+            </svg>`
+          },
+          {
+            id: "wave",
+            label: "Onda",
+            glow: "rgba(6, 182, 212, 0.35)",
+            svg: `<svg viewBox="0 0 64 64" fill="none">
+              <path d="M10 38c8-14 22-18 32-8 5 5 2 12-5 11-5-1-6-7-1-9" stroke="#22d3ee" stroke-width="5" stroke-linecap="round"/>
+              <path d="M12 48c10-4 28-4 40 0" stroke="#0284c7" stroke-width="4" stroke-linecap="round"/>
+            </svg>`
+          },
+          {
+            id: "pine",
+            label: "Pinheiro",
+            glow: "rgba(16, 185, 129, 0.3)",
+            svg: `<svg viewBox="0 0 64 64" fill="none">
+              <path d="M32 10L16 30h10L14 44h36L38 30h10L32 10Z" fill="#10b981"/>
+              <rect x="28" y="44" width="8" height="10" rx="2" fill="#92400e"/>
+            </svg>`
+          }
+        ],
+
+        tech: [
+          {
+            id: "chip",
+            label: "Processador",
+            glow: "rgba(6, 182, 212, 0.35)",
+            svg: `<svg viewBox="0 0 64 64" fill="none">
+              <rect x="18" y="18" width="28" height="28" rx="6" fill="#0f172a" stroke="#22d3ee" stroke-width="3"/>
+              <rect x="25" y="25" width="14" height="14" rx="2" fill="#06b6d4"/>
+              <path d="M24 10v8M32 10v8M40 10v8M24 46v8M32 46v8M40 46v8M10 24h8M10 32h8M10 40h8M46 24h8M46 32h8M46 40h8" stroke="#94a3b8" stroke-width="2.5" stroke-linecap="round"/>
+            </svg>`
+          },
+          {
+            id: "robot",
+            label: "Robô",
+            glow: "rgba(99, 102, 241, 0.35)",
+            svg: `<svg viewBox="0 0 64 64" fill="none">
+              <rect x="16" y="20" width="32" height="26" rx="8" fill="#6366f1"/>
+              <circle cx="25" cy="32" r="4" fill="#fef08a"/>
+              <circle cx="39" cy="32" r="4" fill="#fef08a"/>
+              <path d="M32 10v10" stroke="#cbd5e1" stroke-width="3"/>
+              <circle cx="32" cy="10" r="3.5" fill="#f43f5e"/>
+              <rect x="25" y="40" width="14" height="3" rx="1.5" fill="#e0e7ff"/>
+            </svg>`
+          },
+          {
+            id: "atom",
+            label: "Átomo",
+            glow: "rgba(56, 189, 248, 0.35)",
+            svg: `<svg viewBox="0 0 64 64" fill="none">
+              <ellipse cx="32" cy="32" rx="24" ry="9" transform="rotate(30 32 32)" stroke="#38bdf8" stroke-width="2.8"/>
+              <ellipse cx="32" cy="32" rx="24" ry="9" transform="rotate(-30 32 32)" stroke="#818cf8" stroke-width="2.8"/>
+              <ellipse cx="32" cy="32" rx="24" ry="9" transform="rotate(90 32 32)" stroke="#22d3ee" stroke-width="2.8"/>
+              <circle cx="32" cy="32" r="5" fill="#f59e0b"/>
+            </svg>`
+          },
+          {
+            id: "shield",
+            label: "Cibersegurança",
+            glow: "rgba(16, 185, 129, 0.35)",
+            svg: `<svg viewBox="0 0 64 64" fill="none">
+              <path d="M32 10l18 7v14c0 12-8 20-18 23-10-3-18-11-18-23V17l18-7Z" fill="#10b981"/>
+              <path d="M24 32l6 6 11-12" stroke="#fff" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>`
+          },
+          {
+            id: "cloud",
+            label: "Nuvem",
+            glow: "rgba(125, 211, 252, 0.32)",
+            svg: `<svg viewBox="0 0 64 64" fill="none">
+              <path d="M20 44h26a10 10 0 0 0 2-19.8A14 14 0 0 0 21 21a11 11 0 0 0-1 23Z" fill="#38bdf8"/>
+              <path d="M32 28v12m0-12l-5 5m5-5l5 5" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>`
+          },
+          {
+            id: "dna",
+            label: "Genética",
+            glow: "rgba(244, 63, 94, 0.35)",
+            svg: `<svg viewBox="0 0 64 64" fill="none">
+              <path d="M22 12c0 12 20 12 20 20s-20 8-20 20" stroke="#f43f5e" stroke-width="4" stroke-linecap="round"/>
+              <path d="M42 12c0 12-20 12-20 20s20 8 20 20" stroke="#38bdf8" stroke-width="4" stroke-linecap="round"/>
+              <path d="M25 18h14M25 46h14" stroke="#fde047" stroke-width="2.5" stroke-linecap="round"/>
+            </svg>`
+          },
+          {
+            id: "bolt",
+            label: "Energia",
+            glow: "rgba(250, 204, 21, 0.38)",
+            svg: `<svg viewBox="0 0 64 64" fill="none">
+              <path d="M35 8L16 36h15l-3 20 20-28H33l2-20Z" fill="#facc15"/>
+            </svg>`
+          },
+          {
+            id: "gamepad",
+            label: "Controle",
+            glow: "rgba(168, 85, 247, 0.35)",
+            svg: `<svg viewBox="0 0 64 64" fill="none">
+              <rect x="10" y="22" width="44" height="22" rx="11" fill="#a855f7"/>
+              <path d="M22 29v8M18 33h8" stroke="#fff" stroke-width="3" stroke-linecap="round"/>
+              <circle cx="42" cy="30" r="2.3" fill="#fde047"/>
+              <circle cx="46" cy="35" r="2.3" fill="#38bdf8"/>
+            </svg>`
+          },
+          {
+            id: "magnet",
+            label: "Magnetismo",
+            glow: "rgba(239, 68, 68, 0.32)",
+            svg: `<svg viewBox="0 0 64 64" fill="none">
+              <path d="M18 16v18a14 14 0 0 0 28 0V16h-8v18a6 6 0 0 1-12 0V16h-8Z" fill="#ef4444"/>
+              <rect x="18" y="14" width="8" height="7" fill="#e2e8f0"/>
+              <rect x="38" y="14" width="8" height="7" fill="#e2e8f0"/>
+            </svg>`
+          },
+          {
+            id: "flask",
+            label: "Química",
+            glow: "rgba(16, 185, 129, 0.35)",
+            svg: `<svg viewBox="0 0 64 64" fill="none">
+              <path d="M26 12h12M28 12v12L16 46a4 4 0 0 0 3.5 6h25a4 4 0 0 0 3.5-6L36 24V12" stroke="#cbd5e1" stroke-width="3" stroke-linecap="round"/>
+              <path d="M20 40h24l4 8H16l4-8Z" fill="#10b981"/>
+              <circle cx="30" cy="34" r="2.5" fill="#6ee7b7"/>
+            </svg>`
+          },
+          {
+            id: "wifi",
+            label: "Sinal",
+            glow: "rgba(14, 165, 233, 0.35)",
+            svg: `<svg viewBox="0 0 64 64" fill="none">
+              <path d="M12 26a28 28 0 0 1 40 0" stroke="#38bdf8" stroke-width="4.5" stroke-linecap="round"/>
+              <path d="M19 34a18 18 0 0 1 26 0" stroke="#818cf8" stroke-width="4.5" stroke-linecap="round"/>
+              <path d="M26 42a9 9 0 0 1 12 0" stroke="#22d3ee" stroke-width="4.5" stroke-linecap="round"/>
+              <circle cx="32" cy="49" r="3.5" fill="#facc15"/>
+            </svg>`
+          },
+          {
+            id: "code",
+            label: "Código",
+            glow: "rgba(245, 158, 11, 0.35)",
+            svg: `<svg viewBox="0 0 64 64" fill="none">
+              <rect x="10" y="14" width="44" height="36" rx="8" fill="#1e293b" stroke="#64748b" stroke-width="2.5"/>
+              <path d="M24 27l-6 5 6 5M40 27l6 5-6 5M34 24l-4 16" stroke="#f59e0b" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>`
+          }
+        ]
+      };
+
+      /* Padrão geométrico vetorial do verso das cartas (sem IDs duplicados ou máscaras opacas) */
+      const CARD_BACK_SVG = `
+        <svg class="card-back-pattern" viewBox="0 0 120 140" fill="none" preserveAspectRatio="xMidYMid slice">
+          <rect x="8" y="8" width="104" height="124" rx="10" stroke="#38bdf8" stroke-opacity="0.24" stroke-width="1.2"/>
+          <path d="M60 14L108 70L60 126L12 70Z" stroke="#6366f1" stroke-opacity="0.22" stroke-width="1"/>
+          <circle cx="60" cy="70" r="24" stroke="#818cf8" stroke-opacity="0.4" stroke-width="1.4"/>
+          <path d="M60 44L65 65L86 70L65 75L60 96L55 75L34 70L55 65L60 44Z" fill="#38bdf8" fill-opacity="0.2" stroke="#bae6fd" stroke-opacity="0.45" stroke-width="1"/>
+          <circle cx="60" cy="70" r="4" fill="#fde047" fill-opacity="0.75"/>
+        </svg>
+      `;
+
+      /* ========================================================================
+         3. SISTEMA DE PARTÍCULAS / CONFETES EM CANVAS
+         ======================================================================== */
+      class ConfettiSystem {
+        constructor(canvas) {
+          this.canvas = canvas;
+          this.ctx = canvas.getContext("2d");
+          this.particles = [];
+          this.animating = false;
+          this.resize();
+          window.addEventListener("resize", () => this.resize());
+        }
+
+        resize() {
+          this.canvas.width = window.innerWidth;
+          this.canvas.height = window.innerHeight;
+        }
+
+        burst() {
+          const colors = ["#6366f1", "#06b6d4", "#f59e0b", "#fde047", "#10b981", "#f43f5e"];
+          this.particles = [];
+          for (let i = 0; i < 140; i++) {
+            this.particles.push({
+              x: this.canvas.width * (0.2 + Math.random() * 0.6),
+              y: this.canvas.height * 0.45,
+              vx: (Math.random() - 0.5) * 14,
+              vy: -Math.random() * 13 - 4,
+              size: Math.random() * 7 + 4,
+              color: colors[Math.floor(Math.random() * colors.length)],
+              rotation: Math.random() * Math.PI * 2,
+              vRot: (Math.random() - 0.5) * 0.25,
+              gravity: 0.28 + Math.random() * 0.12,
+              alpha: 1
+            });
+          }
+          if (!this.animating) {
+            this.animating = true;
+            this.loop();
+          }
+        }
+
+        loop() {
+          if (!this.animating) return;
+          this.ctx.clearRect(0, 0, this.canvas.width, this.canvas.height);
+
+          this.particles.forEach((p) => {
+            p.x += p.vx;
+            p.y += p.vy;
+            p.vy += p.gravity;
+            p.vx *= 0.99;
+            p.rotation += p.vRot;
+            if (p.y > this.canvas.height * 0.85) {
+              p.alpha -= 0.025;
+            }
+
+            this.ctx.save();
+            this.ctx.globalAlpha = Math.max(0, p.alpha);
+            this.ctx.translate(p.x, p.y);
+            this.ctx.rotate(p.rotation);
+            this.ctx.fillStyle = p.color;
+            this.ctx.fillRect(-p.size / 2, -p.size / 2, p.size, p.size * 0.65);
+            this.ctx.restore();
+          });
+
+          this.particles = this.particles.filter((p) => p.alpha > 0 && p.y < this.canvas.height + 30);
+
+          if (this.particles.length > 0) {
+            requestAnimationFrame(() => this.loop());
+          } else {
+            this.animating = false;
+            this.ctx.clearRect(0, 0, this.canvas.width, this.canvas.height);
+          }
+        }
+      }
+
+      /* ========================================================================
+         4. CONTROLADOR PRINCIPAL DO JOGO E AJUSTE DINÂMICO DE VIEWPORT
+         ======================================================================== */
+      const DIFFICULTIES = {
+        easy: { label: "Fácil", pairs: 6, idealMoves: 9 },
+        medium: { label: "Médio", pairs: 8, idealMoves: 13 },
+        hard: { label: "Difícil", pairs: 12, idealMoves: 21 }
+      };
+
+      const sound = new SoundEngine();
+      const confetti = new ConfettiSystem(document.getElementById("confetti-canvas"));
+
+      const state = {
+        difficulty: "medium",
+        theme: "space",
+        cards: [],
+        flippedCards: [],
+        matchedPairs: 0,
+        moves: 0,
+        combo: 0,
+        score: 0,
+        seconds: 0,
+        timerId: null,
+        started: false,
+        locked: false,
+        peeksLeft: 2
+      };
+
+      /* Elementos DOM */
+      const boardWrapperEl = document.getElementById("board-wrapper");
+      const boardEl = document.getElementById("game-board");
+      const themeSelect = document.getElementById("theme-select");
+      const difficultySelect = document.getElementById("difficulty-select");
+      const btnPeek = document.getElementById("btn-peek");
+      const peekCountEl = document.getElementById("peek-count");
+      const btnSound = document.getElementById("btn-sound");
+      const iconSoundOn = document.getElementById("icon-sound-on");
+      const iconSoundOff = document.getElementById("icon-sound-off");
+      const btnRestart = document.getElementById("btn-restart");
+
+      const hudTime = document.getElementById("hud-time");
+      const hudMoves = document.getElementById("hud-moves");
+      const hudComboCard = document.getElementById("hud-combo-card");
+      const hudCombo = document.getElementById("hud-combo");
+      const hudMultiplier = document.getElementById("hud-multiplier");
+      const hudScore = document.getElementById("hud-score");
+      const hudRecordMode = document.getElementById("hud-record-mode");
+      const hudRecord = document.getElementById("hud-record");
+
+      const toastEl = document.getElementById("toast");
+      const modalEl = document.getElementById("victory-modal");
+      const modalStars = document.getElementById("modal-stars");
+      const modalSubtitle = document.getElementById("modal-subtitle");
+      const modalNewRecord = document.getElementById("modal-new-record");
+      const finalScoreEl = document.getElementById("final-score");
+      const finalTimeEl = document.getElementById("final-time");
+      const finalMovesEl = document.getElementById("final-moves");
+      const btnModalClose = document.getElementById("btn-modal-close");
+      const btnModalAgain = document.getElementById("btn-modal-again");
+
+      /**
+       * Calcula dinamicamente a melhor distribuição de colunas x linhas e o tamanho
+       * exato da grade para que 100% dos cards fiquem visíveis dentro da área útil
+       * sem rolagem vertical ou horizontal em qualquer resolução ou orientação.
+       */
+      function fitBoardToViewport() {
+        const rect = boardWrapperEl.getBoundingClientRect();
+        const availW = Math.max(120, rect.width);
+        const availH = Math.max(120, rect.height);
+        const totalCards = DIFFICULTIES[state.difficulty].pairs * 2;
+        const isPortrait = availH > availW * 1.05;
+
+        let cols = 4;
+        let rows = 4;
+
+        if (totalCards === 12) {
+          cols = isPortrait ? 3 : 4;
+          rows = isPortrait ? 4 : 3;
+        } else if (totalCards === 16) {
+          cols = 4;
+          rows = 4;
+        } else if (totalCards === 24) {
+          cols = isPortrait ? 4 : 6;
+          rows = isPortrait ? 6 : 4;
+        }
+
+        const gap = Math.max(6, Math.min(12, Math.floor(Math.min(availW, availH) * 0.018)));
+        const maxCardW = (availW - gap * (cols - 1)) / cols;
+        const maxCardH = (availH - gap * (rows - 1)) / rows;
+
+        /* Mantém proporção estética da carta entre 0.72 e 1.05 conforme o espaço */
+        let cardW = maxCardW;
+        let cardH = maxCardH;
+
+        if (cardW > cardH * 1.05) {
+          cardW = cardH * 1.05;
+        } else if (cardH > cardW * 1.25) {
+          cardH = cardW * 1.25;
+        }
+
+        const finalBoardW = Math.floor(cardW * cols + gap * (cols - 1));
+        const finalBoardH = Math.floor(cardH * rows + gap * (rows - 1));
+
+        boardEl.style.setProperty("--cols", String(cols));
+        boardEl.style.setProperty("--rows", String(rows));
+        boardEl.style.setProperty("--board-gap", `${gap}px`);
+        boardEl.style.setProperty("--board-w", `${finalBoardW}px`);
+        boardEl.style.setProperty("--board-h", `${finalBoardH}px`);
+      }
+
+      /* Observador de redimensionamento para ajuste instantâneo em rotação ou resize */
+      if (typeof ResizeObserver !== "undefined") {
+        const ro = new ResizeObserver(() => fitBoardToViewport());
+        ro.observe(boardWrapperEl);
+      }
+      window.addEventListener("resize", fitBoardToViewport);
+      window.addEventListener("orientationchange", () => setTimeout(fitBoardToViewport, 80));
+
+      let toastTimeout = null;
+      function showToast(message) {
+        toastEl.textContent = message;
+        toastEl.classList.add("show");
+        clearTimeout(toastTimeout);
+        toastTimeout = setTimeout(() => {
+          toastEl.classList.remove("show");
+        }, 2200);
+      }
+
+      function formatTime(totalSeconds) {
+        const mins = String(Math.floor(totalSeconds / 60)).padStart(2, "0");
+        const secs = String(totalSeconds % 60).padStart(2, "0");
+        return `${mins}:${secs}`;
+      }
+
+      function shuffle(array) {
+        const arr = [...array];
+        for (let i = arr.length - 1; i > 0; i--) {
+          const j = Math.floor(Math.random() * (i + 1));
+          [arr[i], arr[j]] = [arr[j], arr[i]];
+        }
+        return arr;
+      }
+
+      function getStorageKey(diff) {
+        return `memoria_astral_best_${diff}`;
+      }
+
+      function loadRecord() {
+        const diffInfo = DIFFICULTIES[state.difficulty];
+        hudRecordMode.textContent = diffInfo.label;
+        try {
+          const saved = localStorage.getItem(getStorageKey(state.difficulty));
+          hudRecord.textContent = saved ? `${Number(saved).toLocaleString("pt-BR")} pts` : "—";
+        } catch (e) {
+          hudRecord.textContent = "—";
+        }
+      }
+
+      function saveRecordIfBest(score) {
+        try {
+          const key = getStorageKey(state.difficulty);
+          const prev = Number(localStorage.getItem(key) || 0);
+          if (score > prev) {
+            localStorage.setItem(key, String(score));
+            loadRecord();
+            return true;
+          }
+        } catch (e) {
+          /* Ignora erro caso armazenamento local esteja bloqueado */
+        }
+        return false;
+      }
+
+      function startTimer() {
+        if (state.timerId) return;
+        state.timerId = setInterval(() => {
+          state.seconds++;
+          hudTime.textContent = formatTime(state.seconds);
+        }, 1000);
+      }
+
+      function stopTimer() {
+        if (state.timerId) {
+          clearInterval(state.timerId);
+          state.timerId = null;
+        }
+      }
+
+      function updateHUD() {
+        hudTime.textContent = formatTime(state.seconds);
+        hudMoves.textContent = state.moves;
+        hudCombo.textContent = state.combo;
+        hudScore.textContent = state.score.toLocaleString("pt-BR");
+        peekCountEl.textContent = state.peeksLeft;
+        btnPeek.disabled = state.peeksLeft <= 0 || state.locked || state.matchedPairs === DIFFICULTIES[state.difficulty].pairs;
+
+        if (state.combo >= 2) {
+          const mult = Math.min(4, 1 + (state.combo - 1) * 0.5);
+          hudMultiplier.textContent = `${mult.toFixed(1).replace(".0", "")}x`;
+          hudMultiplier.style.display = "inline-block";
+          hudComboCard.classList.add("combo-active");
+        } else {
+          hudMultiplier.style.display = "none";
+          hudComboCard.classList.remove("combo-active");
+        }
+      }
+
+      function initGame() {
+        stopTimer();
+        modalEl.classList.remove("active");
+
+        const diffConfig = DIFFICULTIES[state.difficulty];
+        const themePool = THEMES[state.theme];
+        const selectedItems = shuffle(themePool).slice(0, diffConfig.pairs);
+        const deck = shuffle([...selectedItems, ...selectedItems]);
+
+        state.cards = deck;
+        state.flippedCards = [];
+        state.matchedPairs = 0;
+        state.moves = 0;
+        state.combo = 0;
+        state.score = 0;
+        state.seconds = 0;
+        state.started = false;
+        state.locked = false;
+        state.peeksLeft = 2;
+
+        boardEl.innerHTML = "";
+
+        deck.forEach((item, index) => {
+          const cardEl = document.createElement("button");
+          cardEl.type = "button";
+          cardEl.className = "card";
+          cardEl.dataset.index = String(index);
+          cardEl.dataset.id = item.id;
+          cardEl.style.animationDelay = `${index * 24}ms`;
+          cardEl.setAttribute("aria-label", "Carta oculta");
+
+          cardEl.innerHTML = `
+            <div class="card-inner">
+              <div class="card-face card-back">${CARD_BACK_SVG}</div>
+              <div class="card-face card-front" style="--card-glow: ${item.glow};">
+                <div class="card-icon">${item.svg}</div>
+                <span class="card-label">${item.label}</span>
+              </div>
+            </div>
+          `;
+
+          cardEl.addEventListener("click", () => handleCardClick(cardEl, item));
+          boardEl.appendChild(cardEl);
+        });
+
+        loadRecord();
+        updateHUD();
+        requestAnimationFrame(fitBoardToViewport);
+      }
+
+      function handleCardClick(cardEl, item) {
+        if (state.locked) return;
+        if (cardEl.classList.contains("flipped") || cardEl.classList.contains("matched")) return;
+
+        if (!state.started) {
+          state.started = true;
+          startTimer();
+        }
+
+        sound.playFlip();
+        cardEl.classList.add("flipped");
+        cardEl.setAttribute("aria-label", item.label);
+        state.flippedCards.push({ el: cardEl, item });
+
+        if (state.flippedCards.length === 2) {
+          state.moves++;
+          checkMatch();
+        }
+        updateHUD();
+      }
+
+      function checkMatch() {
+        state.locked = true;
+        const [first, second] = state.flippedCards;
+
+        if (first.item.id === second.item.id) {
+          state.combo++;
+          const multiplier = Math.min(4, 1 + (state.combo - 1) * 0.5);
+          const timeBonus = Math.max(10, 60 - Math.floor(state.seconds / 2));
+          const pointsEarned = Math.round((120 + timeBonus) * multiplier);
+          state.score += pointsEarned;
+          state.matchedPairs++;
+
+          setTimeout(() => {
+            first.el.classList.add("matched");
+            second.el.classList.add("matched");
+            sound.playMatch(state.combo);
+
+            if (state.combo >= 2) {
+              showToast(`Combo ${state.combo}x! +${pointsEarned} pontos`);
+            }
+
+            state.flippedCards = [];
+            state.locked = false;
+            updateHUD();
+
+            if (state.matchedPairs === DIFFICULTIES[state.difficulty].pairs) {
+              handleVictory();
+            }
+          }, 260);
+        } else {
+          state.combo = 0;
+          setTimeout(() => {
+            first.el.classList.add("mismatch");
+            second.el.classList.add("mismatch");
+            sound.playMismatch();
+          }, 240);
+
+          setTimeout(() => {
+            first.el.classList.remove("flipped", "mismatch");
+            second.el.classList.remove("flipped", "mismatch");
+            first.el.setAttribute("aria-label", "Carta oculta");
+            second.el.setAttribute("aria-label", "Carta oculta");
+            state.flippedCards = [];
+            state.locked = false;
+            updateHUD();
+          }, 820);
+        }
+      }
+
+      function triggerPeek() {
+        if (state.peeksLeft <= 0 || state.locked) return;
+        const totalPairs = DIFFICULTIES[state.difficulty].pairs;
+        if (state.matchedPairs === totalPairs) return;
+
+        state.peeksLeft--;
+        state.locked = true;
+        sound.playPeek();
+
+        state.flippedCards.forEach(({ el }) => {
+          el.classList.remove("flipped");
+          el.setAttribute("aria-label", "Carta oculta");
+        });
+        state.flippedCards = [];
+
+        const allCards = Array.from(boardEl.querySelectorAll(".card:not(.matched)"));
+        allCards.forEach((c) => c.classList.add("peeking"));
+        updateHUD();
+        showToast("Visão estratégica ativada por 2 segundos!");
+
+        setTimeout(() => {
+          allCards.forEach((c) => c.classList.remove("peeking"));
+          state.locked = false;
+          updateHUD();
+        }, 2000);
+      }
+
+      function handleVictory() {
+        stopTimer();
+        sound.playVictory();
+        confetti.burst();
+
+        const diffConfig = DIFFICULTIES[state.difficulty];
+        const efficiencyRatio = diffConfig.idealMoves / Math.max(1, state.moves);
+        let stars = 1;
+        if (efficiencyRatio >= 0.82) stars = 3;
+        else if (efficiencyRatio >= 0.58) stars = 2;
+
+        const efficiencyBonus = stars * 150;
+        state.score += efficiencyBonus;
+        updateHUD();
+
+        const isNewRecord = saveRecordIfBest(state.score);
+
+        const starEls = modalStars.querySelectorAll(".star-svg");
+        starEls.forEach((star, idx) => {
+          star.classList.remove("earned");
+          if (idx < stars) {
+            setTimeout(() => star.classList.add("earned"), 200 + idx * 180);
+          }
+        });
+
+        const messages = {
+          3: "Desempenho lendário! Memória fotográfica impecável.",
+          2: "Ótima partida! Muito bom equilíbrio entre tempo e precisão.",
+          1: "Desafio concluído! Tente novamente para conquistar 3 estrelas."
+        };
+
+        modalSubtitle.textContent = messages[stars];
+        modalNewRecord.style.display = isNewRecord ? "inline-block" : "none";
+        finalScoreEl.textContent = state.score.toLocaleString("pt-BR");
+        finalTimeEl.textContent = formatTime(state.seconds);
+        finalMovesEl.textContent = state.moves;
+
+        setTimeout(() => {
+          modalEl.classList.add("active");
+        }, 550);
+      }
+
+      /* ========================================================================
+         5. EVENTOS DE INTERFACE
+         ======================================================================== */
+      themeSelect.addEventListener("change", (e) => {
+        state.theme = e.target.value;
+        initGame();
       });
-      locked = false;
-    }, 800);
-  }
 
-  document.getElementById("again").addEventListener("click", start);
-  start();
-</script>
+      difficultySelect.addEventListener("change", (e) => {
+        state.difficulty = e.target.value;
+        initGame();
+      });
+
+      btnPeek.addEventListener("click", triggerPeek);
+
+      btnSound.addEventListener("click", () => {
+        sound.enabled = !sound.enabled;
+        iconSoundOn.style.display = sound.enabled ? "block" : "none";
+        iconSoundOff.style.display = sound.enabled ? "none" : "block";
+        showToast(sound.enabled ? "Efeitos sonoros ativados" : "Áudio silenciado");
+        if (sound.enabled) sound.playFlip();
+      });
+
+      btnRestart.addEventListener("click", () => {
+        sound.playFlip();
+        initGame();
+      });
+
+      btnModalClose.addEventListener("click", () => {
+        modalEl.classList.remove("active");
+      });
+
+      btnModalAgain.addEventListener("click", () => {
+        sound.playFlip();
+        initGame();
+      });
+
+      /* Inicialização imediata */
+      initGame();
+    })();
+  </script>
 </body>
 </html>
