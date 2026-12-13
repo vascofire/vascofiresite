@@ -1,4 +1,6 @@
 # Gerada por tools/list-apps.mjs a cada push. Não edite à mão.
 items:
+  - label: "20P/"
+    value: "/apps/20P/"
   - label: "jogo-da-memoria/"
     value: "/apps/jogo-da-memoria/"
