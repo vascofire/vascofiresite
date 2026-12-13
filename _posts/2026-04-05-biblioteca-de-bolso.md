@@ -3,7 +3,7 @@ layout: post
 title: Uma biblioteca de bolso
 subtitle: Ler no telefone sem perder o fio à meada.
 date: 2026-04-05 20:00
-image: /uploads/books4screen.jpg
+image: /uploads/uma-biblioteca-de-bolso.jpeg
 caption: Estantes pequenas, mundos grandes.
 tags:
   - Livros
