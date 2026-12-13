@@ -2,7 +2,7 @@
 title: Jogo da Memória
 subtitle: Um jogo de pares para jogar no navegador, sem instalar nada.
 date: 2026-12-04 10:00
-image: /uploads/placeholder2.jpg
+image: /uploads/jogo_memoria.png
 tipo: web
 categoria: Jogos
 tags:
