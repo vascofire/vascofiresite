@@ -113,33 +113,26 @@
   margin-top: 1.9rem;
 }
 
-.tpl-mosaico .mosaic-hero__stats {
+/* Ligações discretas para Apps e Documentos: texto simples, sem caixa. */
+.tpl-mosaico .mosaic-hero__explore {
   display: flex;
   flex-wrap: wrap;
-  gap: clamp(1.5rem, 4vw, 2.75rem);
-  margin-top: 2.5rem;
-  padding-top: 1.75rem;
-  border-top: 1px solid var(--mosaic-line);
-  width: 100%;
-}
-
-.tpl-mosaico .mosaic-stat {
-  display: flex;
-  flex-direction: column;
-  gap: 0.1rem;
-}
-
-.tpl-mosaico .mosaic-stat__num {
-  font-family: var(--font-head);
-  font-size: clamp(1.5rem, 1.3rem + 0.8vw, 1.9rem);
-  font-weight: 700;
-  font-variant-numeric: tabular-nums;
-  letter-spacing: -0.02em;
-}
-
-.tpl-mosaico .mosaic-stat__label {
+  align-items: center;
+  gap: 0.45rem;
+  margin-top: 0.85rem;
   color: var(--muted);
-  font-size: 0.82rem;
+  font-size: 0.92rem;
+}
+
+.tpl-mosaico .mosaic-hero__explore a {
+  color: inherit;
+  text-decoration: underline;
+  text-decoration-color: color-mix(in srgb, currentColor 45%, transparent);
+  text-underline-offset: 0.22em;
+}
+
+.tpl-mosaico .mosaic-hero__explore a:hover {
+  color: var(--accent);
 }
 
 /* ---------- Destaque: imagem em cima, texto em baixo ---------- */
@@ -598,8 +591,8 @@
     width: min(310px, 84%);
     margin-left: min(150px, 38%);
   }
-  /* Numa coluna só, o cabeçalho é alto e o desenho passaria por trás dos
-     números. O canto fica à direita e apaga-se antes deles. */
+  /* Numa coluna só, o fundo fica limitado ao canto superior direito
+     e apaga-se para a esquerda. */
   .tpl-mosaico .mosaic-hero__bg {
     width: 100%;
     right: 0;
@@ -627,10 +620,7 @@
   .tpl-mosaico .mosaic-hero__title {
     font-size: clamp(2rem, 1.6rem + 3.6vw, 2.6rem);
   }
-  .tpl-mosaico .mosaic-hero__stats {
-    gap: 1.4rem;
-  }
-  .tpl-mosaico .mosaic-feature__body {
+.tpl-mosaico .mosaic-feature__body {
     width: 100%;
     margin-top: -40px;
     padding: 1.1rem 1.15rem 1.2rem;

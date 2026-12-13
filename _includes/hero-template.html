@@ -3,7 +3,7 @@
 
   Usa os mesmos campos do CMS do cabeçalho comum: tagline, header_text,
   header_sub, cta_label e cta_url. Cada template recebe o seu próprio
-  fundo SVG (hero-bg.html) e os mesmos números: artigos, autores e temas.
+  fundo SVG (hero-bg.html).
 
   As opções image, split, centered, minimal, plain e none continuam a usar
   o _includes/hero.html comum.
@@ -13,11 +13,6 @@
 {%- assign s = site.data.settings -%}
 {%- assign ui = site.data.ui -%}
 {%- assign key = t.template | default: "aurora" -%}
-{%- assign author_count = site.data.authors.authors.size | default: 0 -%}
-{%- assign post_tags = site.posts | map: "tags" | join: "," | split: "," -%}
-{%- assign tag_count = post_tags | where_exp: "tag", "tag != ''" | uniq | size -%}
-{%- assign apps_count = site.apps.size | default: 0 -%}
-{%- assign docs_count = site.docs.size | default: 0 -%}
 
 <section class="hero hero--tpl hero--plain" aria-labelledby="tpl-hero-title">
   {%- include hero-bg.html key=key -%}
@@ -40,29 +35,12 @@
       <p class="hero__actions">
         <a class="btn btn--solid" href="{{ s.cta_url | default: '#artigos' }}">{{ s.cta_label | default: ui.read_more }}</a>
       </p>
-    </div>
 
-    <div class="hero__aside hero__aside--stats">
-      <div class="hero__stat">
-        <span class="hero__stat-num">{{ site.posts.size }}</span>
-        <span class="hero__stat-label">{{ ui.posts }}</span>
-      </div>
-      <div class="hero__stat">
-        <span class="hero__stat-num">{{ author_count }}</span>
-        <span class="hero__stat-label">Autores</span>
-      </div>
-      <div class="hero__stat">
-        <span class="hero__stat-num">{{ tag_count }}</span>
-        <span class="hero__stat-label">{{ ui.tags }}</span>
-      </div>
-      <div class="hero__stat">
-        <span class="hero__stat-num">{{ apps_count }}</span>
-        <span class="hero__stat-label">Apps</span>
-      </div>
-      <div class="hero__stat">
-        <span class="hero__stat-num">{{ docs_count }}</span>
-        <span class="hero__stat-label">Docs</span>
-      </div>
+      <p class="hero__explore">
+        <a href="{{ '/apps/' | relative_url }}">{{ ui.apps | default: "Apps e jogos" }}</a>
+        <span aria-hidden="true">·</span>
+        <a href="{{ '/apps/#documentos' | relative_url }}">{{ ui.docs | default: "Documentos" }}</a>
+      </p>
     </div>
   </div>
 </section>
