@@ -196,13 +196,22 @@ collections:
           hint: "Opcional. Código <svg>...</svg> (estático ou animado) para o topo da página.",
         }
       - {
-          label: "Mostrar no menu?",
-          name: "show",
+          label: "Mostrar no menu do topo?",
+          name: "show_header",
           widget: "boolean",
           default: false,
-          hint: "Se ligado, o link entra no menu do site (no topo, no rodapé ou nos dois, conforme «Onde aparece o menu»).",
+          required: false,
+          hint: "Se ligado, o link desta página entra no menu do topo.",
         }
-      - { label: "Corpo", name: "body", widget: "markdown" }
+      - {
+          label: "Mostrar no menu do rodapé?",
+          name: "show_footer",
+          widget: "boolean",
+          default: false,
+          required: false,
+          hint: "Se ligado, o link desta página entra no menu do rodapé. Pode estar nos dois menus, só num, ou em nenhum.",
+        }
+      - { label: "Corpo", name: "body", widget: "markdown", required: false, hint: "Opcional. Pode guardar a página sem texto (por exemplo, uma página feita com «HTML embutido» ou com um layout próprio)." }
       - {
           label: "HTML embutido",
           name: "html_embed",
@@ -877,7 +886,7 @@ collections:
             name: "footer_links"
             widget: "list"
             required: false
-            hint: "As ligações fixas do rodapé. Vazio, o site usa Início, Temas, Pesquisar, RSS e Editar. As ligações que já estão no menu não se repetem."
+            hint: "Ligações extra do rodapé (RSS, arquivo, sites externos). As páginas do site entram no rodapé pelo campo «Mostrar no menu do rodapé?» de cada página. Uma ligação aqui para a mesma página é ignorada. Vazio, o site usa Início, RSS e Editar."
             fields:
               - { label: "Nome", name: "name", widget: "string", hint: "Texto da ligação." }
               - { label: "Ligação", name: "url", widget: "string", hint: "Endereço no site (ex.: /tags/) ou link externo." }
@@ -977,15 +986,27 @@ collections:
                 { label: "Em nenhum dos dois", value: "none" },
               ]
             default: "header"
-            hint: "Escolhe onde as ligações do menu aparecem. O rodapé mantém sempre as ligações fixas (Início, Temas, Pesquisar, RSS, Editar)."
+            hint: "Escolhe onde aparecem as ligações do menu geral. Cada página escolhe à parte se aparece no topo, no rodapé ou nos dois, nos campos dela «Mostrar no menu do topo?» e «Mostrar no menu do rodapé?»."
+          - label: "Botão «Editar» no topo"
+            name: "show_edit_header"
+            widget: "boolean"
+            default: true
+            required: false
+            hint: "Mostra o botão que abre /admin/ no topo. Desligue para os visitantes não o verem."
+          - label: "Ligação «Editar» no rodapé"
+            name: "show_edit_footer"
+            widget: "boolean"
+            default: true
+            required: false
+            hint: "Mostra as ligações para /admin/ no rodapé (menu e nota final). Desligue para os visitantes não as verem."
           - label: "Menu do site"
             name: "items"
             widget: "list"
             required: false
-            hint: "As páginas com 'Mostrar no menu' ligado aparecem a seguir."
+            hint: "Só para dar ordem às páginas e acrescentar ligações externas. Uma página aparece no topo ou no rodapé conforme «Mostrar no menu do topo?» e «Mostrar no menu do rodapé?» na própria página. O nome e o endereço de uma página vêm sempre dela; esta lista só decide a ordem. Uma ligação aqui para uma página desligada não a mostra. As páginas com «Mostrar no menu» ligado e sem item aqui entram no fim, por ordem da lista Páginas."
             fields:
-              - { label: "Nome", name: "name", widget: "string", hint: "Nome que aparece no menu." }
-              - { label: "Ligação", name: "siteurl", widget: "string", hint: "Endereço da página ou link externo." }
+              - { label: "Nome", name: "name", widget: "string", hint: "Só para ligações externas. Numa página do site, o nome vem do título da página." }
+              - { label: "Ligação", name: "siteurl", widget: "string", hint: "Só para ligações externas (https://…). Numa página do site, o endereço vem do Permalink da página; usar aqui a ligação da página só serve para a ordenar." }
               - {
                   label: "Abrir noutro separador?",
                   name: "tab",

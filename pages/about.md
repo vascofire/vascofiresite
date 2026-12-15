@@ -4,13 +4,14 @@ title: Sobre
 subtitle: Quem escreve neste site
 permalink: /about/
 date: 2024-01-10
-show: true
+show_header: true
+show_footer: false
 ---
 
 Este é o lugar para falar de você: quem é, o que faz e sobre o que escreve.
 
 Este ficheiro está em `pages/about.md` e aparece automaticamente no menu porque
-tem `show: true` no cabeçalho. Pode editar este texto no navegador, em
+tem «Mostrar no menu do topo?» ligado. Pode editar este texto no navegador, em
 `/admin/` → **Pages** → **Sobre**, sem precisar de tocar em código.
 
 ## Como usar o site

@@ -8,10 +8,6 @@ footer_text: © 2026 Vasco Bondo. Todos os direitos reservados.
 footer_links:
   - name: Início
     url: /
-  - name: Temas
-    url: /tags/
-  - name: Pesquisar
-    url: /search/
   - name: RSS
     url: /feed.xml
   - name: Editar
@@ -40,10 +36,9 @@ upzoom: true
 cta_label: Ler os artigos
 cta_url: "#artigos"
 menu_location: header
+show_edit_header: true
+show_edit_footer: true
 items:
   - name: Sobre
     siteurl: /about/
-    tab: false
-  - name: Temas
-    siteurl: /tags/
     tab: false

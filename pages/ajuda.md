@@ -3,7 +3,8 @@ layout: page
 title: Ajuda do gestor de conteúdos
 subtitle: O que se pode fazer em /admin/, item por item.
 permalink: /ajuda/
-show: false
+show_header: false
+show_footer: false
 ---
 
 Esta página explica, ao pormenor, tudo o que o gestor de conteúdos (`/admin/`) permite
@@ -154,10 +155,11 @@ novas.
 | **Data** | Opcional; aparece como data no cabeçalho da página, no desenho próprio do template (à margem, em ficha técnica ou numa linha, conforme o template) |
 | **Imagem de topo** | Imagem grande a seguir ao cabeçalho. |
 | **Imagem de topo em código SVG** | Opcional. Código `<svg>…</svg>` que substitui a imagem de topo. |
-| **Mostrar no menu?** | Se ligado, a página entra no menu do site, a seguir às ligações definidas em Definições → Geral. O menu aparece no topo, no rodapé ou nos dois, conforme **Onde aparece o menu**. |
+| **Mostrar no menu do topo?** | Se ligado, a página entra no menu do topo. É este campo, e não a lista **Menu do site**, que decide se a página aparece. |
+| **Mostrar no menu do rodapé?** | Se ligado, a página entra no menu do rodapé. Pode estar nos dois menus, só num, ou em nenhum. |
 | **Formulário de contacto?** | Mostra o formulário de contacto nesta página (ver [Definições › Formulário de contacto](#definições--formulário-de-contacto)). |
 | **Identificador do formulário** | Só separa os formulários no servidor; por omissão `contacto`. Não aparece a quem visita. |
-| **Corpo** | O conteúdo, em Markdown. |
+| **Corpo** | O conteúdo, em Markdown. Opcional: pode guardar a página sem texto. |
 | **HTML embutido** | Mini-jogo, mini-app ou widget em HTML/CSS/JS, num iframe isolado (ver [HTML embutido](#html-embutido-em-artigos-e-páginas)). |
 | **Altura do embed (px)** | Altura desse iframe. Vazio usa a altura mínima por defeito. |
 
@@ -296,7 +298,7 @@ Identidade do site e conteúdo do cabeçalho.
 | **Biografia do autor** | Parágrafo curto no fim de cada artigo, por baixo do nome. |
 | **Fotografia do autor** | Retrato quadrado mostrado junto à assinatura. |
 | **Texto do rodapé** | Normalmente o aviso de copyright. |
-| **Ligações do rodapé** | As ligações fixas do rodapé: **Nome**, **Ligação** e **Abrir noutro separador?**. Vazio, o site usa Início, Temas, Pesquisar, RSS e Editar. As ligações que já estão no menu não se repetem. |
+| **Ligações do rodapé** | Ligações extra do rodapé: **Nome**, **Ligação** e **Abrir noutro separador?**. Use para RSS, arquivo ou sites externos. As páginas do site entram pelo campo **Mostrar no menu do rodapé?** de cada página; uma ligação aqui para a mesma página é ignorada. Vazio, o site usa Início, RSS e Editar. |
 | **Título do site** | Texto (o nome do site) ou imagem/SVG (o logótipo). Em imagem, o logótipo ocupa o lugar do nome no topo e no rodapé. |
 | **Logótipo** | Imagem do topo. Em modo texto fica ao lado do nome; em modo imagem é o próprio título. |
 | **Favicon** | Ícone da aba do navegador (`.ico` ou `.png` quadrado). |
@@ -308,8 +310,10 @@ Identidade do site e conteúdo do cabeçalho.
 | **Ampliar imagens ao clicar?** | Abre as imagens numa camada maior (*lightbox*). |
 | **Botão do cabeçalho** | Texto do botão sobre o cabeçalho. Vazio esconde o botão. |
 | **Ligação do botão** | Para onde o botão leva (por exemplo `#artigos` ou `/about/`). |
-| **Onde aparece o menu** | No topo e no rodapé, só no topo, só no rodapé ou em nenhum. O rodapé mostra sempre as suas próprias ligações, definidas em **Ligações do rodapé**. |
-| **Menu do site** | Lista de ligações do menu: **Nome**, **Ligação** e **Abrir noutro separador?**. Recomendado até cinco itens; as páginas com **Mostrar no menu** ligado entram depois. |
+| **Onde aparece o menu** | No topo e no rodapé, só no topo, só no rodapé ou em nenhum. O rodapé mostra sempre as suas ligações extra, definidas em **Ligações do rodapé**, e as páginas com **Mostrar no menu do rodapé?** ligado. |
+| **Botão «Editar» no topo** | Mostra ou esconde o botão que abre `/admin/` no topo. |
+| **Ligação «Editar» no rodapé** | Mostra ou esconde as ligações para `/admin/` no rodapé. |
+| **Menu do site** | Serve só para dar ordem às páginas e acrescentar ligações externas. Numa página do site, o nome e o endereço vêm sempre da página, e a lista não a mostra se o campo **Mostrar no menu** dessa página estiver desligado. As páginas ligadas e sem item nesta lista entram no fim, por ordem da lista **Páginas**. |
 
 ## Definições › Temas
 
@@ -580,7 +584,7 @@ dessa lista o envio recebe 403.
 `contacto@vascofire.eu.org` (e no correio não desejado).
 
 **O menu ficou com demasiados itens.** Reduza a lista **Menu do site** ou desligue
-**Mostrar no menu?** na página que já não precisa de destaque.
+**Mostrar no menu do topo?** e **Mostrar no menu do rodapé?** na página que já não precisa de destaque.
 
 **Um artigo novo não aparece na página inicial.** Verifique a **Data de
 publicação**: datas no futuro só aparecem nesse dia. A página inicial mostra oito

@@ -22,7 +22,13 @@ permalink: /search.json
 {%- endfor -%}
 {%- for p in site.pages -%}
 {%- assign skip_page = false -%}
-{%- unless p.show -%}{%- assign skip_page = true -%}{%- endunless -%}
+{%- assign p_show_header = p.show_header -%}
+{%- if p.show_header == nil -%}{%- assign p_show_header = p.show -%}{%- endif -%}
+{%- assign p_show_footer = p.show_footer -%}
+{%- if p.show_footer == nil -%}{%- assign p_show_footer = p.show -%}{%- endif -%}
+{%- assign p_listed = false -%}
+{%- if p_show_header == true or p_show_footer == true -%}{%- assign p_listed = true -%}{%- endif -%}
+{%- unless p_listed -%}{%- assign skip_page = true -%}{%- endunless -%}
 {%- if p.title == nil or p.title == "" -%}{%- assign skip_page = true -%}{%- endif -%}
 {%- if p.layout == "preview" or p.noindex or p.sitemap == false -%}{%- assign skip_page = true -%}{%- endif -%}
 {%- if p.url == "/search/" or p.url == "/404.html" or p.url == "/search.json" or p.url == "/feed.xml" -%}{%- assign skip_page = true -%}{%- endif -%}

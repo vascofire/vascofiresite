@@ -2,7 +2,8 @@
 title: Temas
 subtitle: Todos os artigos, apps e documentos organizados por tema.
 permalink: /tags/
-show: false
+show_header: false
+show_footer: false
 layout: tags
 ---
 gkjhkbb

@@ -1,29 +1,78 @@
 {%- comment -%}
-  Ligações do menu: as de Definições › Geral (items) e as páginas com
-  «Mostrar no menu» ligado. O variant escolhe as classes: "header" para a
-  barra do topo, "footer" para o rodapé.
+  Regra única do menu:
+  - A presença de uma página do site no menu vem só dos campos da página:
+    «Mostrar no menu do topo?» (show_header) e «Mostrar no menu do rodapé?»
+    (show_footer).
+  - Definições › Geral › Menu do site (items) serve só para dar ordem às
+    páginas e para acrescentar ligações externas (ou caminhos que não são
+    páginas, como /feed.xml). Para uma página, o nome e o endereço vêm sempre
+    da página; o item manual nunca a mostra se a página estiver desligada.
+  - O variant escolhe o menu: "header" para o topo, "footer" para o rodapé.
+    pages_only mostra só as páginas (rodapé quando o menu geral fica só no topo).
 {%- endcomment -%}
 {%- assign s = site.data.settings -%}
 {%- assign variant = include.variant | default: "header" -%}
-{%- assign menu_urls = "|" -%}
-{%- for item in s.items -%}
-  {%- if item.siteurl -%}{%- assign menu_urls = menu_urls | append: item.siteurl | append: "|" -%}{%- endif -%}
-{%- endfor -%}
+{%- assign pages_only = include.pages_only | default: false -%}
 
+{%- assign edit_ok = true -%}
+{%- if variant == "footer" -%}
+  {%- if s.show_edit_footer == false -%}{%- assign edit_ok = false -%}{%- endif -%}
+{%- else -%}
+  {%- if s.show_edit_header == false -%}{%- assign edit_ok = false -%}{%- endif -%}
+{%- endif -%}
+
+{%- comment -%} Páginas já tratadas pela lista manual, para não repetir. {%- endcomment -%}
+{%- assign m_seen = "|" -%}
+
+{%- unless pages_only -%}
 {%- for item in s.items -%}
-  {%- if item.name and item.siteurl -%}
+  {%- assign item_ok = true -%}
+  {%- assign m_title = item.name -%}
+  {%- assign m_url = item.siteurl -%}
+  {%- assign m_tab = item.tab -%}
+  {%- if item.siteurl == "/admin/" or item.siteurl == "/admin" -%}
+    {%- if edit_ok == false -%}{%- assign item_ok = false -%}{%- endif -%}
+  {%- endif -%}
+  {%- assign m_slash = item.siteurl | append: "/" -%}
+  {%- for p in site.pages -%}
+    {%- if p.title and item.siteurl -%}
+      {%- if item.siteurl == p.url or m_slash == p.url -%}
+        {%- assign p_key = "|" | append: p.url | append: "|" -%}
+        {%- if m_seen contains p_key -%}
+          {%- assign item_ok = false -%}
+        {%- endif -%}
+        {%- assign m_seen = m_seen | append: p.url | append: "|" -%}
+        {%- assign p_in = p.show_header -%}
+        {%- if variant == "footer" -%}{%- assign p_in = p.show_footer -%}{%- endif -%}
+        {%- if p_in == nil -%}{%- assign p_in = p.show -%}{%- endif -%}
+        {%- if p_in != true -%}{%- assign item_ok = false -%}{%- endif -%}
+        {%- assign m_title = p.title -%}
+        {%- assign m_url = p.url | relative_url -%}
+        {%- assign m_tab = false -%}
+      {%- endif -%}
+    {%- endif -%}
+  {%- endfor -%}
+  {%- if item_ok and m_title and item.siteurl -%}
     {%- if variant == "header" -%}
-    <a class="nav__link{% if page.url contains item.siteurl %} is-active{% endif %}" href="{{ item.siteurl }}"{% if item.tab %} target="_blank" rel="noopener"{% endif %}>{{ item.name }}</a>
+    <a class="nav__link{% if page.url contains item.siteurl %} is-active{% endif %}" href="{{ m_url }}"{% if m_tab %} target="_blank" rel="noopener"{% endif %}>{{ m_title }}</a>
     {%- else -%}
-    <a href="{{ item.siteurl }}"{% if item.tab %} target="_blank" rel="noopener"{% endif %}>{{ item.name }}</a>
+    <a href="{{ m_url }}"{% if m_tab %} target="_blank" rel="noopener"{% endif %}>{{ m_title }}</a>
     {%- endif -%}
   {%- endif -%}
 {%- endfor -%}
+{%- endunless -%}
 
 {%- for p in site.pages -%}
-  {%- if p.show == true and p.title -%}
+  {%- assign in_header = p.show_header -%}
+  {%- if p.show_header == nil -%}{%- assign in_header = p.show -%}{%- endif -%}
+  {%- assign in_footer = p.show_footer -%}
+  {%- if p.show_footer == nil -%}{%- assign in_footer = p.show -%}{%- endif -%}
+  {%- assign show_here = false -%}
+  {%- if variant == "header" and in_header == true -%}{%- assign show_here = true -%}{%- endif -%}
+  {%- if variant == "footer" and in_footer == true -%}{%- assign show_here = true -%}{%- endif -%}
+  {%- if show_here and p.title -%}
     {%- assign page_key = "|" | append: p.url | append: "|" -%}
-    {%- unless menu_urls contains page_key -%}
+    {%- unless m_seen contains page_key -%}
       {%- if variant == "header" -%}
     <a class="nav__link{% if page.url == p.url %} is-active{% endif %}" href="{{ p.url | relative_url }}">{{ p.title }}</a>
       {%- else -%}

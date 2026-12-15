@@ -2,7 +2,26 @@
 layout: default
 ---
 {%- assign ui = site.data.ui -%}
-{%- assign exits = site.pages | where: "show", true -%}
+{%- capture exits_html -%}
+{%- for item in site.pages -%}
+  {%- assign in_header = item.show_header -%}
+  {%- if item.show_header == nil -%}{%- assign in_header = item.show -%}{%- endif -%}
+  {%- assign in_footer = item.show_footer -%}
+  {%- if item.show_footer == nil -%}{%- assign in_footer = item.show -%}{%- endif -%}
+  {%- assign item_exit = false -%}
+  {%- if in_header == true or in_footer == true -%}{%- assign item_exit = true -%}{%- endif -%}
+  {%- if item.title and item_exit -%}
+        <li>
+          <a class="notfound__link" href="{{ item.url | relative_url }}">
+            <span class="notfound__link-title">{{ item.title }}</span>
+            {%- if item.subtitle and item.subtitle != "" -%}
+            <span class="notfound__link-sub">{{ item.subtitle }}</span>
+            {%- endif -%}
+          </a>
+        </li>
+  {%- endif -%}
+{%- endfor -%}
+{%- endcapture -%}
 
 <article class="page page--notfound">
   <header class="page__head wrap">
@@ -22,20 +41,12 @@ layout: default
   {%- include search-box.html id="q-404" -%}
 
   <div class="wrap notfound__more">
-    {%- if exits.size > 0 -%}
+    {%- assign exits_clean = exits_html | strip -%}
+    {%- if exits_clean != "" -%}
     <section aria-labelledby="notfound-exits">
       <h2 class="notfound__title" id="notfound-exits">{{ ui.suggestions | default: "Talvez procure" }}</h2>
       <ul class="notfound__list">
-        {%- for item in exits -%}
-        <li>
-          <a class="notfound__link" href="{{ item.url | relative_url }}">
-            <span class="notfound__link-title">{{ item.title }}</span>
-            {%- if item.subtitle and item.subtitle != "" -%}
-            <span class="notfound__link-sub">{{ item.subtitle }}</span>
-            {%- endif -%}
-          </a>
-        </li>
-        {%- endfor -%}
+        {{ exits_html }}
       </ul>
     </section>
     {%- endif -%}

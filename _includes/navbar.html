@@ -37,8 +37,6 @@
       <a class="nav__link{% if page.url == '/' %} is-active{% endif %}" href="{{ '/' | relative_url }}" data-preview-live>{{ ui.home }}</a>
 
       {%- include menu.html variant="header" -%}
-
-      <a class="nav__link nav__link--muted" href="{{ '/search/' | relative_url }}">{% if ui.search %}{{ ui.search }}{% else %}Pesquisar{% endif %}</a>
     </nav>
     {%- endif -%}
 
@@ -48,9 +46,11 @@
         <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path fill="currentColor" d="M12 3a9 9 0 1 0 9 9 7 7 0 0 1-9-9Z"/></svg>
       </button>
       {%- endunless -%}
+      {%- if s.show_edit_header != false -%}
       <a class="icon-btn" href="{{ '/admin/' | relative_url }}" target="_blank" rel="noopener" aria-label="{{ ui.edit | default: 'Editar' }}" title="{{ ui.edit | default: 'Editar' }}">
         <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path fill="currentColor" d="M4 17.2V20h2.8l8.3-8.3-2.8-2.8L4 17.2ZM19.7 7.3a1 1 0 0 0 0-1.4l-1.6-1.6a1 1 0 0 0-1.4 0l-1.3 1.3 2.8 2.8 1.5-1.1Z"/></svg>
       </a>
+      {%- endif -%}
       {%- if menu_in_header -%}
       <button class="icon-btn nav__toggle" type="button" data-nav-toggle aria-expanded="false" aria-controls="site-menu" aria-label="{{ ui.menu | default: 'Menu' }}">
         <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path fill="currentColor" d="M3 6h18v2H3V6Zm0 5h18v2H3v-2Zm0 5h18v2H3v-2Z"/></svg>

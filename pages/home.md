@@ -5,7 +5,8 @@ subtitle: Escolha um dos cinco templates e comece a publicar hoje.
 permalink: /inicio/
 header_feature_image: /uploads/tomatoes.jpg
 published: false
-show: false
+show_header: false
+show_footer: false
 ---
 
 Esta é uma página de entrada alternativa. Para a usar como página inicial:

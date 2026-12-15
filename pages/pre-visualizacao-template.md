@@ -2,7 +2,8 @@
 title: Pré-visualização do template
 permalink: /pre-visualizacao/template/
 layout: preview
-show: false
+show_header: false
+show_footer: false
 noindex: true
 sitemap: false
 hide_theme_toggle: true
