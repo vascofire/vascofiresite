@@ -11,7 +11,7 @@ import { syncImages } from './lib/images.mjs';
 
 const ROOT = path.dirname(fileURLToPath(import.meta.url));
 const OUT_DIR = path.join(ROOT, '_site');
-const STATIC_DIRS = ['uploads', 'assets', 'styles', 'apps', 'admin', 'aboutme', 'documentos'];
+const STATIC_DIRS = ['uploads', 'assets', 'styles', 'apps', 'embutidos', 'admin', 'aboutme', 'documentos'];
 
 async function copyDirIfExists(src, dest) {
   try {

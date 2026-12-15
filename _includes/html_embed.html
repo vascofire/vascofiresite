@@ -1,25 +1,34 @@
 {%- comment -%}
-  Componente reutilizável para embutir HTML, CSS e JavaScript autocontidos.
-  O conteúdo é renderizado num iframe isolado (srcdoc), para não contaminar
-  o tema do site nem outros componentes.
+  Componente reutilizável para embutir HTML, CSS e JavaScript autocontidos ou
+  um app da pasta embutidos/. O conteúdo é renderizado num iframe isolado.
 
   Parâmetros:
-    - html:   código HTML a embutir (obrigatório)
+    - src:    caminho de um app da pasta embutidos/ (ex.: /embutidos/calendario.html)
+    - html:   código HTML a embutir (usado quando não há src)
     - height: altura do iframe em pixels (opcional)
     - title:  título acessível do iframe (opcional)
+    - id:     id da secção (opcional)
+
+  O iframe tem allow-same-origin para que o app possa usar localStorage e
+  sessionStorage e guardar dados no navegador. Use apenas código da autoria do
+  dono do site.
 {%- endcomment -%}
-{%- if include.html and include.html != "" -%}
+{%- assign embed_src = include.src | default: "" | strip -%}
+{%- assign embed_html = include.html | default: "" | strip -%}
+{%- if embed_src != "" or embed_html != "" -%}
 <section class="html-embed" id="{{ include.id | default: 'html-embed' }}">
   <iframe
     class="html-embed__frame"
     title="{{ include.title | default: 'Conteúdo interactivo' | escape }}"
-    srcdoc="{{ include.html | escape }}"
-    sandbox="allow-scripts"
+    {%- if embed_src != "" %}
+    src="{{ embed_src | escape }}"
+    {%- else %}
+    srcdoc="{{ embed_html | escape }}"
+    {%- endif %}
+    sandbox="allow-scripts allow-same-origin allow-forms allow-popups allow-modals"
     loading="lazy"
     referrerpolicy="no-referrer"
-    {%- if include.height and include.height != "" -%}
-    style="height: {{ include.height }}px;"
-    {%- endif -%}
+    {% if include.height and include.height != "" %}style="height: {{ include.height }}px;"{% endif %}
   ></iframe>
 </section>
 {%- endif -%}

@@ -129,15 +129,23 @@ Tudo o que se segue está em `_data/theme.yml` e é editável no CMS.
 
 ### HTML embutido em artigos e páginas
 
-Para mini-jogos, mini-apps e widgets pequenos, use os campos **HTML embutido** e
-**Altura do embed (px)** no editor de artigos/páginas. O código é renderizado
-num iframe isolado (`srcdoc`), para que o CSS/JS embutido funcione sem afetar o
-tema do site.
+Para mini-jogos, mini-apps e widgets pequenos há duas formas no editor de
+artigos/páginas:
 
-Uso recomendado:
-- inclua HTML, CSS e JavaScript num único bloco;
-- defina a altura quando o conteúdo precisar de mais espaço;
-- use apenas conteúdo da autoria do proprietário do site.
+- **App embutido** — escolha um ficheiro da pasta `embutidos/` do repositório.
+  A lista é gerada a cada push por `tools/list-apps.mjs` (workflow
+  `apps-list.yml`) e aparece no campo **App embutido (pasta embutidos/)**. O app
+  abre num iframe `/embutidos/<nome>.html`.
+- **HTML embutido** — cole HTML, CSS e JavaScript num só bloco. É renderizado
+  num iframe isolado (`srcdoc`).
+
+O campo **Altura do embed (px)** define a altura do iframe. Escolher um app
+substitui o HTML colado.
+
+O iframe usa `sandbox="allow-scripts allow-same-origin allow-forms allow-popups
+allow-modals"`. O `allow-same-origin` permite que o app use `localStorage`,
+`sessionStorage` e cookies da própria origem, por isso pode guardar dados no
+navegador. Use apenas conteúdo da autoria do proprietário do site.
 
 Para apps completos e independentes, continue a usar a galeria `/apps/`.
 

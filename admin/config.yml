@@ -139,13 +139,25 @@ collections:
       - { label: "Autor (formato antigo)", name: "author", widget: "hidden", required: false }
       - { label: "Corpo do artigo", name: "body", widget: "markdown" }
       - {
+          label: "App embutido (pasta embutidos/)",
+          name: "app_embed",
+          widget: "relation",
+          collection: "settings",
+          file: "embutidos_ficheiros",
+          required: false,
+          search_fields: ["items.*.label"],
+          display_fields: ["items.*.label"],
+          value_field: "items.*.value",
+          hint: "Escolha um app da pasta embutidos/ do repositório. A lista é refeita a cada push. Se escolher um app, o campo «HTML embutido» é ignorado. O app pode guardar dados no navegador (localStorage).",
+        }
+      - {
           label: "HTML embutido",
           name: "html_embed",
           widget: "code",
           output_code_only: true,
           default_language: "html",
           required: false,
-          hint: "HTML, CSS e JavaScript autocontidos para mini-jogos, mini-apps ou widgets. Renderizado num iframe isolado. Apenas conteúdo do autor.",
+          hint: "HTML, CSS e JavaScript autocontidos para mini-jogos, mini-apps ou widgets. Renderizado num iframe isolado, com permissão para guardar dados no navegador. Use só se não houver um app na pasta embutidos/; apenas conteúdo do autor.",
         }
       - {
           label: "Altura do embed (px)",
@@ -213,13 +225,25 @@ collections:
         }
       - { label: "Corpo", name: "body", widget: "markdown", required: false, hint: "Opcional. Pode guardar a página sem texto (por exemplo, uma página feita com «HTML embutido» ou com um layout próprio)." }
       - {
+          label: "App embutido (pasta embutidos/)",
+          name: "app_embed",
+          widget: "relation",
+          collection: "settings",
+          file: "embutidos_ficheiros",
+          required: false,
+          search_fields: ["items.*.label"],
+          display_fields: ["items.*.label"],
+          value_field: "items.*.value",
+          hint: "Escolha um app da pasta embutidos/ do repositório. A lista é refeita a cada push. Se escolher um app, o campo «HTML embutido» é ignorado. O app pode guardar dados no navegador (localStorage).",
+        }
+      - {
           label: "HTML embutido",
           name: "html_embed",
           widget: "code",
           output_code_only: true,
           default_language: "html",
           required: false,
-          hint: "HTML, CSS e JavaScript autocontidos para mini-jogos, mini-apps ou widgets. Renderizado num iframe isolado. Apenas conteúdo do autor.",
+          hint: "HTML, CSS e JavaScript autocontidos para mini-jogos, mini-apps ou widgets. Renderizado num iframe isolado, com permissão para guardar dados no navegador. Use só se não houver um app na pasta embutidos/; apenas conteúdo do autor.",
         }
       - {
           label: "Altura do embed (px)",
@@ -1053,6 +1077,19 @@ collections:
             widget: "list"
             required: false
             hint: "Gerada a cada push pelo workflow .github/workflows/apps-list.yml. Editar aqui não muda a pasta documentos/; a próxima execução repõe a lista."
+            fields:
+              - { label: "Nome", name: "label", widget: "string" }
+              - { label: "Endereço no site", name: "value", widget: "string" }
+
+      - label: "Apps embutidos (pasta embutidos/)"
+        name: "embutidos_ficheiros"
+        file: "_data/embutidos_ficheiros.yml"
+        fields:
+          - label: "Lista"
+            name: "items"
+            widget: "list"
+            required: false
+            hint: "Gerada a cada push pelo workflow .github/workflows/apps-list.yml a partir da pasta embutidos/. Editar aqui não muda a pasta; a próxima execução repõe a lista."
             fields:
               - { label: "Nome", name: "label", widget: "string" }
               - { label: "Endereço no site", name: "value", widget: "string" }

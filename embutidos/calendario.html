@@ -1,0 +1,286 @@
+<!DOCTYPE html>
+<html lang="pt-PT">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Calendário</title>
+<style>
+  :root {
+    color-scheme: light dark;
+    --bg: #ffffff;
+    --fg: #1a1d23;
+    --muted: #6b7280;
+    --line: #e5e7eb;
+    --soft: #f6f7f9;
+    --accent: #2f6fed;
+    --accent-fg: #ffffff;
+    --today: #eaf0ff;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #16181d;
+      --fg: #eceef2;
+      --muted: #9aa1ad;
+      --line: #2a2e36;
+      --soft: #1d2027;
+      --accent: #6b96ff;
+      --accent-fg: #0d1017;
+      --today: #232c42;
+    }
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; }
+  body {
+    font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    background: var(--bg);
+    color: var(--fg);
+    padding: 16px;
+  }
+  .cal {
+    max-width: 560px;
+    margin: 0 auto;
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    padding: 16px;
+  }
+  .cal__top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    margin-bottom: 12px;
+  }
+  .cal__title {
+    font-size: 1.1rem;
+    font-weight: 700;
+    text-transform: capitalize;
+    margin: 0;
+  }
+  .cal__nav { display: flex; gap: 6px; }
+  button {
+    font: inherit;
+    color: var(--fg);
+    background: var(--soft);
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    padding: 6px 10px;
+    cursor: pointer;
+  }
+  button:hover { border-color: var(--accent); }
+  button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+  .cal__btn-icon { width: 34px; padding: 6px 0; }
+  .cal__grid {
+    display: grid;
+    grid-template-columns: repeat(7, 1fr);
+    gap: 4px;
+  }
+  .cal__dow {
+    text-align: center;
+    font-size: 0.75rem;
+    font-weight: 600;
+    color: var(--muted);
+    padding: 4px 0;
+    text-transform: uppercase;
+  }
+  .cal__day {
+    position: relative;
+    aspect-ratio: 1 / 1;
+    min-height: 38px;
+    border: 1px solid transparent;
+    border-radius: 10px;
+    background: transparent;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-variant-numeric: tabular-nums;
+    padding: 0;
+  }
+  .cal__day:hover { background: var(--soft); border-color: var(--line); }
+  .cal__day.is-out { color: var(--muted); opacity: 0.55; }
+  .cal__day.is-today { background: var(--today); font-weight: 700; }
+  .cal__day.is-selected {
+    background: var(--accent);
+    color: var(--accent-fg);
+    font-weight: 700;
+  }
+  .cal__day.has-note::after {
+    content: "";
+    position: absolute;
+    bottom: 5px;
+    left: 50%;
+    width: 5px;
+    height: 5px;
+    border-radius: 50%;
+    background: var(--accent);
+    transform: translateX(-50%);
+  }
+  .cal__day.is-selected.has-note::after { background: var(--accent-fg); }
+  .cal__panel {
+    margin-top: 14px;
+    padding-top: 12px;
+    border-top: 1px solid var(--line);
+  }
+  .cal__label {
+    display: block;
+    font-size: 0.8rem;
+    color: var(--muted);
+    margin-bottom: 6px;
+  }
+  textarea {
+    width: 100%;
+    min-height: 76px;
+    resize: vertical;
+    font: inherit;
+    color: var(--fg);
+    background: var(--soft);
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    padding: 8px 10px;
+  }
+  textarea:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+</style>
+</head>
+<body>
+<div class="cal" role="application" aria-label="Calendário">
+  <div class="cal__top">
+    <h1 class="cal__title" id="calTitle">—</h1>
+    <div class="cal__nav">
+      <button type="button" class="cal__btn-icon" id="calPrev" aria-label="Mês anterior">‹</button>
+      <button type="button" id="calToday">Hoje</button>
+      <button type="button" class="cal__btn-icon" id="calNext" aria-label="Mês seguinte">›</button>
+    </div>
+  </div>
+  <div class="cal__grid" id="calGrid" role="grid" aria-labelledby="calTitle"></div>
+  <div class="cal__panel">
+    <label class="cal__label" id="calSelLabel" for="calNote">Escolha um dia para escrever uma nota.</label>
+    <textarea id="calNote" disabled placeholder="Sem nota."></textarea>
+  </div>
+</div>
+<script>
+(function () {
+  var MESES = ["janeiro", "fevereiro", "março", "abril", "maio", "junho",
+    "julho", "agosto", "setembro", "outubro", "novembro", "dezembro"];
+  var DIAS = ["seg", "ter", "qua", "qui", "sex", "sáb", "dom"];
+  var STORE = "calendario-notas-v1";
+
+  function pad(n) { return n < 10 ? "0" + n : "" + n; }
+  function keyOf(d) { return d.getFullYear() + "-" + pad(d.getMonth() + 1) + "-" + pad(d.getDate()); }
+  function today() { var d = new Date(); d.setHours(0, 0, 0, 0); return d; }
+
+  var notes = {};
+  try {
+    var raw = localStorage.getItem(STORE);
+    if (raw) notes = JSON.parse(raw) || {};
+  } catch (e) { notes = {}; }
+  function save() {
+    try { localStorage.setItem(STORE, JSON.stringify(notes)); } catch (e) {}
+  }
+
+  var view = new Date(today().getFullYear(), today().getMonth(), 1);
+  var selected = null;
+
+  var title = document.getElementById("calTitle");
+  var grid = document.getElementById("calGrid");
+  var note = document.getElementById("calNote");
+  var label = document.getElementById("calSelLabel");
+
+  function render() {
+    var t = today();
+    title.textContent = MESES[view.getMonth()] + " de " + view.getFullYear();
+    grid.innerHTML = "";
+
+    DIAS.forEach(function (d) {
+      var h = document.createElement("div");
+      h.className = "cal__dow";
+      h.textContent = d;
+      h.setAttribute("role", "columnheader");
+      grid.appendChild(h);
+    });
+
+    var first = new Date(view.getFullYear(), view.getMonth(), 1);
+    var offset = (first.getDay() + 6) % 7;
+    var start = new Date(view.getFullYear(), view.getMonth(), 1 - offset);
+    var total = 42;
+
+    for (var i = 0; i < total; i++) {
+      var d = new Date(start.getFullYear(), start.getMonth(), start.getDate() + i);
+      var k = keyOf(d);
+      var b = document.createElement("button");
+      b.type = "button";
+      b.className = "cal__day";
+      b.textContent = d.getDate();
+      b.setAttribute("role", "gridcell");
+      b.setAttribute("aria-label", d.getDate() + " de " + MESES[d.getMonth()] + " de " + d.getFullYear());
+      if (d.getMonth() !== view.getMonth()) b.classList.add("is-out");
+      if (d.getTime() === t.getTime()) { b.classList.add("is-today"); b.setAttribute("aria-current", "date"); }
+      if (notes[k] && notes[k].trim() !== "") b.classList.add("has-note");
+      if (selected && d.getTime() === selected.getTime()) b.classList.add("is-selected");
+      b.addEventListener("click", function (date) {
+        return function () {
+          selected = date;
+          if (date.getMonth() !== view.getMonth()) {
+            view = new Date(date.getFullYear(), date.getMonth(), 1);
+          }
+          render();
+          note.focus();
+        };
+      })(d);
+      grid.appendChild(b);
+    }
+
+    if (selected) {
+      var k2 = keyOf(selected);
+      label.textContent = "Nota para " + selected.getDate() + " de " + MESES[selected.getMonth()] + " de " + selected.getFullYear();
+      label.htmlFor = "calNote";
+      note.disabled = false;
+      note.value = notes[k2] || "";
+    } else {
+      label.textContent = "Escolha um dia para escrever uma nota.";
+      note.disabled = true;
+      note.value = "";
+    }
+  }
+
+  note.addEventListener("input", function () {
+    if (!selected) return;
+    var k = keyOf(selected);
+    if (note.value.trim() === "") delete notes[k];
+    else notes[k] = note.value;
+    save();
+    var btn = grid.querySelectorAll(".cal__day")[0];
+    renderSelectedMark(k);
+  });
+
+  function renderSelectedMark(k) {
+    var has = !!(notes[k] && notes[k].trim() !== "");
+    var cells = grid.querySelectorAll(".cal__day");
+    for (var i = 0; i < cells.length; i++) {
+      var c = cells[i];
+      if (c.classList.contains("is-selected")) {
+        if (has) c.classList.add("has-note");
+        else c.classList.remove("has-note");
+        break;
+      }
+    }
+  }
+
+  document.getElementById("calPrev").addEventListener("click", function () {
+    view = new Date(view.getFullYear(), view.getMonth() - 1, 1);
+    render();
+  });
+  document.getElementById("calNext").addEventListener("click", function () {
+    view = new Date(view.getFullYear(), view.getMonth() + 1, 1);
+    render();
+  });
+  document.getElementById("calToday").addEventListener("click", function () {
+    var t = today();
+    view = new Date(t.getFullYear(), t.getMonth(), 1);
+    selected = t;
+    render();
+  });
+
+  render();
+})();
+</script>
+</body>
+</html>

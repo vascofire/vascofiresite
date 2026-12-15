@@ -1,10 +1,12 @@
 // Escreve as listas que o gestor de conteúdos mostra no campo «Ficheiro no
-// GitHub», a partir das pastas apps/ e documentos/. O workflow «Lista de
-// ficheiros para o CMS» corre este script a cada push.
+// GitHub» e no campo «App embutido», a partir das pastas apps/, documentos/ e
+// embutidos/. O workflow «Lista de ficheiros para o CMS» corre este script a
+// cada push.
 //
 //   apps/<nome>.html       app de um ficheiro
 //   apps/<nome>/index.html app com vários ficheiros (o cartão aponta à pasta)
 //   documentos/<nome>.pdf  documento do repositório
+//   embutidos/<nome>.html  app para embutir em artigos e páginas
 //
 // .exe, .apk e .zip nunca entram aqui: ficam nos Releases.
 
@@ -23,8 +25,8 @@ async function readDir(dir) {
   }
 }
 
-async function appsItems() {
-  const root = path.join(ROOT, 'apps');
+async function appsItems(dirName = 'apps', urlPrefix = '/apps') {
+  const root = path.join(ROOT, dirName);
   const items = [];
 
   for (const entry of await readDir(root)) {
@@ -32,7 +34,7 @@ async function appsItems() {
 
     if (entry.isFile()) {
       if (entry.name.toLowerCase().endsWith('.html')) {
-        items.push({ label: entry.name, value: `/apps/${entry.name}` });
+        items.push({ label: entry.name, value: `${urlPrefix}/${entry.name}` });
       }
       continue;
     }
@@ -43,10 +45,10 @@ async function appsItems() {
     const index = files.find((f) => f.name === 'index.html');
 
     if (index) {
-      items.push({ label: `${entry.name}/`, value: `/apps/${entry.name}/` });
+      items.push({ label: `${entry.name}/`, value: `${urlPrefix}/${entry.name}/` });
     } else {
       for (const file of files) {
-        items.push({ label: `${entry.name}/${file.name}`, value: `/apps/${entry.name}/${file.name}` });
+        items.push({ label: `${entry.name}/${file.name}`, value: `${urlPrefix}/${entry.name}/${file.name}` });
       }
     }
   }
@@ -93,3 +95,4 @@ const byValue = (a, b) => a.value.localeCompare(b.value, 'pt');
 
 await writeList('apps_ficheiros.yml', (await appsItems()).sort(byValue));
 await writeList('documentos_ficheiros.yml', (await docsItems()).sort(byValue));
+await writeList('embutidos_ficheiros.yml', (await appsItems('embutidos', '/embutidos')).sort(byValue));

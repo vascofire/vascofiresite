@@ -80,6 +80,7 @@ registado.
 | **Biografia** | Não | Parágrafo no fim do artigo. Vazio usa a biografia de **Definições › Geral**. |
 | **Fotografia** | Não | Retrato mostrado na assinatura. Vazio usa a fotografia de **Definições › Geral**. |
 | **Corpo do artigo** | Sim | O texto em Markdown. |
+| **App embutido (pasta embutidos/)** | Não | Escolha um app da pasta `embutidos/` do repositório (ver [HTML embutido](#html-embutido-em-artigos-e-páginas)). |
 | **HTML embutido** | Não | Mini-jogo, mini-app ou widget em HTML/CSS/JS, mostrado num iframe isolado (ver [HTML embutido](#html-embutido-em-artigos-e-páginas)). |
 | **Altura do embed (px)** | Não | Altura desse iframe. Vazio usa a altura mínima por defeito. |
 
@@ -160,6 +161,7 @@ novas.
 | **Formulário de contacto?** | Mostra o formulário de contacto nesta página (ver [Definições › Formulário de contacto](#definições--formulário-de-contacto)). |
 | **Identificador do formulário** | Só separa os formulários no servidor; por omissão `contacto`. Não aparece a quem visita. |
 | **Corpo** | O conteúdo, em Markdown. Opcional: pode guardar a página sem texto. |
+| **App embutido (pasta embutidos/)** | Escolha um app da pasta `embutidos/` do repositório (ver [HTML embutido](#html-embutido-em-artigos-e-páginas)). |
 | **HTML embutido** | Mini-jogo, mini-app ou widget em HTML/CSS/JS, num iframe isolado (ver [HTML embutido](#html-embutido-em-artigos-e-páginas)). |
 | **Altura do embed (px)** | Altura desse iframe. Vazio usa a altura mínima por defeito. |
 
@@ -595,13 +597,21 @@ versões e a alteração pode ser revertida.
 
 ## HTML embutido em artigos e páginas
 
-Para mini-jogos, mini-apps e widgets pequenos, use os campos **HTML embutido** e
-**Altura do embed (px)** no editor de artigos ou páginas. O código é renderizado
-num iframe isolado (`srcdoc`), por isso o CSS e o JavaScript embutidos funcionam
-sem afetar o tema do site.
+Para mini-jogos, mini-apps e widgets pequenos, use o campo **App embutido
+(pasta embutidos/)** no editor de artigos ou páginas. Os apps ficam na pasta
+`embutidos/` do repositório GitHub (um ficheiro `.html`, ou uma pasta com
+`index.html`). A lista do campo é refeita a cada push que mexe nessa pasta.
+
+Também pode colar código em **HTML embutido**, para widgets pequenos sem
+ficheiro próprio. Se escolher um app, o HTML colado é ignorado. O campo
+**Altura do embed (px)** dá a altura do iframe.
+
+O iframe é isolado, mas tem permissão para usar o armazenamento do navegador
+(`localStorage` e `sessionStorage`): um app pode guardar dados no navegador do
+visitante, se for feito para isso.
 
 Recomendações:
-- inclua HTML, CSS e JavaScript num único bloco autocontido;
+- inclua HTML, CSS e JavaScript num único ficheiro autocontido;
 - defina a altura quando o conteúdo precisar de mais espaço;
 - use apenas conteúdo da autoria do proprietário do site;
 - para aplicações completas e independentes, use a galeria em `/apps/`.
