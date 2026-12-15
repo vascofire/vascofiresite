@@ -7,6 +7,9 @@
 {%- assign menu_in_footer = false -%}
 {%- if menu_location == "both" or menu_location == "footer" -%}{%- assign menu_in_footer = true -%}{%- endif -%}
 {%- assign brand_mode = s.brand_mode | default: "text" -%}
+{%- assign logo_pad = s.logo_padding | default: 0 | plus: 0 -%}
+{%- if logo_pad < 0 -%}{%- assign logo_pad = 0 -%}{%- endif -%}
+{%- if logo_pad > 8 -%}{%- assign logo_pad = 8 -%}{%- endif -%}
 
 {%- comment -%}
   Com o menu no rodapé, as ligações fixas que já lá estão não se repetem.
@@ -23,7 +26,7 @@
 
 <footer class="footer footer--{{ footer_style }}">
   <div class="wrap footer__inner">
-    <div class="footer__brand">
+    <div class="footer__brand" style="--logo-pad: {{ logo_pad }}px">
       {%- if brand_mode == "image" and s.logo_svg and s.logo_svg != "" -%}
       {%- include media.html svg=s.logo_svg wrapper_class="footer__logo" alt=s.title -%}
       {%- elsif brand_mode == "image" and s.logo and s.logo != "" -%}

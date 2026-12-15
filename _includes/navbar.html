@@ -5,6 +5,9 @@
 {%- assign menu_in_header = false -%}
 {%- if menu_location == "both" or menu_location == "header" -%}{%- assign menu_in_header = true -%}{%- endif -%}
 {%- assign brand_mode = s.brand_mode | default: "text" -%}
+{%- assign logo_pad = s.logo_padding | default: 0 | plus: 0 -%}
+{%- if logo_pad < 0 -%}{%- assign logo_pad = 0 -%}{%- endif -%}
+{%- if logo_pad > 8 -%}{%- assign logo_pad = 8 -%}{%- endif -%}
 {%- assign brand_image = "" -%}
 {%- if s.logo_svg and s.logo_svg != "" -%}
   {%- assign brand_image = "svg" -%}
@@ -14,7 +17,7 @@
 
 <header class="nav nav--{{ t.navbar_layout | default: 'bar' }}{% if t.fixednavbar %} nav--fixed{% endif %}" data-nav-color="{{ t.navbar_color_mode | default: 'palette' }}">
   <div class="wrap nav__inner">
-    <a class="brand{% if brand_mode == 'image' and brand_image != '' %} brand--image{% endif %}" href="{{ '/' | relative_url }}" aria-label="{{ s.title }}" data-preview-live>
+    <a class="brand{% if brand_mode == 'image' and brand_image != '' %} brand--image{% endif %}" href="{{ '/' | relative_url }}" aria-label="{{ s.title }}" style="--logo-pad: {{ logo_pad }}px" data-preview-live>
       {%- if brand_mode == "image" and brand_image == "svg" -%}
         {%- include media.html svg=s.logo_svg wrapper_class="brand__logo brand__logo--title" alt=s.title -%}
       {%- elsif brand_mode == "image" and brand_image == "img" -%}

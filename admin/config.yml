@@ -904,6 +904,15 @@ collections:
             default_language: "xml"
             required: false
             hint: "Opcional. Código <svg>...</svg> (estático ou animado) para o logótipo no topo."
+          - label: "Margem do logótipo (px)"
+            name: "logo_padding"
+            widget: "number"
+            value_type: "int"
+            min: 0
+            max: 8
+            default: 0
+            required: false
+            hint: "Espaço à volta do logótipo, em pixels. O desenho fica mais pequeno dentro da mesma caixa; o tamanho no cabeçalho e no rodapé não muda."
           - label: "Favicon"
             name: "favicon"
             widget: "image"

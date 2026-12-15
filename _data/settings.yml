@@ -19,6 +19,7 @@ footer_links:
     tab: true
 brand_mode: text
 logo: /uploads/vascofire-proposta-3-apenas-o-v-especial-sem-fundo-svg.svg
+logo_padding: 0
 logo_svg: >-
   <svg xmlns="http://www.w3.org/2000/svg"
   xmlns:xlink="http://www.w3.org/1999/xlink" width="128" height="128"
