@@ -139,8 +139,14 @@ artigos/páginas:
 - **HTML embutido** — cole HTML, CSS e JavaScript num só bloco. É renderizado
   num iframe isolado (`srcdoc`).
 
-O campo **Altura do embed (px)** define a altura do iframe. Escolher um app
+A iframe ajusta a altura ao conteúdo do app (`assets/js/site.js` mede o
+conteúdo e actualiza a altura), por isso não aparecem barras de rolagem da
+iframe. O campo **Altura do embed (px)** é a altura inicial. Escolher um app
 substitui o HTML colado.
+
+O campo **Disposição do embed** escolhe **Um bloco** (só o app, largura toda) ou
+**Dois blocos** (o app e um texto ao lado, definido em **Texto ao lado do app**,
+com Markdown). Com dois blocos, em ecrãs até 820 px ficam um por baixo do outro.
 
 O iframe usa `sandbox="allow-scripts allow-same-origin allow-forms allow-popups
 allow-modals"`. O `allow-same-origin` permite que o app use `localStorage`,

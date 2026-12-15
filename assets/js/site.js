@@ -213,4 +213,105 @@
       });
     });
   }
+
+  /* ---------- mini apps embutidos: ajustar a iframe ao conteúdo ---------- */
+  function initEmbedFrames() {
+    var frames = document.querySelectorAll('.html-embed__frame[data-auto-height]');
+    if (!frames.length) return;
+
+    frames.forEach(function (frame) {
+      var last = -1;
+      var lastW = -1;
+      var timer = null;
+
+      function setWidth(w) {
+        if (w === lastW) return;
+        lastW = w;
+        frame.style.width = w > 0 ? w + 'px' : '';
+        schedule();
+      }
+
+      function fit() {
+        var doc;
+        try { doc = frame.contentDocument; } catch (e) { return; }
+        if (!doc || !doc.documentElement) return;
+        var body = doc.body;
+        var docEl = doc.documentElement;
+        var parent = frame.parentElement;
+        var maxW = parent ? parent.clientWidth : frame.clientWidth;
+        var viewW = frame.clientWidth;
+
+        /* Largura real do conteúdo: expande se houver conteúdo cortado e
+           encolhe se o conteúdo tiver largura própria (ex.: app com
+           max-width). Se o conteúdo acompanhar a largura disponível, usa
+           100% para continuar responsivo. */
+        if (maxW > 0 && body) {
+          var cs = frame.contentWindow.getComputedStyle(body);
+          var padL = parseFloat(cs.paddingLeft) || 0;
+          var padR = parseFloat(cs.paddingRight) || 0;
+          var available = Math.max(0, viewW - padL - padR);
+          var contentW = 0;
+          var fluid = false;
+          var children = body.children;
+          for (var i = 0; i < children.length; i++) {
+            var r = children[i].getBoundingClientRect();
+            if (r.width < 1 && r.height < 1) continue;
+            if (r.width >= available - 1) fluid = true;
+            contentW = Math.max(contentW, r.width);
+          }
+          var overflowW = Math.max(docEl.scrollWidth, body.scrollWidth, 0);
+          var naturalW = contentW > 0 ? Math.ceil(contentW + padL + padR) : 0;
+          if (overflowW > viewW + 1) naturalW = Math.max(naturalW, overflowW);
+          if (fluid || naturalW < 1 || naturalW >= maxW - 1) {
+            setWidth(0);
+          } else {
+            /* +2px de folga para o conteúdo não voltar a parecer fluido. */
+            setWidth(Math.min(maxW, Math.max(120, naturalW + 2)));
+          }
+        }
+
+        var h = Math.max(docEl.scrollHeight, body ? body.scrollHeight : 0);
+        if (!h || h < 1) return;
+        h = Math.ceil(h);
+        if (Math.abs(h - last) < 2) return;
+        last = h;
+        frame.style.height = h + 'px';
+      }
+
+      function schedule() {
+        if (timer) return;
+        timer = window.setTimeout(function () { timer = null; fit(); }, 60);
+      }
+
+      function setup() {
+        fit();
+        try {
+          var doc = frame.contentDocument;
+          if (!doc) return;
+          if (window.ResizeObserver) {
+            var ro = new window.ResizeObserver(schedule);
+            ro.observe(doc.documentElement);
+            if (doc.body) ro.observe(doc.body);
+          }
+          if (window.MutationObserver) {
+            var mo = new window.MutationObserver(schedule);
+            mo.observe(doc.documentElement, {
+              childList: true,
+              subtree: true,
+              attributes: true,
+              characterData: true
+            });
+          }
+          var win = frame.contentWindow;
+          if (win) win.addEventListener('resize', schedule);
+        } catch (e) { /* sem acesso ao conteúdo: fica a altura do CSS */ }
+      }
+
+      frame.addEventListener('load', setup);
+      setup();
+      window.addEventListener('resize', schedule);
+    });
+  }
+
+  initEmbedFrames();
 })();

@@ -24,10 +24,11 @@ layout: default
 
     {%- assign page_embed_src = page.app_embed | default: "" | strip -%}
     {%- assign page_embed_html = page.html_embed | default: "" | strip -%}
+    {%- assign page_embed_height = page.app_embed_height | default: page.html_embed_height -%}
     {%- if page_embed_src != "" -%}
-      {%- include html_embed.html src=page_embed_src height=page.html_embed_height title=page.title id="page-html-embed" -%}
+      {%- include html_embed.html src=page_embed_src height=page_embed_height layout=page.app_layout text=page.app_text title=page.title id="page-html-embed" -%}
     {%- elsif page_embed_html != "" -%}
-      {%- include html_embed.html html=page_embed_html height=page.html_embed_height title=page.title id="page-html-embed" -%}
+      {%- include html_embed.html html=page_embed_html height=page_embed_height layout=page.app_layout text=page.app_text title=page.title id="page-html-embed" -%}
     {%- endif -%}
 
     {%- if page.include and page.include != "" -%}

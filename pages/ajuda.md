@@ -82,7 +82,9 @@ registado.
 | **Corpo do artigo** | Sim | O texto em Markdown. |
 | **App embutido (pasta embutidos/)** | Não | Escolha um app da pasta `embutidos/` do repositório (ver [HTML embutido](#html-embutido-em-artigos-e-páginas)). |
 | **HTML embutido** | Não | Mini-jogo, mini-app ou widget em HTML/CSS/JS, mostrado num iframe isolado (ver [HTML embutido](#html-embutido-em-artigos-e-páginas)). |
-| **Altura do embed (px)** | Não | Altura desse iframe. Vazio usa a altura mínima por defeito. |
+| **Altura do embed (px)** | Não | Altura inicial desse iframe. O site ajusta depois à altura real do app. |
+| **Disposição do embed** | Não | **Um bloco** (só o app) ou **Dois blocos** (app e texto lado a lado). |
+| **Texto ao lado do app (dois blocos)** | Não | Texto em Markdown para o segundo bloco, quando escolhe **Dois blocos**. |
 
 O campo **Layout** não aparece porque é fixo (`post`): é ele que aplica o modelo
 de artigo do tema escolhido.
@@ -163,7 +165,9 @@ novas.
 | **Corpo** | O conteúdo, em Markdown. Opcional: pode guardar a página sem texto. |
 | **App embutido (pasta embutidos/)** | Escolha um app da pasta `embutidos/` do repositório (ver [HTML embutido](#html-embutido-em-artigos-e-páginas)). |
 | **HTML embutido** | Mini-jogo, mini-app ou widget em HTML/CSS/JS, num iframe isolado (ver [HTML embutido](#html-embutido-em-artigos-e-páginas)). |
-| **Altura do embed (px)** | Altura desse iframe. Vazio usa a altura mínima por defeito. |
+| **Altura do embed (px)** | Altura inicial desse iframe. O site ajusta depois à altura real do app. |
+| **Disposição do embed** | **Um bloco** (só o app) ou **Dois blocos** (app e texto lado a lado). |
+| **Texto ao lado do app (dois blocos)** | Texto em Markdown para o segundo bloco, quando escolhe **Dois blocos**. |
 
 Alterar o **Permalink** de uma página muda o endereço e quebra as ligações
 antigas; faça-o só quando for mesmo preciso.
@@ -603,8 +607,16 @@ Para mini-jogos, mini-apps e widgets pequenos, use o campo **App embutido
 `index.html`). A lista do campo é refeita a cada push que mexe nessa pasta.
 
 Também pode colar código em **HTML embutido**, para widgets pequenos sem
-ficheiro próprio. Se escolher um app, o HTML colado é ignorado. O campo
-**Altura do embed (px)** dá a altura do iframe.
+ficheiro próprio. Se escolher um app, o HTML colado é ignorado.
+
+A iframe ajusta a altura ao conteúdo do app, por isso o app não ganha barras de
+rolamento próprias da iframe. O campo **Altura do embed (px)** é só a altura
+inicial, antes de o app carregar.
+
+O campo **Disposição do embed** escolhe **Um bloco** (o app ocupa a largura
+toda) ou **Dois blocos** (o app e um texto lado a lado). Com **Dois blocos**,
+escreva o texto em **Texto ao lado do app (dois blocos)**, em Markdown. Em
+ecrãs pequenos, os dois blocos ficam um por baixo do outro.
 
 O iframe é isolado, mas tem permissão para usar o armazenamento do navegador
 (`localStorage` e `sessionStorage`): um app pode guardar dados no navegador do
@@ -612,6 +624,6 @@ visitante, se for feito para isso.
 
 Recomendações:
 - inclua HTML, CSS e JavaScript num único ficheiro autocontido;
-- defina a altura quando o conteúdo precisar de mais espaço;
+- deixe o app ajustar-se à largura disponível, sem largura fixa maior do que a coluna;
 - use apenas conteúdo da autoria do proprietário do site;
 - para aplicações completas e independentes, use a galeria em `/apps/`.

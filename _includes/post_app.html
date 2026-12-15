@@ -21,9 +21,9 @@
     <h2 class="post-app__title" id="post-app-title">{{ app_title }}</h2>
   </header>
   {%- if app_src != "" -%}
-    {%- include html_embed.html src=app_src height=app_height title=app_title id="post-app-embed" -%}
+    {%- include html_embed.html src=app_src height=app_height layout=page.app_layout text=page.app_text title=app_title id="post-app-embed" -%}
   {%- else -%}
-    {%- include html_embed.html html=app_html height=app_height title=app_title id="post-app-embed" -%}
+    {%- include html_embed.html html=app_html height=app_height layout=page.app_layout text=page.app_text title=app_title id="post-app-embed" -%}
   {%- endif -%}
 </section>
 {%- endif -%}

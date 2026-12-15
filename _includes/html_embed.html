@@ -5,30 +5,43 @@
   Parâmetros:
     - src:    caminho de um app da pasta embutidos/ (ex.: /embutidos/calendario.html)
     - html:   código HTML a embutir (usado quando não há src)
-    - height: altura do iframe em pixels (opcional)
+    - height: altura inicial do iframe em pixels (opcional)
+    - layout: "one" (um bloco, só o app) ou "two" (app e texto ao lado)
+    - text:   texto em Markdown para o segundo bloco (layout "two")
     - title:  título acessível do iframe (opcional)
     - id:     id da secção (opcional)
 
   O iframe tem allow-same-origin para que o app possa usar localStorage e
-  sessionStorage e guardar dados no navegador. Use apenas código da autoria do
-  dono do site.
+  sessionStorage e guardar dados no navegador. Também permite ao site medir o
+  conteúdo e ajustar a altura da iframe (assets/js/site.js). Use apenas código
+  da autoria do dono do site.
 {%- endcomment -%}
 {%- assign embed_src = include.src | default: "" | strip -%}
 {%- assign embed_html = include.html | default: "" | strip -%}
+{%- assign embed_layout = include.layout | default: "one" | strip -%}
+{%- assign embed_text = include.text | default: "" | strip -%}
+{%- assign embed_split = false -%}
+{%- if embed_layout == "two" -%}{%- assign embed_split = true -%}{%- endif -%}
 {%- if embed_src != "" or embed_html != "" -%}
-<section class="html-embed" id="{{ include.id | default: 'html-embed' }}">
-  <iframe
-    class="html-embed__frame"
-    title="{{ include.title | default: 'Conteúdo interactivo' | escape }}"
-    {%- if embed_src != "" %}
-    src="{{ embed_src | escape }}"
-    {%- else %}
-    srcdoc="{{ embed_html | escape }}"
-    {%- endif %}
-    sandbox="allow-scripts allow-same-origin allow-forms allow-popups allow-modals"
-    loading="lazy"
-    referrerpolicy="no-referrer"
-    {% if include.height and include.height != "" %}style="height: {{ include.height }}px;"{% endif %}
-  ></iframe>
+<section class="html-embed{% if embed_split %} html-embed--split{% endif %}" id="{{ include.id | default: 'html-embed' }}">
+  <div class="html-embed__app">
+    <iframe
+      class="html-embed__frame html-embed__frame--auto"
+      title="{{ include.title | default: 'Conteúdo interactivo' | escape }}"
+      {%- if embed_src != "" %}
+      src="{{ embed_src | escape }}"
+      {%- else %}
+      srcdoc="{{ embed_html | escape }}"
+      {%- endif %}
+      sandbox="allow-scripts allow-same-origin allow-forms allow-popups allow-modals"
+      loading="lazy"
+      referrerpolicy="no-referrer"
+      data-auto-height
+      {% if include.height and include.height != "" %}style="height: {{ include.height }}px;"{% endif %}
+    ></iframe>
+  </div>
+  {%- if embed_split %}
+  <div class="html-embed__text prose">{{ embed_text | markdownify }}</div>
+  {%- endif %}
 </section>
 {%- endif -%}

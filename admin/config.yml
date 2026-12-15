@@ -165,7 +165,23 @@ collections:
           widget: "number",
           value_type: "int",
           required: false,
-          hint: "Altura do iframe em pixels. Deixe vazio para usar a altura mínima por defeito.",
+          hint: "Altura inicial do iframe em pixels. O site ajusta depois a iframe à altura real do app. Deixe vazio para a altura do próprio app.",
+        }
+      - {
+          label: "Disposição do embed",
+          name: "app_layout",
+          widget: "select",
+          options: [{ label: "Um bloco (só o app)", value: "one" }, { label: "Dois blocos (app e texto ao lado)", value: "two" }],
+          default: "one",
+          required: false,
+          hint: "Um bloco ocupa a largura toda. Dois blocos põem o app e um texto lado a lado, no computador; em ecrãs pequenos ficam um por baixo do outro.",
+        }
+      - {
+          label: "Texto ao lado do app (dois blocos)",
+          name: "app_text",
+          widget: "markdown",
+          required: false,
+          hint: "Só aparece com «Dois blocos». Texto em Markdown para o segundo bloco: títulos, listas, ligações e imagens.",
         }
 
   # ---------------------------------------------------------------- Páginas
@@ -251,7 +267,23 @@ collections:
           widget: "number",
           value_type: "int",
           required: false,
-          hint: "Altura do iframe em pixels. Deixe vazio para usar a altura mínima por defeito.",
+          hint: "Altura inicial do iframe em pixels. O site ajusta depois a iframe à altura real do app. Deixe vazio para a altura do próprio app.",
+        }
+      - {
+          label: "Disposição do embed",
+          name: "app_layout",
+          widget: "select",
+          options: [{ label: "Um bloco (só o app)", value: "one" }, { label: "Dois blocos (app e texto ao lado)", value: "two" }],
+          default: "one",
+          required: false,
+          hint: "Um bloco ocupa a largura toda. Dois blocos põem o app e um texto lado a lado, no computador; em ecrãs pequenos ficam um por baixo do outro.",
+        }
+      - {
+          label: "Texto ao lado do app (dois blocos)",
+          name: "app_text",
+          widget: "markdown",
+          required: false,
+          hint: "Só aparece com «Dois blocos». Texto em Markdown para o segundo bloco: títulos, listas, ligações e imagens.",
         }
       - { label: "Layout", name: "layout", widget: "hidden", default: "page" }
 
