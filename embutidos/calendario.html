@@ -215,7 +215,7 @@
       if (d.getTime() === t.getTime()) { b.classList.add("is-today"); b.setAttribute("aria-current", "date"); }
       if (notes[k] && notes[k].trim() !== "") b.classList.add("has-note");
       if (selected && d.getTime() === selected.getTime()) b.classList.add("is-selected");
-      b.addEventListener("click", function (date) {
+      b.addEventListener("click", (function (date) {
         return function () {
           selected = date;
           if (date.getMonth() !== view.getMonth()) {
@@ -224,7 +224,7 @@
           render();
           note.focus();
         };
-      })(d);
+      })(d));
       grid.appendChild(b);
     }
 
