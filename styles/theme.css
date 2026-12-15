@@ -1912,11 +1912,10 @@ footer.footer .is-highlight { color: var(--accent); font-weight: 600; }
   background: var(--surface, #ffffff);
 }
 
-/* A altura e a largura são ajustadas por assets/js/site.js ao app. */
+/* A largura fica em 100% do bloco; só a altura é ajustada por assets/js/site.js ao app. */
 .html-embed__frame--auto {
   aspect-ratio: auto;
   min-height: 120px;
-  margin-inline: auto;
 }
 
 .html-embed--split {

@@ -221,54 +221,16 @@
 
     frames.forEach(function (frame) {
       var last = -1;
-      var lastW = -1;
       var timer = null;
 
-      function setWidth(w) {
-        if (w === lastW) return;
-        lastW = w;
-        frame.style.width = w > 0 ? w + 'px' : '';
-        schedule();
-      }
-
+      /* A largura fica em 100% do bloco (CSS). Só a altura muda, para o
+         app continuar responsivo em ecrã estreito e em dois blocos. */
       function fit() {
         var doc;
         try { doc = frame.contentDocument; } catch (e) { return; }
         if (!doc || !doc.documentElement) return;
         var body = doc.body;
         var docEl = doc.documentElement;
-        var parent = frame.parentElement;
-        var maxW = parent ? parent.clientWidth : frame.clientWidth;
-        var viewW = frame.clientWidth;
-
-        /* Largura real do conteúdo: expande se houver conteúdo cortado e
-           encolhe se o conteúdo tiver largura própria (ex.: app com
-           max-width). Se o conteúdo acompanhar a largura disponível, usa
-           100% para continuar responsivo. */
-        if (maxW > 0 && body) {
-          var cs = frame.contentWindow.getComputedStyle(body);
-          var padL = parseFloat(cs.paddingLeft) || 0;
-          var padR = parseFloat(cs.paddingRight) || 0;
-          var available = Math.max(0, viewW - padL - padR);
-          var contentW = 0;
-          var fluid = false;
-          var children = body.children;
-          for (var i = 0; i < children.length; i++) {
-            var r = children[i].getBoundingClientRect();
-            if (r.width < 1 && r.height < 1) continue;
-            if (r.width >= available - 1) fluid = true;
-            contentW = Math.max(contentW, r.width);
-          }
-          var overflowW = Math.max(docEl.scrollWidth, body.scrollWidth, 0);
-          var naturalW = contentW > 0 ? Math.ceil(contentW + padL + padR) : 0;
-          if (overflowW > viewW + 1) naturalW = Math.max(naturalW, overflowW);
-          if (fluid || naturalW < 1 || naturalW >= maxW - 1) {
-            setWidth(0);
-          } else {
-            /* +2px de folga para o conteúdo não voltar a parecer fluido. */
-            setWidth(Math.min(maxW, Math.max(120, naturalW + 2)));
-          }
-        }
 
         var h = Math.max(docEl.scrollHeight, body ? body.scrollHeight : 0);
         if (!h || h < 1) return;
