@@ -8,7 +8,7 @@ caption: Berinjelas, tomate e tempo.
 tags:
   - Cozinha
   - Pessoal
-comments: false
+comments: true
 ---
 
 Há pratos que exigem atenção e outros que só exigem tempo. Este é dos segundos:
